@@ -20,6 +20,8 @@
       --red: #dc2626;
       --red-dark: #b91c1c;
       --red-soft: #fef2f2;
+      --pink: #f43f5e;
+      --pink-soft: #ffe4e6;
       --green: #16a34a;
       --blue: #2563eb;
       --border: #e5e7eb;
@@ -99,8 +101,10 @@
       gap: 7px;
     }
     .trio-btn {
-      border: 2px solid var(--black);
-      background: linear-gradient(135deg, var(--black) 0%, #262626 65%, var(--red-dark) 100%);
+      border: 1px solid transparent;
+      background:
+        linear-gradient(135deg, var(--black) 0%, #262626 65%, var(--red-dark) 100%) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
       color: #fff;
       border-radius: 13px;
       min-height: 44px;
@@ -112,19 +116,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.22);
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.16);
       transition: transform 0.08s ease, box-shadow 0.15s ease;
     }
     .trio-btn:active { transform: scale(0.97); }
     .trio-btn.closed {
-      background: var(--surface);
+      background:
+        var(--surface) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
       color: var(--black);
-      border-color: var(--black);
       box-shadow: var(--shadow);
     }
     .trio-btn.has-value {
-      border-color: var(--red);
-      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
+      background:
+        linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box,
+        linear-gradient(135deg, var(--pink), var(--black)) border-box;
       color: #fff;
     }
     .trio-btn .trio-label {
@@ -142,7 +148,12 @@
       flex-wrap: wrap;
       gap: 7px;
       background: var(--surface);
-      border: 2px solid var(--black);
+      border: 1px solid transparent;
+      background-image:
+        linear-gradient(var(--surface), var(--surface)),
+        linear-gradient(135deg, var(--black), var(--pink));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
       border-radius: 14px;
       padding: 10px;
       box-shadow: var(--shadow);
@@ -157,23 +168,29 @@
     .scroll-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
     .scroll-row::-webkit-scrollbar { display: none; }
     .pill {
-      border: 1.5px solid #d1d5db; background: var(--surface); color: var(--text);
+      border: 1px solid transparent;
+      background:
+        var(--surface) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      color: var(--text);
       border-radius: 999px; min-height: 36px; padding: 6px 13px; font-size: 13px;
       font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex;
       align-items: center; gap: 5px; transition: transform 0.08s ease, background 0.15s ease;
     }
     .pill:active { transform: scale(0.97); }
     .pill.active {
-      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
+      background:
+        linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box,
+        linear-gradient(135deg, var(--pink), var(--black)) border-box;
       color: #fff;
-      border-color: var(--black);
-      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.28);
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
       font-weight: 700;
     }
     .pill-more {
-      border-color: var(--red);
       color: var(--red-dark);
-      background: var(--red-soft);
+      background:
+        var(--red-soft) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
       font-weight: 700;
     }
 
@@ -202,9 +219,17 @@
       width: 100%; border: 0; outline: none; background: transparent;
       font-size: 13px; color: var(--text); min-width: 0;
     }
-    .curr-toggle { display: inline-flex; border: 1.5px solid var(--black); border-radius: 10px; overflow: hidden; }
+    .curr-toggle {
+      display: inline-flex;
+      border: 1px solid transparent;
+      background:
+        var(--surface) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      border-radius: 10px;
+      overflow: hidden;
+    }
     .curr-btn {
-      border: 0; background: var(--surface); color: var(--black); padding: 6px 8px;
+      border: 0; background: transparent; color: var(--black); padding: 6px 8px;
       font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .curr-btn.active { background: var(--red); color: #fff; }
@@ -219,7 +244,11 @@
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fav-btn {
       position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px;
-      border: 0; background: rgba(255,255,255,0.92); font-size: 17px; cursor: pointer;
+      border: 1px solid transparent;
+      background:
+        rgba(255,255,255,0.92) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      font-size: 17px; cursor: pointer;
     }
     .card-body { padding: 12px; display: grid; gap: 6px; flex: 1; }
     .title { font-weight: 700; font-size: 15px; }
@@ -254,23 +283,35 @@
     .fav-price { font-size: 11px; font-weight: 800; color: var(--red-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fav-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Buttons (Кызыл + Кара логотип стилинде) */
+    /* Buttons (1px ичке кара-кызгылт рамка) */
     .btn {
-      border: 1.5px solid var(--border); background: var(--surface); color: var(--black);
+      border: 1px solid transparent;
+      background:
+        var(--surface) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      color: var(--black);
       border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 700;
       cursor: pointer; text-align: center; text-decoration: none; display: inline-flex;
       align-items: center; justify-content: center; gap: 6px;
     }
     .btn.sm { padding: 6px 10px; font-size: 12px; }
     .btn.primary {
-      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
-      color: #fff; border-color: var(--black);
+      background:
+        linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box,
+        linear-gradient(135deg, var(--pink), var(--black)) border-box;
+      color: #fff;
     }
     .btn.blue {
-      background: var(--black); color: #fff; border-color: var(--black);
+      background:
+        var(--black) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      color: #fff;
     }
     .btn.danger {
-      background: var(--red); color: #fff; border-color: var(--red-dark);
+      background:
+        var(--red) padding-box,
+        linear-gradient(135deg, var(--pink), var(--black)) border-box;
+      color: #fff;
     }
 
     /* Sections & Tabs */
@@ -321,9 +362,16 @@
     .chat-car-usd { font-size: 13px; font-weight: 800; color: var(--red-dark); }
     .chat-car-kgs { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    .role-switch { display: inline-flex; border: 1.5px solid var(--black); border-radius: 10px; overflow: hidden; }
+    .role-switch {
+      display: inline-flex;
+      border: 1px solid transparent;
+      background:
+        var(--surface) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      border-radius: 10px; overflow: hidden;
+    }
     .role-btn {
-      border: 0; background: var(--surface); color: var(--black); padding: 7px 12px;
+      border: 0; background: transparent; color: var(--black); padding: 7px 12px;
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .role-btn.active { background: var(--black); color: #fff; }
@@ -339,14 +387,19 @@
     .msg-del:hover { background: #fee2e2; color: var(--red); }
     .quick-texts { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .quick-texts::-webkit-scrollbar { display: none; }
-    .quick-btn { border: 1px solid var(--border); background: var(--soft); color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer; }
-    .quick-btn:hover { border-color: var(--red); }
+    .quick-btn {
+      border: 1px solid transparent;
+      background:
+        var(--soft) padding-box,
+        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer;
+    }
     .chat-form { display: flex; gap: 8px; }
     .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 15px; outline: none; background: #fff; }
 
     /* Photo uploader */
     .photo-box {
-      border: 1.5px dashed var(--black); border-radius: 14px; padding: 12px;
+      border: 1px dashed var(--pink); border-radius: 14px; padding: 12px;
       background: var(--soft); display: grid; gap: 10px;
     }
     .photo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -376,7 +429,7 @@
     .gallery-stage { position: relative; border-radius: 14px; overflow: hidden; background: #111827; aspect-ratio: 16/10; }
     .gallery-main { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
     .gallery-chip { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,0.72); color: #fff; font-size: 12px; padding: 5px 9px; border-radius: 999px; }
-    .zoom-btn { position: absolute; right: 10px; bottom: 10px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.92); padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .zoom-btn { position: absolute; right: 10px; bottom: 10px; border: 1px solid transparent; border-radius: 999px; background: rgba(255,255,255,0.92) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .gallery-thumb { width: 76px; height: 52px; object-fit: cover; border-radius: 10px; border: 2px solid transparent; cursor: pointer; flex: 0 0 auto; }
     .gallery-thumb.active { border-color: var(--red); }
@@ -422,7 +475,6 @@
         <div class="stat"><b id="statShown">0</b><span>Показано</span></div>
       </div>
 
-      <!-- 3 катарлаш ачылып-жабылма фильтр: Все марки | Все модели | Годы -->
       <div class="filter-trio">
         <div class="filter-trio-row">
           <button type="button" id="btnToggleBrands" class="trio-btn closed">
@@ -760,7 +812,6 @@
     const navLogoEl = document.getElementById("navLogoImg");
     if (navLogoEl) navLogoEl.addEventListener("error", () => { navLogoEl.src = LOGO_FALLBACK_IMG; }, { once: true });
 
-    // Кыргызстанда популярдуу маркалар жана алардын толук моделдери
     const POPULAR_BRANDS = [
       { id: "Toyota", label: "Toyota", models: ["Camry", "Corolla", "RAV4", "Prius", "Alphard", "Vellfire", "Land Cruiser 200", "Land Cruiser 300", "Land Cruiser Prado", "Highlander", "Estima", "Wish", "Noah", "Voxy", "Avensis", "Yaris", "Harrier", "Aqua", "C-HR", "Fortuner", "Hilux", "Sequoia", "Tundra", "Sienna", "4Runner", "Mark II", "Chaser", "Allion", "Premio", "Ist", "Vitz", "Passo", "Fielder", "Crown"] },
       { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "Odyssey", "CR-V", "Accord", "Civic", "HR-V", "Pilot", "Insight", "Stream", "Edix", "Freed", "Elysion", "Shuttle", "Vezel", "CR-Z", "Jazz", "Legend", "Inspire", "Crossroad", "Element", "Ridgeline"] },
@@ -768,7 +819,7 @@
       { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["W124", "W140", "W201 (190)", "W202", "W203", "W204", "W205", "W206", "W210", "W211", "W212", "W213", "W214", "W220", "W221", "W222", "W223", "A-Class", "B-Class", "C-Class", "CLA", "CLS", "E-Class", "S-Class", "G-Class (Gelandewagen)", "GLA", "GLB", "GLC", "GLE", "GLS", "GL-Class", "ML-Class", "Vito", "Viano", "V-Class", "Sprinter", "SLK", "CLK", "AMG GT", "EQE", "EQS"] },
       { id: "BMW", label: "BMW", models: ["1 Series", "2 Series", "3 Series (E36)", "3 Series (E46)", "3 Series (E90)", "3 Series (F30)", "3 Series (G20)", "4 Series", "5 Series (E34)", "5 Series (E39)", "5 Series (E60)", "5 Series (F10)", "5 Series (G30)", "6 Series", "7 Series (E38)", "7 Series (E65)", "7 Series (F01)", "7 Series (G11)", "8 Series", "X1", "X2", "X3", "X4", "X5 (E53)", "X5 (E70)", "X5 (F15)", "X5 (G05)", "X6", "X7", "M3", "M4", "M5", "iX", "i4", "i7", "Z4"] },
       { id: "Audi", label: "Audi", models: ["80", "90", "100 (C3)", "100 (C4)", "A1", "A2", "A3", "A4 (B5)", "A4 (B6)", "A4 (B7)", "A4 (B8)", "A4 (B9)", "A5", "A6 (C4)", "A6 (C5)", "A6 (C6)", "A6 (C7)", "A6 (C8)", "A7", "A8 (D2)", "A8 (D3)", "A8 (D4)", "A8 (D5)", "Q2", "Q3", "Q5", "Q7", "Q8", "TT", "R8", "Allroad", "S4", "S6", "S8", "RS6", "RS7", "e-tron", "Q4 e-tron"] },
-      { id: "Volkswagen", label: "Volkswagen", models: ["Golf", "Passat B3", "Passat B4", "Passat B5", "Passat B6", "Passat B7", "Passat B8", "Jetta", "Polo", "Tiguan", "Touareg", "Sharan", "Touran", "Caddy", "Transporter T4", "Transporter T5", "Transporter T6", "Multivan", "Caravelle", "Crafter", "Arteon", "ID.4", "ID.6", "Teramont", "Taos", "Ventо", "Bora", "Scirocco"] },
+      { id: "Volkswagen", label: "Volkswagen", models: ["Golf", "Passat B3", "Passat B4", "Passat B5", "Passat B6", "Passat B7", "Passat B8", "Jetta", "Polo", "Tiguan", "Touareg", "Sharan", "Touran", "Caddy", "Transporter T4", "Transporter T5", "Transporter T6", "Multivan", "Caravelle", "Crafter", "Arteon", "ID.4", "ID.6", "Teramont", "Taos", "Vento", "Bora", "Scirocco"] },
       { id: "Hyundai", label: "Hyundai", models: ["Sonata", "Elantra", "Avante", "Tucson", "Santa Fe", "Palisade", "Accent", "Solaris", "Getz", "Grandeur", "Azera", "Genesis", "i20", "i30", "i40", "ix35", "Kona", "Creta", "Venue", "Staria", "Starex", "Porter", "Ioniq 5", "Ioniq 6"] },
       { id: "Kia", label: "Kia", models: ["K5", "K7", "K8", "K9", "Optima", "Morning", "Picanto", "Rio", "Cerato", "Forte", "Ceed", "Sportage", "Sorento", "Mohave", "Carnival", "Seltos", "Soul", "Stinger", "Niro", "EV6", "EV9", "Bongo"] },
       { id: "Nissan", label: "Nissan", models: ["Serena", "X-Trail", "Note", "Teana", "Qashqai", "Tiida", "Juke", "Murano", "Pathfinder", "Patrol", "Maxima", "Almera", "Primera", "Sunny", "Wingroad", "AD", "Cube", "March", "Leaf", "Elgrand", "Presage", "Navara", "GT-R", "Skyline", "Cefiro"] },
@@ -985,7 +1036,7 @@
     let selectedBrand = "all";
     let selectedModel = "all";
     let selectedYear = "all";
-    let openDrawer = null; // 'brands' | 'models' | 'years' | null
+    let openDrawer = null;
     let showMoreBrands = false;
     let feedMode = "all", searchQuery = "";
     let filterCurrency = "USD", minPriceUsd = null, maxPriceUsd = null, shownLimit = 18, currentPool = [];
@@ -1074,7 +1125,6 @@
         const found = ALL_BRANDS.find(b => b.id === selectedBrand);
         return found ? found.models : [];
       }
-      // Марка тандалбаса популярдуу моделдердин топтолгон тизмеси
       const set = new Set();
       POPULAR_BRANDS.slice(0, 12).forEach(b => b.models.slice(0, 6).forEach(m => set.add(m)));
       return Array.from(set);
@@ -1123,9 +1173,8 @@
 
       box.querySelectorAll("[data-brand]").forEach(btn => {
         btn.onclick = () => {
-          const clicked = btn.dataset.brand;
-          selectedBrand = clicked;
-          selectedModel = "all"; // марка өзгөргөндө моделин тазалап, жаңы тизмени берет
+          selectedBrand = btn.dataset.brand;
+          selectedModel = "all";
           shownLimit = 18;
           openDrawer = null;
           renderBrandPills();

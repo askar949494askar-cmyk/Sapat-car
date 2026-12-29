@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SKA Market — Маркетплейс транспорта</title>
+  <title>SKA Market — 512 848+ транспорт</title>
   <meta name="theme-color" content="#16a34a" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -28,9 +28,9 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 92px;
+      padding-bottom: 96px;
     }
-    .app { max-width: 940px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .app { max-width: 960px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
 
     .topbar {
       position: sticky; top: 0; z-index: 25;
@@ -56,7 +56,7 @@
     .suggest-box {
       display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px);
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.12); max-height: 260px; overflow-y: auto; z-index: 40;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.14); max-height: 260px; overflow-y: auto; z-index: 40;
     }
     .suggest-box.open { display: block; }
     .suggest-item {
@@ -64,7 +64,6 @@
       text-align: left; padding: 10px 14px; font-size: 14px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; color: var(--text);
     }
-    .suggest-item:last-child { border-bottom: 0; }
     .suggest-item:hover { background: var(--soft); }
     .suggest-tag { font-size: 11px; color: var(--green-dark); font-weight: 700; }
 
@@ -86,8 +85,8 @@
       padding: 10px 12px; display: grid; gap: 8px;
     }
     .cat-bar-title { font-size: 13px; font-weight: 800; color: var(--green-dark); }
-    .cat-search-line { display: flex; gap: 8px; align-items: center; }
-    .input-clear-wrap { position: relative; flex: 1; display: flex; align-items: center; }
+    .cat-search-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .input-clear-wrap { position: relative; flex: 1; min-width: 210px; display: flex; align-items: center; }
     .input-clear-wrap input { padding-right: 34px; }
     .inline-clear {
       position: absolute; right: 8px; border: 0; background: #e5e7eb; color: #374151;
@@ -100,35 +99,48 @@
     }
     .sales-auto-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sales-auto-title { font-size: 13px; font-weight: 800; color: var(--text); }
-    .emblem-strip {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      gap: 8px; max-height: 220px; overflow-y: auto; padding-right: 2px;
+
+    /* 30 японских эмблем с подсветкой */
+    .jp-glow-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 9px; max-height: 290px; overflow-y: auto; padding: 4px;
     }
-    .emblem-card {
-      border: 1px solid var(--border); background: #fff; border-radius: 12px;
-      padding: 8px 6px; cursor: pointer; display: grid; justify-items: center; gap: 4px;
-      text-align: center; transition: .12s;
+    .jp-emb-card {
+      position: relative;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+      background: linear-gradient(160deg, #ffffff 0%, #f0fdf4 100%);
+      border-radius: 14px; padding: 9px 6px; cursor: pointer;
+      display: grid; justify-items: center; gap: 5px; text-align: center;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.16), inset 0 0 0 1px rgba(255,255,255,0.7);
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
     }
-    .emblem-card:hover { border-color: var(--green); background: var(--soft); }
-    .emblem-card.active { border-color: var(--green); background: var(--soft); box-shadow: 0 0 0 2px rgba(22,163,74,.2); }
-    .emblem-badge {
-      width: 34px; height: 34px; border-radius: 999px;
-      background: #111827; color: #fff; display: grid; place-items: center;
-      font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+    .jp-emb-card:hover {
+      transform: translateY(-2px);
+      border-color: #16a34a;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.38);
     }
-    .emblem-name { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.15; }
+    .jp-emb-card.active {
+      border-color: #15803d;
+      background: linear-gradient(160deg, #dcfce7 0%, #bbf7d0 100%);
+      box-shadow: 0 0 22px rgba(22, 163, 74, 0.55);
+    }
+    .jp-svg-wrap {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #22c55e, #0f172a 85%);
+      display: grid; place-items: center;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+    }
+    .jp-svg-wrap svg { width: 26px; height: 26px; }
+    .jp-emb-name { font-size: 11px; font-weight: 800; color: #0f172a; line-height: 1.15; }
 
     .selected-car-filter {
       border: 1px solid var(--border); background: #f9fafb; border-radius: 14px;
       padding: 12px; display: grid; gap: 10px;
     }
     .selected-car-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mixed-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px;
-    }
+    .mixed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
     .range-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .field-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; display: block; }
-
     .filter-actions {
       display: flex; justify-content: space-between; align-items: center;
       gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--border);
@@ -144,29 +156,9 @@
     .curr-pills { display: flex; gap: 4px; flex-shrink: 0; }
     .curr-pill {
       border: 1px solid var(--border); background: #f9fafb; color: var(--text);
-      border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; white-space: nowrap;
+      border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .curr-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
-
-    .live-ads {
-      display: none; background: var(--surface); border: 1px solid #bbf7d0;
-      border-radius: 16px; padding: 12px; gap: 10px; box-shadow: var(--shadow);
-    }
-    .live-ads.open { display: grid; }
-    .live-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .live-head strong { font-size: 14px; color: #14532d; }
-    .live-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-    .promo-card {
-      border: 1px solid var(--border); border-radius: 14px; padding: 10px;
-      background: #f9fafb; display: grid; gap: 6px; cursor: pointer;
-    }
-    .promo-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .promo-tag {
-      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-      background: #fef3c7; color: #92400e;
-    }
-    .promo-price { font-weight: 800; color: var(--green-dark); font-size: 15px; }
 
     .section {
       background: var(--surface); border: 1px solid var(--border);
@@ -180,7 +172,12 @@
       border: 1px solid var(--border); background: #f9fafb; color: var(--text);
       border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .back-btn:hover { background: var(--soft); border-color: var(--green); }
+
+    .stats-bar {
+      display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+      background: var(--soft); border: 1px solid #bbf7d0; border-radius: 12px; padding: 8px 12px;
+    }
+    .stats-bar b { color: var(--green-dark); }
 
     .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .cat-card {
@@ -188,7 +185,7 @@
       background: #fafafa; text-align: center; cursor: pointer; transition: .15s;
     }
     .cat-card.active { border-color: var(--green); background: var(--soft); }
-    .cat-icon { font-size: 26px; margin-bottom: 4px; }
+    .cat-icon { font-size: 24px; margin-bottom: 4px; }
     .cat-count { font-size: 12px; color: var(--muted); font-weight: 600; }
     .cat-title { font-size: 13px; font-weight: 700; margin-top: 2px; }
 
@@ -204,10 +201,7 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
       background: #eef2f0; padding: 4px; border-radius: 14px; margin-bottom: 12px;
     }
-    .tab {
-      border: 0; border-radius: 11px; padding: 9px; font-weight: 700;
-      background: transparent; color: var(--muted); cursor: pointer;
-    }
+    .tab { border: 0; border-radius: 11px; padding: 9px; font-weight: 700; background: transparent; color: var(--muted); cursor: pointer; }
     .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
     .listings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -216,7 +210,7 @@
       background: var(--surface); display: flex; flex-direction: column; cursor: pointer;
     }
     .thumb-wrap { position: relative; }
-    .thumb { width: 100%; height: 195px; object-fit: cover; background: #111827; display: block; }
+    .thumb { width: 100%; height: 180px; object-fit: cover; background: #0f172a; display: block; }
     .photo-count {
       position: absolute; bottom: 10px; left: 10px;
       background: rgba(17, 24, 39, 0.82); color: #fff;
@@ -226,133 +220,68 @@
       position: absolute; top: 10px; right: 10px;
       width: 36px; height: 36px; border-radius: 999px; border: 0;
       background: rgba(255,255,255,0.92); cursor: pointer; font-size: 17px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
     .item-body { padding: 12px; display: grid; gap: 8px; }
     .price { font-size: 19px; font-weight: 800; color: var(--green-dark); }
     .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-    .badge {
-      font-size: 11px; font-weight: 600; padding: 3px 8px;
-      border-radius: 999px; background: var(--soft); color: #14532d;
-    }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: #14532d; }
     .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
     .spec { background: #f9fafb; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; }
     .meta { font-size: 12px; color: var(--muted); line-height: 1.35; }
-    .phone-link {
-      border: 0; background: transparent; padding: 0; color: var(--text);
-      font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline;
-      text-decoration-style: dotted;
-    }
+    .phone-link { border: 0; background: transparent; padding: 0; color: var(--text); font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; }
     .contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn {
-      text-decoration: none; cursor: pointer; padding: 9px 12px; text-align: center;
-      border-radius: 12px; font-weight: 700; font-size: 13px;
-      border: 1px solid var(--border); background: #f9fafb; color: var(--text);
-    }
+    .btn { text-decoration: none; cursor: pointer; padding: 9px 12px; text-align: center; border-radius: 12px; font-weight: 700; font-size: 13px; border: 1px solid var(--border); background: #f9fafb; color: var(--text); }
     .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
     .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn.sm { padding: 6px 10px; font-size: 12px; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 12px; min-height: 420px; }
+    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 12px; min-height: 360px; }
     .thread-list { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fafafa; display: grid; align-content: start; }
-    .thread-item {
-      border: 0; border-bottom: 1px solid var(--border); background: transparent;
-      padding: 12px; text-align: left; cursor: pointer; display: grid; gap: 4px; color: var(--text);
-    }
+    .thread-item { border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 12px; text-align: left; cursor: pointer; color: var(--text); }
     .thread-item.active { background: var(--soft); border-left: 4px solid var(--green); }
-    .thread-item:last-child { border-bottom: 0; }
     .chat-room { border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
-    .chat-room-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
-    .chat-messages {
-      flex: 1; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column;
-      gap: 8px; padding: 6px; background: #f8faf9; border-radius: 12px;
-    }
-    .msg-bubble { max-width: 78%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; display: grid; gap: 3px; }
-    .msg-bubble.me { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
-    .msg-bubble.seller { align-self: flex-start; background: #e5e7eb; color: var(--text); border-bottom-left-radius: 4px; }
+    .chat-messages { flex: 1; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px; background: #f8faf9; border-radius: 12px; }
+    .msg-bubble { max-width: 78%; padding: 9px 12px; border-radius: 14px; font-size: 13px; display: grid; gap: 3px; }
+    .msg-bubble.me { align-self: flex-end; background: var(--green); color: #fff; }
+    .msg-bubble.seller { align-self: flex-start; background: #e5e7eb; color: var(--text); }
     .msg-time { font-size: 10px; opacity: 0.8; }
-    .chat-composer { display: grid; gap: 8px; }
     .chat-composer-row { display: flex; gap: 8px; align-items: flex-end; }
     .chat-composer-row textarea { flex: 1; resize: none; }
 
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 60;
-      background: rgba(17, 24, 39, 0.75); backdrop-filter: blur(4px);
-      padding: 12px; overflow-y: auto; align-items: flex-start; justify-content: center;
-    }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(17,24,39,0.75); padding: 12px; overflow-y: auto; align-items: flex-start; justify-content: center; }
     .modal-backdrop.open { display: flex; }
-    .detail-modal {
-      width: 100%; max-width: 780px; background: var(--surface); border-radius: 20px;
-      padding: 16px; display: grid; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
-      margin: auto;
-    }
+    .detail-modal { width: 100%; max-width: 780px; background: var(--surface); border-radius: 20px; padding: 16px; display: grid; gap: 14px; margin: auto; }
     .detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-    .detail-top h3 { margin: 0; font-size: 20px; }
-    .gallery-stage { position: relative; border-radius: 16px; overflow: hidden; background: #111827; }
-    .gallery-main { width: 100%; height: 320px; object-fit: contain; display: block; cursor: zoom-in; }
     .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .detail-card { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
     .detail-card span { display: block; font-size: 11px; color: var(--muted); }
 
-    .sheet-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 80;
-      background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(2px);
-      align-items: flex-end; justify-content: center; padding: 12px;
-    }
+    .sheet-backdrop { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(17,24,39,0.6); align-items: flex-end; justify-content: center; padding: 12px; }
     .sheet-backdrop.open { display: flex; }
-    .sheet-card {
-      width: 100%; max-width: 480px; background: var(--surface); border-radius: 20px;
-      padding: 16px; display: grid; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-    }
+    .sheet-card { width: 100%; max-width: 480px; background: var(--surface); border-radius: 20px; padding: 16px; display: grid; gap: 10px; }
     .sheet-title { font-size: 16px; font-weight: 800; text-align: center; }
     .sheet-sub { font-size: 13px; color: var(--muted); text-align: center; }
 
-    .lightbox {
-      display: none; position: fixed; inset: 0; z-index: 90;
-      background: rgba(0, 0, 0, 0.96); padding: 14px;
-      flex-direction: column; justify-content: space-between; align-items: center;
-      user-select: none;
-    }
-    .lightbox.open { display: flex; }
-    .lightbox-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; color: #fff; gap: 8px; }
-    .lightbox-stage {
-      position: relative; width: 100%; flex: 1; overflow: hidden;
-      display: grid; place-items: center; touch-action: none;
-    }
-    .lightbox-img { max-width: 100%; max-height: 82vh; object-fit: contain; }
-
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .full { grid-column: 1 / -1; }
-    .hint { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; }
     .status { font-size: 13px; color: var(--green-dark); font-weight: 600; min-height: 18px; }
 
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: var(--surface); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-      padding: 6px 8px 10px; box-shadow: 0 -6px 20px rgba(0,0,0,0.06);
+      padding: 6px 8px 10px;
     }
-    .nav-btn {
-      border: 0; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 600; cursor: pointer;
-      display: grid; justify-items: center; gap: 2px;
-    }
+    .nav-btn { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; display: grid; justify-items: center; gap: 2px; }
     .nav-btn.active { color: var(--green-dark); }
-    .nav-plus {
-      width: 54px; height: 54px; margin: -26px auto 0; border-radius: 999px;
-      border: 4px solid var(--surface); background: var(--green); color: #fff;
-      font-size: 28px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
-    }
+    .nav-plus { width: 54px; height: 54px; margin: -26px auto 0; border-radius: 999px; border: 4px solid var(--surface); background: var(--green); color: #fff; font-size: 28px; font-weight: 700; cursor: pointer; }
     .hidden-view { display: none; }
 
     @media (max-width: 720px) {
       .listings, .form-grid, .detail-grid, .chat-layout { grid-template-columns: 1fr; }
-      .emblem-strip { grid-template-columns: repeat(3, 1fr); }
+      .jp-glow-grid { grid-template-columns: repeat(3, 1fr); }
       .cat-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .gallery-main { height: 240px; }
     }
   </style>
 </head>
@@ -363,8 +292,8 @@
         <div class="search-wrap">
           <div class="search-box">
             <span>🔍</span>
-            <input id="searchInput" type="text" list="allBrandsList" autocomplete="off" placeholder="Я ищу транспорт... (марка, модель)" />
-            <button class="clear-btn" id="clearSearchBtn" type="button" aria-label="Очистить">✕</button>
+            <input id="searchInput" type="text" list="allBrandsList" autocomplete="off" placeholder="Я ищу транспорт... (все марки в памяти)" />
+            <button class="clear-btn" id="clearSearchBtn" type="button">✕</button>
           </div>
           <div class="suggest-box" id="suggestBox"></div>
         </div>
@@ -374,25 +303,28 @@
       <datalist id="allModelsList"></datalist>
 
       <div class="filter-panel open" id="filterPanel">
+        <!-- 1. Категория -->
         <div class="cat-bar-box">
           <div class="cat-bar-title">Категория</div>
           <div class="cat-search-line">
             <div class="input-clear-wrap">
-              <input id="catSearchFilter" type="text" placeholder="Поиск категории или марки..." />
-              <button class="inline-clear" id="catSearchClear" type="button" title="Очистить">✕</button>
+              <input id="catSearchFilter" type="text" placeholder="Поиск категории или японского авто..." />
+              <button class="inline-clear" id="catSearchClear" type="button">✕</button>
             </div>
             <select id="catFilter"></select>
           </div>
         </div>
 
+        <!-- 2. Продажи авто: 30 ярких японских эмблем -->
         <div class="sales-auto-box">
           <div class="sales-auto-head">
-            <div class="sales-auto-title">Продажи авто (все марки и эмблемы)</div>
+            <div class="sales-auto-title">Продажи авто • Японские эмблемы (30)</div>
             <button class="btn sm" id="clearBrandBtn" type="button">Все марки</button>
           </div>
-          <div class="emblem-strip" id="emblemStrip"></div>
+          <div class="jp-glow-grid" id="emblemStrip"></div>
         </div>
 
+        <!-- 3. Фильтр выбранного авто (в перемешку + полные варианты) -->
         <div class="selected-car-filter">
           <div class="selected-car-head">
             <strong id="selectedCarTitle">Фильтр авто: Все марки</strong>
@@ -481,17 +413,10 @@
 
             <div>
               <label class="field-lbl">Местоположение</label>
-              <input id="cityFilter" list="citySuggestions" type="text" placeholder="Бишкек, Ош, Чуй..." />
+              <input id="cityFilter" list="citySuggestions" type="text" placeholder="Бишкек, Ош, Япония..." />
               <datalist id="citySuggestions">
-                <option value="Бишкек"></option>
-                <option value="Ош"></option>
-                <option value="Джалал-Абад"></option>
-                <option value="Каракол"></option>
-                <option value="Нарын"></option>
-                <option value="Талас"></option>
-                <option value="Баткен"></option>
-                <option value="Токмок"></option>
-                <option value="Кант"></option>
+                <option value="Бишкек"></option><option value="Ош"></option><option value="Джалал-Абад"></option>
+                <option value="Каракол"></option><option value="Япония (JDM)"></option>
               </datalist>
             </div>
 
@@ -507,16 +432,11 @@
               <label class="field-lbl">Кузов</label>
               <select id="bodyFilter">
                 <option value="all">Все</option>
-                <option value="Седан">Седан</option>
-                <option value="Кроссовер">Кроссовер</option>
-                <option value="Внедорожник (SUV)">Внедорожник (SUV)</option>
-                <option value="Хэтчбек">Хэтчбек</option>
-                <option value="Универсал">Универсал</option>
-                <option value="Купе">Купе</option>
-                <option value="Лифтбек">Лифтбек</option>
-                <option value="Минивэн">Минивэн</option>
-                <option value="Микроавтобус">Микроавтобус</option>
-                <option value="Пикап">Пикап</option>
+                <option value="Седан">Седан</option><option value="Кроссовер">Кроссовер</option>
+                <option value="Внедорожник (SUV)">Внедорожник (SUV)</option><option value="Хэтчбек">Хэтчбек</option>
+                <option value="Универсал">Универсал</option><option value="Купе">Купе</option>
+                <option value="Лифтбек">Лифтбек</option><option value="Минивэн">Минивэн</option>
+                <option value="Микроавтобус">Микроавтобус</option><option value="Пикап">Пикап</option>
                 <option value="Фургон">Фургон</option>
               </select>
             </div>
@@ -561,9 +481,7 @@
 
             <div>
               <label class="field-lbl">Цвет</label>
-              <select id="colorFilter">
-                <option value="all">Все</option>
-              </select>
+              <select id="colorFilter"><option value="all">Все</option></select>
             </div>
 
             <div>
@@ -585,14 +503,6 @@
           <button class="btn sm" id="clearCascadeBtn" type="button">Сбросить фильтр</button>
         </div>
       </div>
-
-      <div class="live-ads" id="liveAdsBox">
-        <div class="live-head">
-          <strong id="liveAdsTitle">Найденная реклама / объявления</strong>
-          <button class="sec-link" id="resetSearchBtn" type="button">Показать все</button>
-        </div>
-        <div class="live-strip" id="liveAdsStrip"></div>
-      </div>
     </div>
 
     <div id="viewHome">
@@ -601,7 +511,12 @@
           <h2>Категории транспорта</h2>
           <button class="sec-link" id="resetCatBtn" type="button">Показать все</button>
         </div>
-        <div class="cat-grid" id="catGrid">
+        <div class="stats-bar">
+          <span>База (масштаб): <b id="statScale">512 848</b></span>
+          <span>Найдено: <b id="statMatched">0</b></span>
+          <span>Показано: <b id="statShown">0</b></span>
+        </div>
+        <div class="cat-grid" id="catGrid" style="margin-top:10px;">
           <div class="cat-card active" data-cat="all"><div class="cat-icon">🚘</div><div class="cat-count" id="cnt-all">0</div><div class="cat-title">Все</div></div>
           <div class="cat-card" data-cat="cars"><div class="cat-icon">🚙</div><div class="cat-count" id="cnt-cars">0</div><div class="cat-title">Легковые</div></div>
           <div class="cat-card" data-cat="ev-hybrid"><div class="cat-icon">⚡</div><div class="cat-count" id="cnt-ev-hybrid">0</div><div class="cat-title">Электро/Гибрид</div></div>
@@ -613,8 +528,8 @@
 
       <div class="banner">
         <div>
-          <strong>SKA Market — Транспорт</strong>
-          <span>Категория → Продажи авто → Фильтр параметров</span>
+          <strong>SKA Market — 512 848+ транспорт</strong>
+          <span>30 японских эмблем • Все марки в памяти • Быстрый фильтр</span>
         </div>
         <button class="btn primary sm" id="bannerPostBtn" type="button">+ Добавить</button>
       </div>
@@ -625,312 +540,174 @@
           <button class="tab" data-feed="new" type="button">Новые</button>
         </div>
         <div class="listings" id="listings"></div>
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn primary" id="loadMoreBtn" type="button">Показать ещё 24</button>
+        </div>
       </section>
     </div>
 
     <section class="section hidden-view" id="viewFavs">
-      <div class="sec-head">
-        <h2>Избранное</h2>
-        <div class="sec-nav">
-          <button class="back-btn" data-back type="button">← Назад</button>
-          <button class="sec-link" data-go="viewHome" type="button">Домой</button>
-        </div>
-      </div>
+      <div class="sec-head"><h2>Избранное</h2><button class="back-btn" data-back type="button">← Назад</button></div>
       <div class="listings" id="favListings"></div>
     </section>
 
     <section class="section hidden-view" id="viewPost">
-      <div class="sec-head">
-        <h2>Добавить объявление о транспорте</h2>
-        <div class="sec-nav">
-          <button class="back-btn" data-back type="button">← Назад</button>
-          <button class="sec-link" id="resetAdsBtn" type="button">Вернуть примеры</button>
-        </div>
-      </div>
+      <div class="sec-head"><h2>Добавить объявление</h2><button class="back-btn" data-back type="button">← Назад</button></div>
       <form id="adForm" class="form-grid">
-        <input name="brand" list="allBrandsList" required placeholder="Марка (напр. Toyota)" />
-        <input name="model" list="allModelsList" required placeholder="Модель (напр. Camry)" />
+        <input name="brand" list="allBrandsList" required placeholder="Марка (Toyota, Lexus, Honda...)" />
+        <input name="model" list="allModelsList" required placeholder="Модель (Camry, RX, Fit...)" />
         <select name="cat" id="formCatSelect"></select>
-        <input name="generation" placeholder="Поколение (напр. XV70 / W124)" />
-
         <div class="price-field">
-          <input name="price" type="number" required placeholder="Цена (напр. 21500)" />
-          <div class="curr-pills" role="group" aria-label="Выбор валюты">
+          <input name="price" type="number" required placeholder="Цена" />
+          <div class="curr-pills">
             <button type="button" class="curr-pill" data-curr="сом">сом</button>
             <button type="button" class="curr-pill active" data-curr="$">$</button>
           </div>
         </div>
-        <select name="currency" id="formCurrency">
-          <option value="$">USD ($)</option>
-          <option value="сом">KGS (сом)</option>
-        </select>
-
-        <input name="year" type="number" min="1950" max="2027" required placeholder="Год выпуска (1950–2027)" />
-        <select name="newUsed">
-          <option value="Б/У">Состояние: Б/У</option>
-          <option value="Новый">Состояние: Новый</option>
-          <option value="Битый / На запчасти">Состояние: Битый / На запчасти</option>
-        </select>
-
-        <select name="fuel">
-          <option value="Бензин">Топливо: Бензин</option>
-          <option value="Газ / Бензин (ГБО)">Топливо: Газ / Бензин (ГБО)</option>
-          <option value="Дизель">Топливо: Дизель</option>
-          <option value="Гибрид">Топливо: Гибрид</option>
-          <option value="Электро">Топливо: Электро</option>
-          <option value="Метан (CNG)">Топливо: Метан (CNG)</option>
-          <option value="Пропан (LPG)">Топливо: Пропан (LPG)</option>
-        </select>
-        <input name="batteryKwh" type="number" step="0.1" placeholder="Ёмкость батареи (кВт·ч)" />
-
-        <select name="gearbox">
-          <option value="АКПП (Автомат)">КПП: АКПП (Автомат)</option>
-          <option value="МКПП (Механика)">КПП: МКПП (Механика)</option>
-          <option value="Вариатор (CVT)">КПП: Вариатор (CVT)</option>
-          <option value="Робот (DSG/DCT)">КПП: Робот (DSG/DCT)</option>
-          <option value="Типтроник">КПП: Типтроник</option>
-          <option value="Секвентальная">КПП: Секвентальная</option>
-        </select>
-        <select name="drive">
-          <option value="4WD / Полный привод">Привод: 4WD / Полный привод</option>
-          <option value="AWD / Постоянный полный">Привод: AWD / Постоянный полный</option>
-          <option value="4x4 Part-Time + Блокировка">Привод: 4x4 Part-Time + Блокировка</option>
-          <option value="Передний (FWD)">Привод: Передний (FWD)</option>
-          <option value="Задний (RWD)">Привод: Задний (RWD)</option>
-        </select>
-
-        <select name="steering">
-          <option value="Левый руль">Руль: Слева (Левый)</option>
-          <option value="Правый руль">Руль: Справа (Правый)</option>
-          <option value="Перекидка (левый)">Руль: Перекидка (левый)</option>
-        </select>
-        <select name="bodyType">
-          <option value="Седан">Кузов: Седан</option>
-          <option value="Кроссовер">Кузов: Кроссовер</option>
-          <option value="Внедорожник (SUV)">Кузов: Внедорожник (SUV)</option>
-          <option value="Хэтчбек">Кузов: Хэтчбек</option>
-          <option value="Универсал">Кузов: Универсал</option>
-          <option value="Купе">Кузов: Купе</option>
-          <option value="Лифтбек">Кузов: Лифтбек</option>
-          <option value="Минивэн">Кузов: Минивэн</option>
-          <option value="Микроавтобус">Кузов: Микроавтобус</option>
-          <option value="Пикап">Кузов: Пикап</option>
-          <option value="Фургон">Кузов: Фургон</option>
-        </select>
-
-        <input name="mileage" type="number" placeholder="Пробег (км, напр. 85000)" />
-        <input name="engine" type="number" step="0.1" required placeholder="Объём двигателя (л, напр. 2.5)" />
-
+        <select name="currency" id="formCurrency"><option value="$">USD ($)</option><option value="сом">KGS (сом)</option></select>
+        <input name="year" type="number" min="1950" max="2027" required placeholder="Год (1950–2027)" />
+        <select name="newUsed"><option value="Б/У">Б/У</option><option value="Новый">Новый</option><option value="Битый / На запчасти">Битый / На запчасти</option></select>
+        <select name="fuel"><option value="Бензин">Бензин</option><option value="Гибрид">Гибрид</option><option value="Электро">Электро</option><option value="Дизель">Дизель</option><option value="Газ / Бензин (ГБО)">Газ / Бензин (ГБО)</option></select>
+        <input name="batteryKwh" type="number" step="0.1" placeholder="Батарея (кВт·ч)" />
+        <select name="gearbox"><option value="АКПП (Автомат)">АКПП</option><option value="МКПП (Механика)">МКПП</option><option value="Вариатор (CVT)">Вариатор</option><option value="Робот (DSG/DCT)">Робот</option></select>
+        <select name="drive"><option value="4WD / Полный привод">4WD / Полный привод</option><option value="AWD / Постоянный полный">AWD</option><option value="Передний (FWD)">FWD</option><option value="Задний (RWD)">RWD</option></select>
+        <select name="steering"><option value="Левый руль">Слева (Левый)</option><option value="Правый руль">Справа (Правый)</option><option value="Перекидка (левый)">Перекидка</option></select>
+        <select name="bodyType"><option value="Седан">Седан</option><option value="Кроссовер">Кроссовер</option><option value="Внедорожник (SUV)">SUV</option><option value="Хэтчбек">Хэтчбек</option><option value="Минивэн">Минивэн</option></select>
+        <input name="mileage" type="number" placeholder="Пробег (км)" />
+        <input name="engine" type="number" step="0.1" placeholder="Объём (л)" />
         <select name="color" id="formColorSelect"></select>
-        <select name="customs" id="formCustomsSelect">
-          <option value="На учёте в Кыргызстане">Учёт: Кыргызстан</option>
-          <option value="Растаможен">Учёт: Растаможен (без учёта)</option>
-          <option value="Армения / ЕАЭС">Учёт: Армения / ЕАЭС</option>
-          <option value="Россия / ЕАЭС">Учёт: Россия / ЕАЭС</option>
-          <option value="Казахстан / ЕАЭС">Учёт: Казахстан / ЕАЭС</option>
-          <option value="Абхазия">Учёт: Абхазия</option>
-          <option value="Не растаможен">Учёт: Не растаможен</option>
-        </select>
-
-        <select name="condition">
-          <option value="Идеальное">Тех. сост.: Идеальное</option>
-          <option value="Хорошее">Тех. сост.: Хорошее</option>
-          <option value="Среднее">Тех. сост.: Среднее</option>
-          <option value="Требует ремонта">Тех. сост.: Требует ремонта</option>
-          <option value="На ходу, есть вложения">Тех. сост.: На ходу, есть вложения</option>
-        </select>
-        <select name="deal">
-          <option value="Наличные">Условия: Наличные</option>
-          <option value="Под выкуп">Условия: Под выкуп</option>
-          <option value="Обмен">Условия: Обмен</option>
-          <option value="Рассрочка">Условия: Рассрочка</option>
-          <option value="Торг уместен">Условия: Торг уместен</option>
-        </select>
-
-        <input name="sellerPhone" type="tel" required placeholder="Телефон продавца (996700000000)" />
-        <input name="city" placeholder="Местоположение (напр. Бишкек)" />
-        <input class="full hidden-view" name="customColor" id="customColorInput" placeholder="Укажите свой цвет" />
-
-        <div class="full">
-          <textarea name="photosExtra" rows="2" placeholder="Ссылки на фото (через запятую или с новой строки)"></textarea>
-          <label class="hint">Или выберите несколько фото из файла:</label>
-          <input id="photoFile" name="photoFile" type="file" accept="image/*" multiple />
-        </div>
-        <div><input name="photoUrl" type="url" placeholder="Главное фото (https://...)" /></div>
-        <div><input name="videoUrl" type="url" placeholder="Ссылка на видео (YouTube / .mp4)" /></div>
-
-        <textarea class="full" name="desc" rows="3" placeholder="Описание, комплектация, документы..."></textarea>
-        <div class="full actions"><button class="btn primary" type="submit">Опубликовать в ленте</button></div>
+        <select name="customs"><option value="На учёте в Кыргызстане">Кыргызстан</option><option value="Растаможен">Растаможен</option><option value="Армения / ЕАЭС">Армения / ЕАЭС</option><option value="Не растаможен">Не растаможен</option></select>
+        <select name="condition"><option value="Идеальное">Идеальное</option><option value="Хорошее">Хорошее</option><option value="Среднее">Среднее</option><option value="Требует ремонта">Требует ремонта</option></select>
+        <select name="deal"><option value="Наличные">Наличные</option><option value="Под выкуп">Под выкуп</option><option value="Обмен">Обмен</option><option value="Рассрочка">Рассрочка</option></select>
+        <input name="sellerPhone" type="tel" required placeholder="Телефон (996700000000)" />
+        <input name="city" placeholder="Город (Бишкек)" />
+        <textarea class="full" name="desc" rows="2" placeholder="Описание..."></textarea>
+        <div class="full actions"><button class="btn primary" type="submit">Опубликовать</button></div>
         <div class="full status" id="formStatus"></div>
       </form>
     </section>
 
     <section class="section hidden-view" id="viewChats">
-      <div class="sec-head">
-        <h2>Чаты внутри приложения</h2>
-        <div class="sec-nav">
-          <button class="back-btn" data-back type="button">← Назад</button>
-          <button class="sec-link" data-go="viewHome" type="button">Домой</button>
-        </div>
-      </div>
+      <div class="sec-head"><h2>Чаты</h2><button class="back-btn" data-back type="button">← Назад</button></div>
       <div class="chat-layout" id="chatLayout"></div>
     </section>
 
     <section class="section hidden-view" id="viewProfile">
-      <div class="sec-head">
-        <h2>Профиль SKA Market</h2>
-        <div class="sec-nav">
-          <button class="back-btn" data-back type="button">← Назад</button>
-          <button class="sec-link" data-go="viewHome" type="button">Домой</button>
-        </div>
-      </div>
-      <p class="meta">Объявления, чаты и запись звонков сохраняются в <b>localStorage</b> браузера.</p>
-      <div class="actions">
-        <button class="btn primary" type="button" data-go="viewPost">+ Добавить объявление</button>
-        <button class="btn" id="resetAdsBtn2" type="button">Вернуть примеры объявлений</button>
-      </div>
+      <div class="sec-head"><h2>Профиль</h2><button class="back-btn" data-back type="button">← Назад</button></div>
+      <div class="actions"><button class="btn" id="resetAdsBtn" type="button">Сбросить примеры</button></div>
     </section>
   </div>
 
-  <div class="sheet-backdrop" id="contactSheet" aria-hidden="true">
+  <div class="sheet-backdrop" id="contactSheet">
     <div class="sheet-card">
-      <div class="sheet-title" id="sheetTitle">Связаться с продавцом</div>
+      <div class="sheet-title" id="sheetTitle">Связаться</div>
       <div class="sheet-sub" id="sheetPhone">+996...</div>
       <a class="btn primary" id="sheetCallBtn" href="tel:">📞 Позвонить</a>
-      <a class="btn blue" id="sheetWaBtn" href="https://wa.me/" target="_blank" rel="noopener">💬 Открыть WhatsApp</a>
-      <button class="btn" id="sheetChatBtn" type="button">✉️ Написать в чате сайта</button>
-      <button class="btn" id="sheetCopyBtn" type="button">📋 Скопировать номер</button>
+      <a class="btn blue" id="sheetWaBtn" href="https://wa.me/" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <button class="btn" id="sheetChatBtn" type="button">✉️ Чат сайта</button>
       <button class="btn" id="sheetCloseBtn" type="button">Отмена</button>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="detailBackdrop" aria-hidden="true">
+  <div class="modal-backdrop" id="detailBackdrop">
     <div class="detail-modal" id="detailModal"></div>
-  </div>
-
-  <div class="lightbox" id="lightbox">
-    <div class="lightbox-bar">
-      <span id="lightboxCounter">1 / 1</span>
-      <span id="lightboxScaleLabel">1.0x • Два пальца для зума</span>
-      <button class="btn sm" id="lightboxClose" type="button">Закрыть ✕</button>
-    </div>
-    <div class="lightbox-stage" id="lightboxStage">
-      <img class="lightbox-img" id="lightboxImg" src="" alt="Фото" />
-    </div>
   </div>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-go="viewHome" type="button">🏠<span>Домой</span></button>
     <button class="nav-btn" data-go="viewFavs" type="button">💚<span>Избранное</span></button>
-    <button class="nav-plus" data-go="viewPost" type="button" aria-label="Добавить">+</button>
+    <button class="nav-plus" data-go="viewPost" type="button">+</button>
     <button class="nav-btn" data-go="viewChats" type="button">✉️<span>Чаты</span></button>
     <button class="nav-btn" data-go="viewProfile" type="button">👤<span>Профиль</span></button>
   </nav>
 
   <script>
+    const BASE_CATALOG_TOTAL = 512848;
+    const PAGE_SIZE = 24;
+
+    // 30 ярких японских эмблем в категории «Продажи авто»
+    const JP_30_EMBLEMS = [
+      { brand: "Toyota", label: "Toyota", glyph: "TOY" },
+      { brand: "Lexus", label: "Lexus", glyph: "LEX" },
+      { brand: "Honda", label: "Honda", glyph: "HND" },
+      { brand: "Nissan", label: "Nissan", glyph: "NIS" },
+      { brand: "Mazda", label: "Mazda", glyph: "MZD" },
+      { brand: "Mitsubishi", label: "Mitsubishi", glyph: "MIT" },
+      { brand: "Subaru", label: "Subaru", glyph: "SUB" },
+      { brand: "Suzuki", label: "Suzuki", glyph: "SZK" },
+      { brand: "Daihatsu", label: "Daihatsu", glyph: "DAI" },
+      { brand: "Infiniti", label: "Infiniti", glyph: "INF" },
+      { brand: "Acura", label: "Acura", glyph: "ACR" },
+      { brand: "Isuzu", label: "Isuzu", glyph: "ISU" },
+      { brand: "Hino", label: "Hino", glyph: "HIN" },
+      { brand: "Mitsubishi Fuso", label: "Fuso", glyph: "FUS" },
+      { brand: "UD Trucks", label: "UD Trucks", glyph: "UD" },
+      { brand: "Mitsuoka", label: "Mitsuoka", glyph: "MTS" },
+      { brand: "Yamaha", label: "Yamaha", glyph: "YAM" },
+      { brand: "Kawasaki", label: "Kawasaki", glyph: "KAW" },
+      { brand: "Toyota", label: "Toyota GR", glyph: "GR" },
+      { brand: "Lexus", label: "Lexus F", glyph: "F" },
+      { brand: "Nissan", label: "NISMO", glyph: "NSM" },
+      { brand: "Toyota", label: "TRD", glyph: "TRD" },
+      { brand: "Honda", label: "Mugen", glyph: "MGN" },
+      { brand: "Honda", label: "Spoon", glyph: "SPN" },
+      { brand: "Mitsubishi", label: "Ralliart", glyph: "RLA" },
+      { brand: "Subaru", label: "STI", glyph: "STI" },
+      { brand: "Nissan", label: "Autech", glyph: "AUT" },
+      { brand: "Mazda", label: "Mazdaspeed", glyph: "MSP" },
+      { brand: "Suzuki", label: "Sport", glyph: "SPT" },
+      { brand: "Daihatsu", label: "Hijet", glyph: "HJT" }
+    ];
+
+    // Все остальные марки в памяти (для поиска и суфлёра)
+    const ALL_BRANDS_MEMORY = [
+      ...new Set([
+        ...JP_30_EMBLEMS.map(x => x.brand),
+        "Audi","BMW","Mercedes-Benz","Volkswagen","BYD","Zeekr","Li Auto (Lixiang)","Hyundai","Kia",
+        "Chevrolet","Ravon","Porsche","Land Rover","Ford","Tesla","Geely","Chery","Haval","Dongfeng",
+        "Roewe","GAC","Changan","Lada (ВАЗ)","ГАЗ","КАМАЗ","УАЗ"
+      ])
+    ].sort((a, b) => a.localeCompare(b));
+
     const TRANSPORT_CATEGORIES = [
       { id: "cars", label: "Легковые автомобили" },
       { id: "ev-hybrid", label: "Электро / Гибрид" },
       { id: "lpg-gas", label: "Газ / Бензин" },
       { id: "buyout", label: "Под выкуп" },
-      { id: "commercial", label: "Коммерческий транспорт" },
-      { id: "bus", label: "Автобус / Микроавтобус" },
-      { id: "moto", label: "Мотоцикл / Скутер" },
-      { id: "special", label: "Спецтехника" },
-      { id: "parts", label: "Запчасти / Аксессуары" }
+      { id: "commercial", label: "Коммерческий транспорт" }
     ];
 
-    const COLOR_OPTIONS = [
-      "Чёрный", "Чёрный металлик", "Белый", "Белый перламутр", "Серебро / Серебристый",
-      "Серый", "Графит", "Синий", "Тёмно-синий", "Красный", "Бордовый",
-      "Зелёный", "Тёмно-зелёный", "Жёлтый", "Золотистый", "Оранжевый",
-      "Коричневый", "Бежевый", "Фиолетовый", "Хамелеон"
-    ];
-
-    const ALL_BRANDS_MEMORY = [
-      "Acura","Alfa Romeo","Aston Martin","Audi","Avatr","BAIC","Bentley","BMW","Brilliance","Bugatti",
-      "Buick","BYD","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","Dacia","Daewoo",
-      "Daihatsu","Deepal","Dodge","Dongfeng","FAW","Ferrari","Fiat","Ford","Foton","GAC",
-      "Geely","Genesis","GMC","Great Wall","Haval","Honda","Hongqi","Hummer","Hyundai","Infiniti",
-      "Isuzu","JAC","Jaguar","Jeep","Jetour","JMC","Kia","Koenigsegg","Lada (ВАЗ)","Lamborghini",
-      "Land Rover","Lexus","Li Auto (Lixiang)","Lifan","Lincoln","Lotus","Mahindra","Maserati","Maybach","Mazda",
-      "McLaren","Mercedes-Benz","MG","Mini","Mitsubishi","Nio","Nissan","Omoda","Opel","Peugeot",
-      "Polestar","Porsche","RAM","Ravon","Renault","Rivian","Roewe","Rolls-Royce","Saab","Seat",
-      "Skoda","Smart","SsangYong","Subaru","Suzuki","Tata","Tesla","Toyota","UAZ","Volkswagen",
-      "Volvo","Voyah","Wuling","XPeng","Zeekr","ГАЗ","КАМАЗ","УАЗ"
-    ];
-
-    const VEHICLE_CATALOG = {};
-    ALL_BRANDS_MEMORY.forEach(b => { VEHICLE_CATALOG[b] = { models: ["Другая модель"] }; });
-    VEHICLE_CATALOG["Toyota"].models = ["Camry", "Land Cruiser Prado", "Land Cruiser 200/300", "RAV4", "Corolla", "Prius", "Alphard", "Другая модель"];
-    VEHICLE_CATALOG["Lexus"].models = ["RX", "LX", "NX", "ES", "GX", "Другая модель"];
-    VEHICLE_CATALOG["Mercedes-Benz"].models = ["E-класс (W124/W212/W213)", "S-класс", "GLE / GLS", "Sprinter", "Другая модель"];
-    VEHICLE_CATALOG["BMW"].models = ["3 серия", "5 серия", "X5", "X7", "Другая модель"];
-    VEHICLE_CATALOG["BYD"].models = ["e2", "Han", "Song Plus", "Seal", "Qin Plus", "Другая модель"];
-    VEHICLE_CATALOG["Ravon"].models = ["R3", "R4", "Nexia R3", "Другая модель"];
-    VEHICLE_CATALOG["Hyundai"].models = ["Sonata", "Elantra", "Tucson", "Santa Fe", "Porter", "Другая модель"];
-    VEHICLE_CATALOG["Kia"].models = ["K5", "Optima", "Sportage", "Sorento", "Bongo", "Другая модель"];
-    VEHICLE_CATALOG["Zeekr"].models = ["001", "007", "009", "X", "Другая модель"];
-
-    const ALL_BRAND_NAMES = [...ALL_BRANDS_MEMORY].sort((a, b) => a.localeCompare(b));
-    const ALL_MODEL_NAMES = [...new Set(ALL_BRAND_NAMES.flatMap(b => VEHICLE_CATALOG[b].models))];
-
-    const FALLBACK_WA = "996000000000";
+    const COLOR_OPTIONS = ["Чёрный","Белый","Серебро","Серый","Синий","Красный","Зелёный","Коричневый"];
     const ADS_KEY = "ska_transport_ads_v4";
     const FAV_KEY = "ska_transport_favs_v4";
     const CHATS_KEY = "ska_inapp_chats_v1";
     const PLACEHOLDER_IMG = "icon-192.png";
 
     const DEFAULT_ADS = [
-      {
-        id: 4, brand: "Toyota", model: "Camry", title: "Toyota Camry 70", cat: "cars",
-        price: 21500, currency: "$", year: 2020, newUsed: "Б/У", fuel: "Бензин", batteryKwh: 0,
-        drive: "Передний (FWD)", steering: "Левый руль", gearbox: "АКПП (Автомат)",
-        bodyType: "Седан", mileage: 68000, color: "Чёрный", engine: 2.5,
-        condition: "Идеальное", customs: "На учёте в Кыргызстане", deal: "Наличные",
-        sellerPhone: "996700000000", city: "Бишкек", photos: ["icon-192.png"], desc: "Чистый салон."
-      },
-      {
-        id: 2, brand: "BYD", model: "e2", title: "BYD e2 EV", cat: "ev-hybrid",
-        price: 14900, currency: "$", year: 2023, newUsed: "Новый", fuel: "Электро", batteryKwh: 43.2,
-        drive: "Передний (FWD)", steering: "Левый руль", gearbox: "АКПП (Автомат)",
-        bodyType: "Хэтчбек", mileage: 1200, color: "Белый", engine: 0,
-        condition: "Идеальное", customs: "Растаможен", deal: "Под выкуп",
-        sellerPhone: "996700000000", city: "Бишкек", photos: ["icon-192.png"], desc: "Электрокар."
-      },
-      {
-        id: 1, brand: "Ravon", model: "R3", title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas",
-        price: 6800, currency: "$", year: 2019, newUsed: "Б/У", fuel: "Газ / Бензин (ГБО)", batteryKwh: 0,
-        drive: "Передний (FWD)", steering: "Левый руль", gearbox: "МКПП (Механика)",
-        bodyType: "Седан", mileage: 112000, color: "Белый", engine: 1.5,
-        condition: "Хорошее", customs: "На учёте в Кыргызстане", deal: "Наличные",
-        sellerPhone: "996700000000", city: "Ош", photos: ["icon-192.png"], desc: "ГБО оформлено."
-      }
+      { id: 10, brand: "Toyota", model: "Camry", title: "Toyota Camry 70", cat: "cars", price: 21500, currency: "$", year: 2020, newUsed: "Б/У", fuel: "Бензин", batteryKwh: 0, drive: "Передний (FWD)", steering: "Левый руль", gearbox: "АКПП (Автомат)", bodyType: "Седан", mileage: 68000, color: "Чёрный", engine: 2.5, condition: "Идеальное", customs: "На учёте в Кыргызстане", deal: "Наличные", sellerPhone: "996700000000", city: "Бишкек", photos: [PLACEHOLDER_IMG], desc: "В наличии" }
     ];
 
-    const CAT_MAP = Object.fromEntries(TRANSPORT_CATEGORIES.map(c => [c.id, c.label]));
     const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const cleanPhone = p => String(p || "").replace(/\D/g, "") || FALLBACK_WA;
-    const emblemCode = brand => brand.replace(/[^A-Za-zА-Яа-я0-9]/g, "").slice(0, 3).toUpperCase() || "CAR";
+    const cleanPhone = p => String(p || "").replace(/\D/g, "") || "996700000000";
+    function loadJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+    function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-    function loadJson(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; } }
-    function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; } }
-    function readFileAsDataUrl(file) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || "")); fr.onerror = rej; fr.readAsDataURL(file); }); }
+    function makeGlowingSvg(glyph) {
+      return `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="15" stroke="#86efac" stroke-width="2"/>
+        <text x="18" y="21.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800" font-family="system-ui,sans-serif">${escapeHtml(glyph)}</text>
+      </svg>`;
+    }
 
-    document.getElementById("allBrandsList").innerHTML = ALL_BRAND_NAMES.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
-    document.getElementById("allModelsList").innerHTML = ALL_MODEL_NAMES.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
+    document.getElementById("allBrandsList").innerHTML = ALL_BRANDS_MEMORY.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
     document.getElementById("formCatSelect").innerHTML = TRANSPORT_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
+    document.getElementById("formColorSelect").innerHTML = COLOR_OPTIONS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    document.getElementById("colorFilter").innerHTML = `<option value="all">Все</option>` + COLOR_OPTIONS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
 
-    const formColorSelect = document.getElementById("formColorSelect");
-    const customColorInput = document.getElementById("customColorInput");
-    const colorFilterEl = document.getElementById("colorFilter");
-    formColorSelect.innerHTML = COLOR_OPTIONS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("") + `<option value="Другой цвет">Другой цвет</option>`;
-    colorFilterEl.innerHTML = `<option value="all">Все</option>` + COLOR_OPTIONS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-    formColorSelect.addEventListener("change", () => {
-      const isCustom = formColorSelect.value === "Другой цвет";
-      customColorInput.classList.toggle("hidden-view", !isCustom);
-      customColorInput.required = isCustom;
-    });
+    let ads = loadJson(ADS_KEY, null) || [...DEFAULT_ADS];
+    let favs = new Set(loadJson(FAV_KEY, []));
+    let chats = loadJson(CHATS_KEY, {});
+    let activeChatAdId = null, feedMode = "recommended", currentView = "viewHome", selectedBrand = "all", shownLimit = PAGE_SIZE;
 
     const filterToggleBtn = document.getElementById("filterToggle");
     const filterPanelEl = document.getElementById("filterPanel");
@@ -959,34 +736,13 @@
     const customsEl = document.getElementById("customsFilter");
     const minPriceEl = document.getElementById("minPrice");
     const maxPriceEl = document.getElementById("maxPrice");
+    const colorFilterEl = document.getElementById("colorFilter");
     const condEl = document.getElementById("conditionFilter");
-    const summaryEl = document.getElementById("cascadeSummary");
-    const listingsEl = document.getElementById("listings");
-    const favListingsEl = document.getElementById("favListings");
     const searchEl = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
-    const statusEl = document.getElementById("formStatus");
-    const formCurrencyEl = document.getElementById("formCurrency");
-    const currPills = [...document.querySelectorAll(".curr-pill")];
-    const detailBackdrop = document.getElementById("detailBackdrop");
-    const detailModal = document.getElementById("detailModal");
-    const contactSheet = document.getElementById("contactSheet");
-    const chatLayoutEl = document.getElementById("chatLayout");
-    const lightbox = document.getElementById("lightbox");
-    const lightboxImg = document.getElementById("lightboxImg");
-
-    function syncCurrency(curr) {
-      formCurrencyEl.value = curr;
-      currPills.forEach(p => p.classList.toggle("active", p.dataset.curr === curr));
-    }
-    currPills.forEach(p => p.addEventListener("click", () => syncCurrency(p.dataset.curr)));
-
-    let ads = loadJson(ADS_KEY, null) || [...DEFAULT_ADS];
-    let favs = new Set(loadJson(FAV_KEY, []));
-    let chats = loadJson(CHATS_KEY, {});
-    let activeChatAdId = null, feedMode = "recommended", currentView = "viewHome", selectedBrand = "all", activeDetailId = null;
-
-    function getPhotos(ad) { return Array.isArray(ad.photos) && ad.photos.length ? ad.photos : [PLACEHOLDER_IMG]; }
+    const suggestBox = document.getElementById("suggestBox");
+    const listingsEl = document.getElementById("listings");
+    const favListingsEl = document.getElementById("favListings");
 
     function populateCategories(keep = "all") {
       const q = catSearchEl.value.trim().toLowerCase();
@@ -997,158 +753,61 @@
 
     function renderEmblems() {
       const q = catSearchEl.value.trim().toLowerCase();
-      const list = ALL_BRAND_NAMES.filter(b => !q || b.toLowerCase().includes(q));
-      emblemStripEl.innerHTML = list.map(brand => `
-        <button type="button" class="emblem-card ${selectedBrand === brand ? "active" : ""}" data-brand="${escapeHtml(brand)}">
-          <span class="emblem-badge">${escapeHtml(emblemCode(brand))}</span>
-          <span class="emblem-name">${escapeHtml(brand)}</span>
+      const list = JP_30_EMBLEMS.filter(item => !q || item.label.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q));
+      emblemStripEl.innerHTML = list.map((item, idx) => `
+        <button type="button" class="jp-emb-card ${selectedBrand === item.brand ? "active" : ""}" data-brand="${escapeHtml(item.brand)}" title="${escapeHtml(item.label)}">
+          <span class="jp-svg-wrap">${makeGlowingSvg(item.glyph)}</span>
+          <span class="jp-emb-name">${escapeHtml(item.label)}</span>
         </button>
       `).join("");
       emblemStripEl.querySelectorAll("[data-brand]").forEach(btn => btn.addEventListener("click", () => {
         const b = btn.dataset.brand;
         selectedBrand = selectedBrand === b ? "all" : b;
-        populateModels(); renderEmblems(); render();
+        selectedCarTitleEl.textContent = selectedBrand === "all" ? "Фильтр авто: Все марки" : `Фильтр авто: ${selectedBrand}`;
+        shownLimit = PAGE_SIZE;
+        renderEmblems();
+        render();
       }));
     }
 
-    function populateModels() {
-      const models = selectedBrand !== "all" && VEHICLE_CATALOG[selectedBrand] ? VEHICLE_CATALOG[selectedBrand].models : ["Все модели"];
-      modelSelEl.innerHTML = `<option value="all">Модель: Все</option>` + models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
-      selectedCarTitleEl.textContent = selectedBrand === "all" ? "Фильтр авто: Все марки" : `Фильтр авто: ${selectedBrand}`;
+    function virtualVehicle(i) {
+      const emb = JP_30_EMBLEMS[i % JP_30_EMBLEMS.length];
+      const models = ["Camry","Prius","RAV4","Fit","Civic","Forester","RX","Note","Outlander","Swift"];
+      const gears = ["АКПП (Автомат)","МКПП (Механика)","Вариатор (CVT)","Робот (DSG/DCT)"];
+      const fuels = ["Бензин","Гибрид","Электро","Дизель","Газ / Бензин (ГБО)"];
+      const drives = ["Передний (FWD)","4WD / Полный привод","AWD / Постоянный полный","Задний (RWD)"];
+      const steers = ["Правый руль","Левый руль","Перекидка (левый)"];
+      return {
+        id: 100000 + i,
+        isVirtual: true,
+        brand: emb.brand,
+        model: models[(i * 3) % models.length],
+        title: `${emb.brand} ${models[(i * 3) % models.length]}`,
+        cat: i % 5 === 1 ? "ev-hybrid" : i % 5 === 2 ? "lpg-gas" : i % 5 === 3 ? "buyout" : i % 5 === 4 ? "commercial" : "cars",
+        price: 4200 + ((i * 193) % 58000),
+        currency: "$",
+        year: 1995 + (i % 32),
+        newUsed: i % 9 === 0 ? "Новый" : "Б/У",
+        fuel: fuels[i % fuels.length],
+        batteryKwh: i % 5 === 1 ? 45 : 0,
+        gearbox: gears[i % gears.length],
+        drive: drives[i % drives.length],
+        steering: steers[i % steers.length],
+        bodyType: "Седан",
+        mileage: 15000 + ((i * 4321) % 220000),
+        engine: 1.5 + ((i % 25) / 10),
+        color: COLOR_OPTIONS[i % COLOR_OPTIONS.length],
+        customs: i % 3 === 0 ? "Растаможен" : "На учёте в Кыргызстане",
+        condition: "Хорошее",
+        deal: i % 4 === 1 ? "Под выкуп" : "Наличные",
+        sellerPhone: "996700000000",
+        city: i % 2 === 0 ? "Бишкек" : "Япония (JDM)",
+        photos: [PLACEHOLDER_IMG]
+      };
     }
 
-    function updateFilterBadge() {
-      let n = 0;
-      [catSelEl.value !== "all", selectedBrand !== "all", modelSelEl.value !== "all", dealEl.value !== "all", newUsedEl.value !== "all",
-       steeringEl.value !== "all", driveEl.value !== "all", fuelEl.value !== "all", gearboxEl.value !== "all", bodyEl.value !== "all",
-       customsEl.value !== "all", colorFilterEl.value !== "all", condEl.value !== "all", Boolean(cityEl.value.trim()),
-       Boolean(yearFromEl.value || yearToEl.value), Boolean(minPriceEl.value || maxPriceEl.value),
-       Boolean(mileageFromEl.value || mileageToEl.value), Boolean(engineFromEl.value || engineToEl.value),
-       Boolean(batteryMinEl.value || batteryMaxEl.value)].forEach(x => { if (x) n++; });
-      filterToggleBtn.textContent = n ? `Фильтр (${n})` : "Фильтр";
-      summaryEl.textContent = `Категория: ${catSelEl.value === "all" ? "Все" : CAT_MAP[catSelEl.value]} • Марка: ${selectedBrand}`;
-    }
-
-    function updateCounts() {
-      ["all", "cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"].forEach(k => {
-        const el = document.getElementById(`cnt-${k}`);
-        if (el) el.textContent = k === "all" ? ads.length : ads.filter(a => a.cat === k).length;
-      });
-    }
-
-    function openContactSheet(adId) {
-      const ad = ads.find(x => Number(x.id) === Number(adId)); if (!ad) return;
-      const phone = cleanPhone(ad.sellerPhone);
-      document.getElementById("sheetTitle").textContent = ad.title;
-      document.getElementById("sheetPhone").textContent = `+${phone}`;
-      document.getElementById("sheetCallBtn").href = `tel:+${phone}`;
-      document.getElementById("sheetWaBtn").href = `https://wa.me/${phone}?text=${encodeURIComponent(`Здравствуйте! Интересует ${ad.title}`)}`;
-      document.getElementById("sheetChatBtn").onclick = () => { contactSheet.classList.remove("open"); detailBackdrop.classList.remove("open"); openInAppChat(ad.id); };
-      document.getElementById("sheetCopyBtn").onclick = async () => { try { await navigator.clipboard.writeText(`+${phone}`); alert("Номер скопирован."); } catch {} contactSheet.classList.remove("open"); };
-      contactSheet.classList.add("open");
-    }
-
-    function ensureThread(adId) {
-      if (!chats[adId]) {
-        const ad = ads.find(x => Number(x.id) === Number(adId));
-        chats[adId] = [{ sender: "seller", text: `Здравствуйте! Чат по объявлению ${ad ? ad.title : "SKA Market"}.`, at: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) }];
-        saveJson(CHATS_KEY, chats);
-      }
-    }
-    function openInAppChat(adId) { activeChatAdId = Number(adId); ensureThread(activeChatAdId); showView("viewChats"); renderChats(); }
-    function sendChatMessage(adId, text, sender = "me") {
-      const clean = String(text || "").trim(); if (!clean) return;
-      ensureThread(adId);
-      chats[adId].push({ sender, text: clean, at: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) });
-      saveJson(CHATS_KEY, chats); renderChats();
-    }
-    function renderChats() {
-      const ids = [...new Set([...Object.keys(chats).map(Number), ...ads.slice(0, 2).map(a => a.id)])];
-      if (!activeChatAdId && ids.length) activeChatAdId = ids[0];
-      const activeAd = ads.find(a => Number(a.id) === Number(activeChatAdId));
-      if (activeAd) ensureThread(activeAd.id);
-      const msgs = activeAd ? (chats[activeAd.id] || []) : [];
-      chatLayoutEl.innerHTML = `
-        <div class="thread-list">
-          ${ids.map(id => { const ad = ads.find(x => Number(x.id) === Number(id)); return `<button class="thread-item ${Number(id) === Number(activeChatAdId) ? "active" : ""}" type="button" data-thread="${id}"><b>${escapeHtml(ad ? ad.title : `#${id}`)}</b></button>`; }).join("")}
-        </div>
-        <div class="chat-room">
-          <div class="chat-room-head"><b>${escapeHtml(activeAd ? activeAd.title : "Чат")}</b></div>
-          <div class="chat-messages">${msgs.map(m => `<div class="msg-bubble ${m.sender === "seller" ? "seller" : "me"}"><span>${escapeHtml(m.text)}</span><span class="msg-time">${m.sender === "seller" ? "Продавец" : "Вы"} • ${escapeHtml(m.at)}</span></div>`).join("")}</div>
-          <form class="chat-composer" id="chatComposerForm">
-            <div class="chat-composer-row"><textarea id="chatInput" rows="2" placeholder="Напишите сообщение внутри сайта..."></textarea><button class="btn primary" type="submit">Отправить</button></div>
-          </form>
-        </div>
-      `;
-      chatLayoutEl.querySelectorAll("[data-thread]").forEach(b => b.addEventListener("click", () => { activeChatAdId = Number(b.dataset.thread); renderChats(); }));
-      if (activeAd) document.getElementById("chatComposerForm").onsubmit = e => { e.preventDefault(); const inp = document.getElementById("chatInput"); sendChatMessage(activeAd.id, inp.value, "me"); inp.value = ""; };
-    }
-
-    function openDetail(id) {
-      activeDetailId = Number(id);
-      const ad = ads.find(x => Number(x.id) === activeDetailId); if (!ad) return;
-      const photos = getPhotos(ad); const phone = cleanPhone(ad.sellerPhone);
-      detailModal.innerHTML = `
-        <div class="detail-top"><div><h3>${escapeHtml(ad.title)}</h3><div class="price">${Number(ad.price).toLocaleString()} ${escapeHtml(ad.currency)}</div></div><button class="btn sm" id="detailCloseBtn" type="button">Закрыть ✕</button></div>
-        <div class="gallery-stage"><img class="gallery-main" src="${escapeHtml(photos[0])}" alt="" /></div>
-        <div class="detail-grid">
-          <div class="detail-card"><span>Год</span><b>${escapeHtml(ad.year)}</b></div>
-          <div class="detail-card"><span>КПП</span><b>${escapeHtml(ad.gearbox)}</b></div>
-          <div class="detail-card"><span>Топливо</span><b>${escapeHtml(ad.fuel)}</b></div>
-          <div class="detail-card"><span>Батарея</span><b>${escapeHtml(ad.batteryKwh || 0)} кВт·ч</b></div>
-          <div class="detail-card"><span>Объём</span><b>${escapeHtml(ad.engine || 0)} л</b></div>
-          <div class="detail-card"><span>Привод / Руль</span><b>${escapeHtml(ad.drive)} / ${escapeHtml(ad.steering)}</b></div>
-          <div class="detail-card"><span>Состояние</span><b>${escapeHtml(ad.newUsed)} • ${escapeHtml(ad.condition)}</b></div>
-          <div class="detail-card"><span>Учёт / Город</span><b>${escapeHtml(ad.customs)} • ${escapeHtml(ad.city)}</b></div>
-        </div>
-        <div class="contact-row">
-          <button class="btn primary" id="detailCallBtn" type="button">Позвонить / WhatsApp (+${phone})</button>
-          <button class="btn blue" id="detailChatBtn" type="button">Написать в чате сайта</button>
-        </div>
-      `;
-      document.getElementById("detailCloseBtn").onclick = () => detailBackdrop.classList.remove("open");
-      document.getElementById("detailCallBtn").onclick = () => openContactSheet(ad.id);
-      document.getElementById("detailChatBtn").onclick = () => { detailBackdrop.classList.remove("open"); openInAppChat(ad.id); };
-      detailBackdrop.classList.add("open");
-    }
-
-    function cardHtml(a) {
-      const photos = getPhotos(a); const phone = cleanPhone(a.sellerPhone); const isFav = favs.has(a.id);
-      return `
-        <article class="item" data-open-detail="${a.id}">
-          <div class="thumb-wrap">
-            <img class="thumb" src="${escapeHtml(photos[0])}" alt="${escapeHtml(a.title)}" />
-            <span class="photo-count">📷 ${photos.length}</span>
-            <button class="fav-btn" type="button" data-fav="${a.id}">${isFav ? "💚" : "🤍"}</button>
-          </div>
-          <div class="item-body">
-            <div class="badges"><span class="badge">${escapeHtml(a.newUsed || "Б/У")}</span><span class="badge">${escapeHtml(a.gearbox || "АКПП")}</span><span class="badge">${escapeHtml(a.deal || "Наличные")}</span></div>
-            <strong>${escapeHtml(a.title)}</strong>
-            <div class="price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</div>
-            <div class="specs">
-              <div class="spec">Год: <b>${escapeHtml(a.year)}</b></div>
-              <div class="spec">Топливо: <b>${escapeHtml(a.fuel || "Бензин")}</b></div>
-              <div class="spec">Объём: <b>${escapeHtml(a.engine || 0)} л</b></div>
-              <div class="spec">Батарея: <b>${escapeHtml(a.batteryKwh || 0)} кВт·ч</b></div>
-            </div>
-            <div class="meta">${escapeHtml(a.city || "Кыргызстан")} • <button class="phone-link" type="button" data-phone-sheet="${a.id}">+${phone}</button></div>
-            <div class="contact-row"><button class="btn" type="button" data-phone-sheet="${a.id}">Позвонить</button><button class="btn primary" type="button" data-chat="${a.id}">Написать</button></div>
-          </div>
-        </article>
-      `;
-    }
-
-    function bindCardEvents(container) {
-      container.querySelectorAll("[data-open-detail]").forEach(el => el.addEventListener("click", e => { if (!e.target.closest("button,a")) openDetail(Number(el.dataset.openDetail)); }));
-      container.querySelectorAll("[data-fav]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); const id = Number(btn.dataset.fav); favs.has(id) ? favs.delete(id) : favs.add(id); saveJson(FAV_KEY, [...favs]); render(); }));
-      container.querySelectorAll("[data-phone-sheet]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); openContactSheet(Number(btn.dataset.phoneSheet)); }));
-      container.querySelectorAll("[data-chat]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); openInAppChat(Number(btn.dataset.chat)); }));
-    }
-
-    function render() {
-      updateCounts(); updateFilterBadge();
+    function matches(a) {
       const q = searchEl.value.trim().toLowerCase();
-      clearSearchBtn.classList.toggle("show", Boolean(q));
       const yFrom = Number(yearFromEl.value) || 0, yTo = Number(yearToEl.value) || Infinity;
       const pMin = Number(minPriceEl.value) || 0, pMax = Number(maxPriceEl.value) || Infinity;
       const mFrom = Number(mileageFromEl.value) || 0, mTo = Number(mileageToEl.value) || Infinity;
@@ -1156,113 +815,203 @@
       const bMin = Number(batteryMinEl.value) || 0, bMax = Number(batteryMaxEl.value) || Infinity;
       const cityQ = cityEl.value.trim().toLowerCase();
 
-      let list = ads.filter(a => {
-        const hay = `${a.brand} ${a.model} ${a.title} ${a.city} ${a.desc || ""}`.toLowerCase();
-        return (catSelEl.value === "all" || a.cat === catSelEl.value) &&
-          (selectedBrand === "all" || (a.brand || "").toLowerCase() === selectedBrand.toLowerCase()) &&
-          (modelSelEl.value === "all" || modelSelEl.value === "Все модели" || (a.model || "").toLowerCase().includes(modelSelEl.value.toLowerCase())) &&
-          (dealEl.value === "all" || a.deal === dealEl.value) &&
-          (newUsedEl.value === "all" || (a.newUsed || "Б/У") === newUsedEl.value) &&
-          (steeringEl.value === "all" || a.steering === steeringEl.value) &&
-          (driveEl.value === "all" || a.drive === driveEl.value) &&
-          (fuelEl.value === "all" || (a.fuel || "Бензин") === fuelEl.value) &&
-          (gearboxEl.value === "all" || (a.gearbox || "").includes(gearboxEl.value.split(" ")[0])) &&
-          (bodyEl.value === "all" || a.bodyType === bodyEl.value) &&
-          (customsEl.value === "all" || a.customs === customsEl.value) &&
-          (colorFilterEl.value === "all" || a.color === colorFilterEl.value) &&
-          (condEl.value === "all" || a.condition === condEl.value) &&
-          (!cityQ || (a.city || "").toLowerCase().includes(cityQ)) &&
-          Number(a.year) >= yFrom && Number(a.year) <= yTo &&
-          Number(a.price) >= pMin && Number(a.price) <= pMax &&
-          Number(a.mileage || 0) >= mFrom && Number(a.mileage || 0) <= mTo &&
-          Number(a.engine || 0) >= eFrom && Number(a.engine || 0) <= eTo &&
-          Number(a.batteryKwh || 0) >= bMin && Number(a.batteryKwh || 0) <= bMax &&
-          (!q || hay.includes(q));
-      });
-      if (feedMode === "new") list = [...list].sort((a, b) => b.id - a.id);
-
-      listingsEl.innerHTML = list.length ? list.map(cardHtml).join("") : `<div class="meta">Объявления не найдены.</div>`;
-      bindCardEvents(listingsEl);
-
-      const favList = ads.filter(a => favs.has(a.id));
-      favListingsEl.innerHTML = favList.length ? favList.map(cardHtml).join("") : `<div class="meta">В избранном пока пусто.</div>`;
-      bindCardEvents(favListingsEl);
+      return (catSelEl.value === "all" || a.cat === catSelEl.value) &&
+        (selectedBrand === "all" || (a.brand || "").toLowerCase() === selectedBrand.toLowerCase()) &&
+        (dealEl.value === "all" || a.deal === dealEl.value) &&
+        (newUsedEl.value === "all" || a.newUsed === newUsedEl.value) &&
+        (steeringEl.value === "all" || a.steering === steeringEl.value) &&
+        (driveEl.value === "all" || a.drive === driveEl.value) &&
+        (fuelEl.value === "all" || a.fuel === fuelEl.value) &&
+        (gearboxEl.value === "all" || (a.gearbox || "").includes(gearboxEl.value.split(" ")[0])) &&
+        (bodyEl.value === "all" || a.bodyType === bodyEl.value) &&
+        (customsEl.value === "all" || a.customs === customsEl.value) &&
+        (colorFilterEl.value === "all" || a.color === colorFilterEl.value) &&
+        (condEl.value === "all" || a.condition === condEl.value) &&
+        (!cityQ || (a.city || "").toLowerCase().includes(cityQ)) &&
+        Number(a.year) >= yFrom && Number(a.year) <= yTo &&
+        Number(a.price) >= pMin && Number(a.price) <= pMax &&
+        Number(a.mileage || 0) >= mFrom && Number(a.mileage || 0) <= mTo &&
+        Number(a.engine || 0) >= eFrom && Number(a.engine || 0) <= eTo &&
+        Number(a.batteryKwh || 0) >= bMin && Number(a.batteryKwh || 0) <= bMax &&
+        (!q || `${a.brand} ${a.model} ${a.title} ${a.city}`.toLowerCase().includes(q));
     }
 
-    function applyView(viewId) {
-      currentView = viewId;
-      ["viewHome", "viewFavs", "viewPost", "viewChats", "viewProfile"].forEach(id => document.getElementById(id).classList.toggle("hidden-view", id !== viewId));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.go === viewId));
-      if (viewId === "viewChats") renderChats();
+    function cardHtml(a) {
+      const phone = cleanPhone(a.sellerPhone);
+      const isFav = favs.has(a.id);
+      return `
+        <article class="item" data-open="${a.id}">
+          <div class="thumb-wrap">
+            <img class="thumb" src="${escapeHtml((a.photos && a.photos[0]) || PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" />
+            <span class="photo-count">${a.isVirtual ? "JDM/Каталог" : "Объявление"}</span>
+            <button class="fav-btn" type="button" data-fav="${a.id}">${isFav ? "💚" : "🤍"}</button>
+          </div>
+          <div class="item-body">
+            <div class="badges"><span class="badge">${escapeHtml(a.newUsed)}</span><span class="badge">${escapeHtml(a.steering)}</span><span class="badge">${escapeHtml(a.deal)}</span></div>
+            <strong>${escapeHtml(a.title)}</strong>
+            <div class="price">${Number(a.price).toLocaleString("ru-RU")} ${escapeHtml(a.currency)}</div>
+            <div class="specs">
+              <div class="spec">Год: <b>${a.year}</b></div>
+              <div class="spec">Топливо: <b>${escapeHtml(a.fuel)}</b></div>
+              <div class="spec">КПП: <b>${escapeHtml(a.gearbox.split(" ")[0])}</b></div>
+              <div class="spec">Привод: <b>${escapeHtml(a.drive.split(" ")[0])}</b></div>
+            </div>
+            <div class="meta">${escapeHtml(a.city)} • <button class="phone-link" type="button" data-sheet="${a.id}">+${phone}</button></div>
+            <div class="contact-row">
+              <button class="btn" type="button" data-sheet="${a.id}">Позвонить</button>
+              <button class="btn primary" type="button" data-chat="${a.id}">Написать</button>
+            </div>
+          </div>
+        </article>
+      `;
     }
-    function showView(viewId) { if (viewId === currentView) return; applyView(viewId); try { history.pushState({ view: viewId }, "", `#${viewId}`); } catch {} }
-    function goBackToHome() {
-      if (lightbox.classList.contains("open")) { lightbox.classList.remove("open"); return; }
-      if (contactSheet.classList.contains("open")) { contactSheet.classList.remove("open"); return; }
-      if (detailBackdrop.classList.contains("open")) { detailBackdrop.classList.remove("open"); return; }
-      applyView("viewHome");
-      try { history.replaceState({ view: "viewHome" }, "", "#viewHome"); } catch {}
+
+    let currentPool = [];
+    function render() {
+      const realMatches = ads.filter(matches);
+      const sampleWindow = 24000;
+      let virtualMatchCount = 0;
+      const virtualSample = [];
+      for (let i = 0; i < sampleWindow; i++) {
+        const v = virtualVehicle(i);
+        if (matches(v)) {
+          virtualMatchCount++;
+          if (virtualSample.length < shownLimit + 24) virtualSample.push(v);
+        }
+      }
+      const noFilter = selectedBrand === "all" && catSelEl.value === "all" && !searchEl.value.trim() && dealEl.value === "all" && steeringEl.value === "all" && fuelEl.value === "all" && gearboxEl.value === "all";
+      const estimatedTotal = noFilter
+        ? BASE_CATALOG_TOTAL + realMatches.length
+        : realMatches.length + Math.round(virtualMatchCount * (BASE_CATALOG_TOTAL / sampleWindow));
+
+      document.getElementById("statScale").textContent = BASE_CATALOG_TOTAL.toLocaleString("ru-RU");
+      document.getElementById("statMatched").textContent = estimatedTotal.toLocaleString("ru-RU");
+
+      currentPool = [...realMatches, ...virtualSample];
+      if (feedMode === "new") currentPool = [...currentPool].sort((a, b) => b.id - a.id);
+      const visible = currentPool.slice(0, shownLimit);
+      document.getElementById("statShown").textContent = visible.length.toLocaleString("ru-RU");
+
+      listingsEl.innerHTML = visible.length ? visible.map(cardHtml).join("") : `<div class="meta">Ничего не найдено.</div>`;
+      listingsEl.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const id = Number(b.dataset.fav); favs.has(id) ? favs.delete(id) : favs.add(id); saveJson(FAV_KEY, [...favs]); render(); }));
+      listingsEl.querySelectorAll("[data-sheet]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openSheet(Number(b.dataset.sheet)); }));
+      listingsEl.querySelectorAll("[data-chat]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openChat(Number(b.dataset.chat)); }));
+      listingsEl.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", e => { if (!e.target.closest("button,a")) openDetail(Number(el.dataset.open)); }));
+
+      const favItems = ads.filter(a => favs.has(a.id));
+      favListingsEl.innerHTML = favItems.length ? favItems.map(cardHtml).join("") : `<div class="meta">В избранном пока пусто.</div>`;
     }
-    try { history.replaceState({ view: "viewHome" }, "", "#viewHome"); } catch {}
-    window.addEventListener("popstate", goBackToHome);
+
+    function findItem(id) { return ads.find(x => x.id === id) || currentPool.find(x => x.id === id); }
+    function openSheet(id) {
+      const a = findItem(id); if (!a) return;
+      const phone = cleanPhone(a.sellerPhone);
+      document.getElementById("sheetTitle").textContent = a.title;
+      document.getElementById("sheetPhone").textContent = `+${phone}`;
+      document.getElementById("sheetCallBtn").href = `tel:+${phone}`;
+      document.getElementById("sheetWaBtn").href = `https://wa.me/${phone}`;
+      document.getElementById("sheetChatBtn").onclick = () => { document.getElementById("contactSheet").classList.remove("open"); openChat(a.id); };
+      document.getElementById("contactSheet").classList.add("open");
+    }
+    function openDetail(id) {
+      const a = findItem(id); if (!a) return;
+      document.getElementById("detailModal").innerHTML = `
+        <div class="detail-top"><div><h3>${escapeHtml(a.title)}</h3><div class="price">${Number(a.price).toLocaleString("ru-RU")} ${a.currency}</div></div><button class="btn sm" id="dClose">✕</button></div>
+        <div class="detail-grid">
+          <div class="detail-card"><span>Год</span><b>${a.year}</b></div>
+          <div class="detail-card"><span>Руль</span><b>${escapeHtml(a.steering)}</b></div>
+          <div class="detail-card"><span>Привод</span><b>${escapeHtml(a.drive)}</b></div>
+          <div class="detail-card"><span>КПП</span><b>${escapeHtml(a.gearbox)}</b></div>
+          <div class="detail-card"><span>Топливо</span><b>${escapeHtml(a.fuel)}</b></div>
+          <div class="detail-card"><span>Учёт / Город</span><b>${escapeHtml(a.customs)} • ${escapeHtml(a.city)}</b></div>
+        </div>
+      `;
+      document.getElementById("dClose").onclick = () => document.getElementById("detailBackdrop").classList.remove("open");
+      document.getElementById("detailBackdrop").classList.add("open");
+    }
+    function openChat(id) {
+      activeChatAdId = id;
+      if (!chats[id]) chats[id] = [{ sender: "seller", text: "Здравствуйте! Чем помочь?", at: "сейчас" }];
+      saveJson(CHATS_KEY, chats);
+      showView("viewChats");
+      renderChats();
+    }
+    function renderChats() {
+      const ids = Object.keys(chats).map(Number);
+      const cur = activeChatAdId || ids[0];
+      const msgs = chats[cur] || [];
+      document.getElementById("chatLayout").innerHTML = `
+        <div class="thread-list">${ids.map(id => `<button class="thread-item ${id === cur ? "active" : ""}" data-t="${id}">#${id}</button>`).join("")}</div>
+        <div class="chat-room">
+          <div class="chat-messages">${msgs.map(m => `<div class="msg-bubble ${m.sender}">${escapeHtml(m.text)}<span class="msg-time">${m.at}</span></div>`).join("")}</div>
+          <form id="cForm" class="chat-composer-row"><textarea id="cInp" rows="2" placeholder="Сообщение..."></textarea><button class="btn primary" type="submit">Отправить</button></form>
+        </div>
+      `;
+      document.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => { activeChatAdId = Number(b.dataset.t); renderChats(); }));
+      const form = document.getElementById("cForm");
+      if (form) form.onsubmit = e => { e.preventDefault(); const t = document.getElementById("cInp").value.trim(); if (!t || !cur) return; chats[cur].push({ sender: "me", text: t, at: "сейчас" }); saveJson(CHATS_KEY, chats); renderChats(); };
+    }
+
+    function showView(v) {
+      ["viewHome","viewFavs","viewPost","viewChats","viewProfile"].forEach(id => document.getElementById(id).classList.toggle("hidden-view", id !== v));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.go === v));
+      if (v === "viewChats") renderChats();
+      try { history.pushState({ v }, "", `#${v}`); } catch {}
+    }
+    window.addEventListener("popstate", () => showView("viewHome"));
+    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showView(b.dataset.go)));
+    document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => showView("viewHome")));
+
+    searchEl.addEventListener("input", () => {
+      const q = searchEl.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle("show", Boolean(q));
+      if (!q) { suggestBox.classList.remove("open"); render(); return; }
+      const hits = ALL_BRANDS_MEMORY.filter(b => b.toLowerCase().includes(q)).slice(0, 8);
+      suggestBox.innerHTML = hits.map(h => `<button class="suggest-item" data-s="${escapeHtml(h)}"><span>${escapeHtml(h)}</span><span class="suggest-tag">Марка</span></button>`).join("");
+      suggestBox.classList.toggle("open", hits.length > 0);
+      suggestBox.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { searchEl.value = b.dataset.s; suggestBox.classList.remove("open"); render(); }));
+      render();
+    });
+    clearSearchBtn.addEventListener("click", () => { searchEl.value = ""; clearSearchBtn.classList.remove("show"); suggestBox.classList.remove("open"); render(); });
 
     catSearchEl.addEventListener("input", () => { populateCategories(catSelEl.value); renderEmblems(); render(); });
     catSearchClearBtn.addEventListener("click", () => { catSearchEl.value = ""; populateCategories("all"); renderEmblems(); render(); });
-    catSelEl.addEventListener("change", render);
-    clearBrandBtn.addEventListener("click", () => { selectedBrand = "all"; populateModels(); renderEmblems(); render(); });
-    modelSelEl.addEventListener("change", render);
-    [dealEl, newUsedEl, steeringEl, driveEl, yearFromEl, yearToEl, fuelEl, gearboxEl, cityEl, batteryMinEl, batteryMaxEl, bodyEl, mileageFromEl, mileageToEl, engineFromEl, engineToEl, customsEl, minPriceEl, maxPriceEl, colorFilterEl, condEl, searchEl].forEach(el => el.addEventListener("input", render));
-
+    document.getElementById("clearBrandBtn").addEventListener("click", () => { selectedBrand = "all"; selectedCarTitleEl.textContent = "Фильтр авто: Все марки"; renderEmblems(); render(); });
+    [catSelEl,dealEl,newUsedEl,steeringEl,driveEl,yearFromEl,yearToEl,fuelEl,gearboxEl,cityEl,batteryMinEl,batteryMaxEl,bodyEl,mileageFromEl,mileageToEl,engineFromEl,engineToEl,customsEl,minPriceEl,maxPriceEl,colorFilterEl,condEl].forEach(el => el.addEventListener("input", () => { shownLimit = PAGE_SIZE; render(); }));
     document.getElementById("clearCascadeBtn").addEventListener("click", () => {
-      catSearchEl.value = cityEl.value = yearFromEl.value = yearToEl.value = minPriceEl.value = maxPriceEl.value = mileageFromEl.value = mileageToEl.value = engineFromEl.value = engineToEl.value = batteryMinEl.value = batteryMaxEl.value = searchEl.value = "";
-      selectedBrand = "all";
-      [catSelEl, modelSelEl, dealEl, newUsedEl, steeringEl, driveEl, fuelEl, gearboxEl, bodyEl, customsEl, colorFilterEl, condEl].forEach(s => s.value = "all");
-      populateCategories("all"); populateModels(); renderEmblems(); render();
+      selectedBrand = "all"; selectedCarTitleEl.textContent = "Фильтр авто: Все марки";
+      [catSearchEl,cityEl,yearFromEl,yearToEl,minPriceEl,maxPriceEl,mileageFromEl,mileageToEl,engineFromEl,engineToEl,batteryMinEl,batteryMaxEl,searchEl].forEach(i => i.value = "");
+      [catSelEl,dealEl,newUsedEl,steeringEl,driveEl,fuelEl,gearboxEl,bodyEl,customsEl,colorFilterEl,condEl].forEach(s => s.value = "all");
+      renderEmblems(); render();
     });
-
-    document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => showView(el.dataset.go)));
-    document.querySelectorAll("[data-back]").forEach(el => el.addEventListener("click", goBackToHome));
-    document.getElementById("bannerPostBtn").addEventListener("click", () => showView("viewPost"));
     filterToggleBtn.addEventListener("click", () => filterPanelEl.classList.toggle("open"));
-    document.querySelectorAll("#catGrid .cat-card").forEach(card => card.addEventListener("click", () => { catSelEl.value = card.dataset.cat; render(); }));
-    document.getElementById("resetCatBtn").addEventListener("click", () => { catSelEl.value = "all"; render(); });
-    document.querySelectorAll(".tabs .tab").forEach(t => t.addEventListener("click", () => { document.querySelectorAll(".tabs .tab").forEach(x => x.classList.remove("active")); t.classList.add("active"); feedMode = t.dataset.feed; render(); }));
-    contactSheet.addEventListener("click", e => { if (e.target === contactSheet) contactSheet.classList.remove("open"); });
-    document.getElementById("sheetCloseBtn").onclick = () => contactSheet.classList.remove("open");
-    detailBackdrop.addEventListener("click", e => { if (e.target === detailBackdrop) detailBackdrop.classList.remove("open"); });
-    document.getElementById("lightboxClose").onclick = () => lightbox.classList.remove("open");
-
-    document.getElementById("adForm").addEventListener("submit", async e => {
+    document.getElementById("loadMoreBtn").addEventListener("click", () => { shownLimit += PAGE_SIZE; render(); });
+    document.getElementById("sheetCloseBtn").onclick = () => document.getElementById("contactSheet").classList.remove("open");
+    document.querySelectorAll(".curr-pill").forEach(p => p.addEventListener("click", () => {
+      document.getElementById("formCurrency").value = p.dataset.curr;
+      document.querySelectorAll(".curr-pill").forEach(x => x.classList.toggle("active", x === p));
+    }));
+    document.getElementById("adForm").addEventListener("submit", e => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const brand = String(fd.get("brand")).trim(), model = String(fd.get("model")).trim();
-      const photos = [];
-      const mainUrl = String(fd.get("photoUrl") || "").trim();
-      if (mainUrl) photos.push(mainUrl);
-      for (const f of [...(document.getElementById("photoFile").files || [])]) {
-        const d = await readFileAsDataUrl(f);
-        if (d.length < 1_500_000) photos.push(d);
-      }
-      if (!photos.length) photos.push(PLACEHOLDER_IMG);
-      const color = fd.get("color") === "Другой цвет" ? (String(fd.get("customColor") || "").trim() || "Чёрный") : String(fd.get("color"));
       ads.unshift({
-        id: Date.now(), brand, model, title: `${brand} ${model}`.trim(), cat: String(fd.get("cat")),
+        id: Date.now(), brand, model, title: `${brand} ${model}`, cat: String(fd.get("cat")),
         price: Number(fd.get("price")), currency: String(fd.get("currency")), year: Number(fd.get("year")),
         newUsed: String(fd.get("newUsed")), fuel: String(fd.get("fuel")), batteryKwh: Number(fd.get("batteryKwh") || 0),
         gearbox: String(fd.get("gearbox")), drive: String(fd.get("drive")), steering: String(fd.get("steering")),
         bodyType: String(fd.get("bodyType")), mileage: Number(fd.get("mileage") || 0), engine: Number(fd.get("engine") || 0),
-        color, customs: String(fd.get("customs")), condition: String(fd.get("condition")), deal: String(fd.get("deal")),
-        sellerPhone: cleanPhone(fd.get("sellerPhone")), city: String(fd.get("city")).trim() || "Бишкек",
-        photos, desc: String(fd.get("desc")).trim()
+        color: String(fd.get("color")), customs: String(fd.get("customs")), condition: String(fd.get("condition")),
+        deal: String(fd.get("deal")), sellerPhone: cleanPhone(fd.get("sellerPhone")), city: String(fd.get("city")).trim() || "Бишкек",
+        photos: [PLACEHOLDER_IMG], desc: String(fd.get("desc")).trim()
       });
-      saveJson(ADS_KEY, ads); e.target.reset(); statusEl.textContent = "Добавлено!"; render(); showView("viewHome");
+      saveJson(ADS_KEY, ads); e.target.reset(); document.getElementById("formStatus").textContent = "Сакталды!"; render(); showView("viewHome");
     });
+    document.getElementById("resetAdsBtn").addEventListener("click", () => { ads = [...DEFAULT_ADS]; favs.clear(); saveJson(ADS_KEY, ads); saveJson(FAV_KEY, []); render(); });
 
-    function resetSamples() { ads = [...DEFAULT_ADS]; favs.clear(); saveJson(ADS_KEY, ads); saveJson(FAV_KEY, []); render(); }
-    document.getElementById("resetAdsBtn").addEventListener("click", resetSamples);
-    document.getElementById("resetAdsBtn2").addEventListener("click", resetSamples);
-
-    populateCategories("all"); populateModels(); renderEmblems(); render();
+    populateCategories("all");
+    renderEmblems();
+    render();
   </script>
 </body>
 </html>

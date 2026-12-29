@@ -80,16 +80,6 @@
     .suggest-item:last-child { border-bottom: 0; }
     .suggest-item:hover { background: var(--red-soft); }
 
-    /* Stats */
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 9px 11px; box-shadow: var(--shadow);
-      border-top: 3px solid var(--black);
-    }
-    .stat b { font-size: 15px; display: block; color: var(--black); }
-    .stat span { font-size: 11px; color: var(--muted); }
-
     /* 3-in-a-row Filter Accordion (Марка | Модель | Год) */
     .filter-trio {
       display: grid;
@@ -469,12 +459,6 @@
         <button id="btnResetFilters" class="btn danger sm" type="button">Сброс</button>
       </div>
 
-      <div class="stats">
-        <div class="stat"><b id="statScale">512 848</b><span>Каталог</span></div>
-        <div class="stat"><b id="statWatched">0</b><span>Подобрано</span></div>
-        <div class="stat"><b id="statShown">0</b><span>Показано</span></div>
-      </div>
-
       <div class="filter-trio">
         <div class="filter-trio-row">
           <button type="button" id="btnToggleBrands" class="trio-btn closed">
@@ -790,7 +774,6 @@
   </div>
 
   <script>
-    const BASE_CATALOG_TOTAL = 512848;
     const MAX_POST_PHOTOS = 8;
     const USD_TO_KGS = 87.5;
     const CHAT_STORAGE_KEY = "ska_chat_history";
@@ -1306,9 +1289,6 @@
       });
       if (feedMode === "new") currentPool = [...currentPool].sort((a, b) => b.id - a.id);
       const visible = currentPool.slice(0, shownLimit);
-      document.getElementById("statScale").textContent = BASE_CATALOG_TOTAL.toLocaleString("ru-RU");
-      document.getElementById("statWatched").textContent = currentPool.length.toLocaleString("ru-RU");
-      document.getElementById("statShown").textContent = visible.length.toLocaleString("ru-RU");
       const box = document.getElementById("listings");
       box.innerHTML = visible.map(cardHTML).join("") || `<div class="panel">Ничего не найдено по заданным параметрам.</div>`;
       document.getElementById("btnLoadMore").style.display = currentPool.length > shownLimit ? "inline-flex" : "none";
@@ -1428,7 +1408,7 @@
         <div class="action-3">
           <button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button>
           <button class="btn" id="dCallBtn" type="button">📞 Чалуу (+${phone})</button>
-          <a class="btn blue" href="${mapUrl}" target="_blank" rel="noopener">📍 Геолокация</a>
+          <a class="btn blue" href="${mapUrl}" target="_blank" rel="noopener noreferrer">📍 Геолокация</a>
         </div>
       `;
       const stage = document.getElementById("galleryStage");
@@ -1458,9 +1438,16 @@
       document.getElementById("sheetTitle").textContent = a.title || "Связь с продавцом";
       document.getElementById("sheetBody").innerHTML = `
         <a class="btn primary" href="tel:+${phone}">📞 Позвонить +${phone}</a>
-        <a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener">💬 WhatsApp</a>
-        <button class="btn blue" type="button" onclick="document.getElementById('sheetBackdrop').classList.remove('open');openChat(${a.id});">✉️ Чат внутри SKA Market</button>
+        <a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+        <button class="btn blue" type="button" id="sheetOpenChat">✉️ Чат внутри SKA Market</button>
       `;
+      const sheetChatBtn = document.getElementById("sheetOpenChat");
+      if (sheetChatBtn) {
+        sheetChatBtn.onclick = () => {
+          document.getElementById("sheetBackdrop").classList.remove("open");
+          openChat(a.id);
+        };
+      }
       document.getElementById("sheetBackdrop").classList.add("open");
     }
     function openLightbox(photos, idx) { lbPhotos = photos; lbIdx = idx; lbScale = 1; updateLightbox(); document.getElementById("lightbox").classList.add("open"); }

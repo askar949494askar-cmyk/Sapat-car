@@ -92,7 +92,7 @@
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .year-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
-    .extra-filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .extra-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .filter-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     input, select, textarea {
@@ -199,6 +199,11 @@
     .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
     .spec { background: #f9fafb; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; }
     .meta { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .phone-link {
+      border: 0; background: transparent; padding: 0; color: var(--text);
+      font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline;
+      text-decoration-style: dotted;
+    }
     .contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
       text-decoration: none; cursor: pointer; padding: 9px 12px; text-align: center;
@@ -211,12 +216,28 @@
     .btn.sm { padding: 6px 10px; font-size: 12px; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    .chat-box {
-      display: none; gap: 8px; padding: 10px; border-radius: 12px;
-      background: #f9fafb; border: 1px solid var(--border);
+    /* In-app chat room UI */
+    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 12px; min-height: 420px; }
+    .thread-list { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fafafa; display: grid; align-content: start; }
+    .thread-item {
+      border: 0; border-bottom: 1px solid var(--border); background: transparent;
+      padding: 12px; text-align: left; cursor: pointer; display: grid; gap: 4px; color: var(--text);
     }
-    .chat-box.open { display: grid; }
-    .chat-note { font-size: 12px; color: var(--green-dark); min-height: 15px; }
+    .thread-item.active { background: var(--soft); border-left: 4px solid var(--green); }
+    .thread-item:last-child { border-bottom: 0; }
+    .chat-room { border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+    .chat-room-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+    .chat-messages {
+      flex: 1; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 8px; padding: 6px; background: #f8faf9; border-radius: 12px;
+    }
+    .msg-bubble { max-width: 78%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; display: grid; gap: 3px; }
+    .msg-bubble.me { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-bubble.seller { align-self: flex-start; background: #e5e7eb; color: var(--text); border-bottom-left-radius: 4px; }
+    .msg-time { font-size: 10px; opacity: 0.8; }
+    .chat-composer { display: grid; gap: 8px; }
+    .chat-composer-row { display: flex; gap: 8px; align-items: flex-end; }
+    .chat-composer-row textarea { flex: 1; resize: none; }
 
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 60;
@@ -268,6 +289,20 @@
       background: #fafafa; display: grid; gap: 8px;
     }
 
+    /* Call / WhatsApp action sheet */
+    .sheet-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 80;
+      background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(2px);
+      align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet-card {
+      width: 100%; max-width: 480px; background: var(--surface); border-radius: 20px;
+      padding: 16px; display: grid; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .sheet-title { font-size: 16px; font-weight: 800; text-align: center; }
+    .sheet-sub { font-size: 13px; color: var(--muted); text-align: center; }
+
     .lightbox {
       display: none; position: fixed; inset: 0; z-index: 90;
       background: rgba(0, 0, 0, 0.96); padding: 14px;
@@ -290,7 +325,6 @@
     .full { grid-column: 1 / -1; }
     .hint { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; }
     .status { font-size: 13px; color: var(--green-dark); font-weight: 600; min-height: 18px; }
-    iframe { width: 100%; min-height: 460px; border: 0; border-radius: 12px; }
 
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
@@ -313,7 +347,7 @@
     .hidden-view { display: none; }
 
     @media (max-width: 720px) {
-      .cascade-row, .extra-filters, .listings, .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .cascade-row, .extra-filters, .listings, .form-grid, .detail-grid, .chat-layout { grid-template-columns: 1fr; }
       .cat-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .gallery-main { height: 240px; }
     }
@@ -369,6 +403,13 @@
         </div>
 
         <div class="extra-filters">
+          <select id="gearboxFilter">
+            <option value="all">КПП: Все</option>
+            <option value="АКПП (Автомат)">АКПП (Автомат)</option>
+            <option value="МКПП (Механика)">МКПП (Механика)</option>
+            <option value="Вариатор (CVT)">Вариатор (CVT)</option>
+            <option value="Робот (DSG/DCT)">Робот (DSG/DCT)</option>
+          </select>
           <select id="dealFilter">
             <option value="all">Сделка: Все</option>
             <option value="Наличные">Наличные</option>
@@ -490,6 +531,14 @@
           <option value="TX / TX-L / VX / Limited">Комплектация: TX / TX-L / VX / Limited</option>
         </select>
 
+        <select name="gearbox">
+          <option value="АКПП (Автомат)">КПП: АКПП (Автомат)</option>
+          <option value="МКПП (Механика)">КПП: МКПП (Механика)</option>
+          <option value="Вариатор (CVT)">КПП: Вариатор (CVT)</option>
+          <option value="Робот (DSG/DCT)">КПП: Робот (DSG/DCT)</option>
+          <option value="Типтроник">КПП: Типтроник</option>
+          <option value="Секвентальная">КПП: Секвентальная</option>
+        </select>
         <select name="drive">
           <option value="4WD / Полный привод">Привод: 4WD / Полный привод</option>
           <option value="AWD / Постоянный полный">Привод: AWD / Постоянный полный</option>
@@ -497,23 +546,17 @@
           <option value="Передний (FWD)">Привод: Передний (FWD)</option>
           <option value="Задний (RWD)">Привод: Задний (RWD)</option>
         </select>
+
         <select name="steering">
           <option value="Левый руль">Руль: Левый</option>
           <option value="Правый руль">Руль: Правый</option>
           <option value="Перекидка (левый)">Руль: Перекидка (левый)</option>
         </select>
-
         <select name="monitor">
           <option value="Есть (Android/CarPlay)">Монитор: Android / CarPlay</option>
           <option value="Штатный монитор">Монитор: Штатный</option>
           <option value="Монитор + Камера 360°">Монитор + Камера 360°</option>
           <option value="Нет">Монитор: Нет</option>
-        </select>
-        <select name="gearbox">
-          <option value="Автомат (AT)">КПП: Автомат (AT)</option>
-          <option value="Механика (MT)">КПП: Механика (MT)</option>
-          <option value="Вариатор (CVT)">КПП: Вариатор (CVT)</option>
-          <option value="Робот (DSG/DCT)">КПП: Робот (DSG/DCT)</option>
         </select>
 
         <select name="bodyType">
@@ -569,14 +612,13 @@
 
     <section class="section hidden-view" id="viewChats">
       <div class="sec-head">
-        <h2>Чаты и онлайн-заявка</h2>
+        <h2>Чаты внутри приложения</h2>
         <div class="sec-nav">
           <button class="back-btn" data-back type="button">← Назад</button>
           <button class="sec-link" data-go="viewHome" type="button">Домой</button>
         </div>
       </div>
-      <p class="meta">Нажмите <b>Написать</b> в любом объявлении, чтобы открыть чат.</p>
-      <iframe src="https://docs.google.com/forms/d/e/ФОРМА_ID/viewform?embedded=true" loading="lazy"></iframe>
+      <div class="chat-layout" id="chatLayout"></div>
     </section>
 
     <section class="section hidden-view" id="viewProfile">
@@ -587,12 +629,25 @@
           <button class="sec-link" data-go="viewHome" type="button">Домой</button>
         </div>
       </div>
-      <p class="meta">Объявления сохраняются в <b>localStorage</b> браузера.</p>
+      <p class="meta">Объявления, чаты и запись звонков сохраняются в <b>localStorage</b> браузера.</p>
       <div class="actions">
         <button class="btn primary" type="button" data-go="viewPost">+ Добавить объявление</button>
         <button class="btn" id="resetAdsBtn2" type="button">Вернуть примеры объявлений</button>
       </div>
     </section>
+  </div>
+
+  <!-- Call / WhatsApp action sheet -->
+  <div class="sheet-backdrop" id="contactSheet" aria-hidden="true">
+    <div class="sheet-card">
+      <div class="sheet-title" id="sheetTitle">Связаться с продавцом</div>
+      <div class="sheet-sub" id="sheetPhone">+996...</div>
+      <a class="btn primary" id="sheetCallBtn" href="tel:">📞 Позвонить</a>
+      <a class="btn blue" id="sheetWaBtn" href="https://wa.me/" target="_blank" rel="noopener">💬 Открыть WhatsApp</a>
+      <button class="btn" id="sheetChatBtn" type="button">✉️ Написать в чате сайта</button>
+      <button class="btn" id="sheetCopyBtn" type="button">📋 Скопировать номер</button>
+      <button class="btn" id="sheetCloseBtn" type="button">Отмена</button>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="detailBackdrop" aria-hidden="true">
@@ -670,6 +725,7 @@
     const LEGACY_ADS_KEY = "ska_transport_ads_v2";
     const FAV_KEY = "ska_transport_favs_v3";
     const CALL_LOGS_KEY = "ska_call_logs_v1";
+    const CHATS_KEY = "ska_inapp_chats_v1";
     const PLACEHOLDER_IMG = "icon-192.png";
 
     const DEFAULT_ADS = [
@@ -677,21 +733,21 @@
         id: 4, brand: "Toyota", model: "Camry", generation: "XV70 (2017–2024)",
         title: "Toyota Camry 70", cat: "cars", price: 21500, currency: "$",
         year: 2020, trim: "Prestige", drive: "Передний (FWD)", steering: "Левый руль",
-        monitor: "Есть (Android/CarPlay)", gearbox: "Автомат (AT)", bodyType: "Седан", mileage: "68 000 км",
+        monitor: "Есть (Android/CarPlay)", gearbox: "АКПП (Автомат)", bodyType: "Седан", mileage: "68 000 км",
         color: "Чёрный", engine: "2.5L", condition: "Идеальное", customs: "Растаможен",
         deal: "Наличные", sellerPhone: "996700000000", city: "Бишкек", geoCoords: "42.8746, 74.5698",
         photos: ["icon-192.png", "icon-192.png", "icon-192.png"], video: "",
         desc: "Чистый салон, мягкий ход. Перед, зад, левый и правый борт целые."
       },
       {
-        id: 3, brand: "Toyota", model: "Land Cruiser Prado", generation: "1987–2027",
-        title: "Toyota Land Cruiser Prado 150", cat: "cars", price: 38500, currency: "$",
-        year: 2018, trim: "TX / TX-L / VX / Limited", drive: "4WD / Полный привод", steering: "Левый руль",
-        monitor: "Монитор + Камера 360°", gearbox: "Автомат (AT)", bodyType: "Внедорожник (SUV)", mileage: "89 000 км",
-        color: "Чёрный", engine: "2.7L", condition: "Идеальное", customs: "Растаможен",
-        deal: "Обмен", sellerPhone: "996700000000", city: "Бишкек", geoCoords: "42.8800, 74.5850",
-        photos: ["icon-192.png", "icon-192.png", "icon-192.png", "icon-192.png"], video: "",
-        desc: "Все стороны ровные, рамный кузов без ржавчины."
+        id: 1, brand: "Ravon", model: "R3", generation: "1-е поколение (2016–2020)",
+        title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$",
+        year: 2019, trim: "Comfort", drive: "Передний (FWD)", steering: "Левый руль",
+        monitor: "Штатный монитор", gearbox: "МКПП (Механика)", bodyType: "Седан", mileage: "112 000 км",
+        color: "Белый", engine: "1.5L", condition: "Хорошее", customs: "На учёте в Кыргызстане",
+        deal: "Наличные", sellerPhone: "996700000000", city: "Бишкек", geoCoords: "42.8520, 74.6050",
+        photos: ["icon-192.png", "icon-192.png"], video: "",
+        desc: "Экономичное состояние, документы в порядке."
       }
     ];
 
@@ -755,6 +811,7 @@
     const liveAdsBox = document.getElementById("liveAdsBox");
     const liveAdsTitle = document.getElementById("liveAdsTitle");
     const liveAdsStrip = document.getElementById("liveAdsStrip");
+    const gearboxEl = document.getElementById("gearboxFilter");
     const dealEl = document.getElementById("dealFilter");
     const customsEl = document.getElementById("customsFilter");
     const condEl = document.getElementById("conditionFilter");
@@ -764,6 +821,8 @@
     const currPills = [...document.querySelectorAll(".curr-pill")];
     const detailBackdrop = document.getElementById("detailBackdrop");
     const detailModal = document.getElementById("detailModal");
+    const contactSheet = document.getElementById("contactSheet");
+    const chatLayoutEl = document.getElementById("chatLayout");
     const lightbox = document.getElementById("lightbox");
     const lightboxStage = document.getElementById("lightboxStage");
     const lightboxImg = document.getElementById("lightboxImg");
@@ -781,14 +840,15 @@
     let ads = Array.isArray(initialAds) && initialAds.length ? initialAds : [...DEFAULT_ADS];
     let favs = new Set(loadJson(FAV_KEY, []));
     let callLogs = loadJson(CALL_LOGS_KEY, {});
+    let chats = loadJson(CHATS_KEY, {});
+    let activeChatAdId = null;
     let feedMode = "recommended";
     let currentView = "viewHome";
-    const viewHistory = [];
-    const openChats = new Set();
 
     let activeDetailId = null;
     let activePhotoIdx = 0;
     let moreExpanded = false;
+    let sheetAdId = null;
 
     let lightboxPhotos = [];
     let lightboxIdx = 0;
@@ -874,15 +934,142 @@
         <div class="promo-card" data-open-detail="${a.id}">
           <div class="promo-top"><span class="promo-tag">РЕКЛАМА</span><span class="promo-price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</span></div>
           <strong>${escapeHtml(a.title)}</strong>
-          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.trim || "Standard")} • ${escapeHtml(a.drive || "4WD")}</div>
+          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.gearbox || "АКПП")} • ${escapeHtml(a.drive || "4WD")}</div>
         </div>
       `).join("");
       liveAdsBox.classList.add("open");
       liveAdsStrip.querySelectorAll("[data-open-detail]").forEach(el => el.addEventListener("click", () => openDetail(Number(el.dataset.openDetail))));
     }
 
+    function openContactSheet(adId) {
+      const ad = ads.find(x => Number(x.id) === Number(adId));
+      if (!ad) return;
+      sheetAdId = ad.id;
+      const phone = cleanPhone(ad.sellerPhone);
+      document.getElementById("sheetTitle").textContent = ad.title;
+      document.getElementById("sheetPhone").textContent = `+${phone}`;
+      const callBtn = document.getElementById("sheetCallBtn");
+      callBtn.href = `tel:+${phone}`;
+      callBtn.onclick = () => { recordCall(ad.id, phone); closeContactSheet(); };
+      const waBtn = document.getElementById("sheetWaBtn");
+      waBtn.href = `https://wa.me/${phone}?text=${encodeURIComponent(`Здравствуйте! Интересует ${ad.title} (${ad.year})`)}`;
+      waBtn.onclick = () => closeContactSheet();
+      document.getElementById("sheetChatBtn").onclick = () => { closeContactSheet(); closeDetail(); openInAppChat(ad.id); };
+      document.getElementById("sheetCopyBtn").onclick = async () => {
+        try { await navigator.clipboard.writeText(`+${phone}`); alert("Номер скопирован."); } catch {}
+        closeContactSheet();
+      };
+      contactSheet.classList.add("open");
+    }
+    function closeContactSheet() { sheetAdId = null; contactSheet.classList.remove("open"); }
+
+    function ensureThread(adId) {
+      if (!chats[adId]) {
+        const ad = ads.find(x => Number(x.id) === Number(adId));
+        chats[adId] = [{
+          sender: "seller",
+          text: `Здравствуйте! Это чат по объявлению ${ad ? ad.title : "SKA Market"}. Задайте вопрос здесь.`,
+          at: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+        }];
+        saveJson(CHATS_KEY, chats);
+      }
+    }
+    function openInAppChat(adId) {
+      activeChatAdId = Number(adId);
+      ensureThread(activeChatAdId);
+      showView("viewChats");
+      renderChats();
+    }
+    function sendChatMessage(adId, text, sender = "me") {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      ensureThread(adId);
+      chats[adId].push({
+        sender,
+        text: clean,
+        at: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveJson(CHATS_KEY, chats);
+      renderChats();
+    }
+    function renderChats() {
+      const threadIds = [...new Set([...Object.keys(chats).map(Number), ...ads.slice(0, 2).map(a => a.id)])];
+      if (!activeChatAdId && threadIds.length) activeChatAdId = threadIds[0];
+      const activeAd = ads.find(a => Number(a.id) === Number(activeChatAdId));
+      if (activeAd) ensureThread(activeAd.id);
+      const msgs = activeAd ? (chats[activeAd.id] || []) : [];
+      const waPhone = activeAd ? cleanPhone(activeAd.sellerPhone) : FALLBACK_WA;
+
+      chatLayoutEl.innerHTML = `
+        <div class="thread-list">
+          ${threadIds.map(id => {
+            const ad = ads.find(x => Number(x.id) === Number(id));
+            const arr = chats[id] || [];
+            const last = arr[arr.length - 1]?.text || "Начать переписку";
+            return `
+              <button class="thread-item ${Number(id) === Number(activeChatAdId) ? "active" : ""}" type="button" data-thread="${id}">
+                <b>${escapeHtml(ad ? ad.title : `Объявление #${id}`)}</b>
+                <span class="meta">${escapeHtml(last.slice(0, 42))}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div class="chat-room">
+          <div class="chat-room-head">
+            <div>
+              <b>${escapeHtml(activeAd ? activeAd.title : "Выберите объявление")}</b>
+              <div class="meta">${activeAd ? `${Number(activeAd.price).toLocaleString()} ${escapeHtml(activeAd.currency)} • +${waPhone}` : ""}</div>
+            </div>
+            ${activeAd ? `<div class="actions">
+              <button class="btn sm" type="button" id="chatCallSheetBtn">📞 Номер</button>
+              <a class="btn blue sm" href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Здравствуйте! По объявлению ${activeAd.title}`)}" target="_blank" rel="noopener">WhatsApp</a>
+            </div>` : ""}
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            ${msgs.map(m => `
+              <div class="msg-bubble ${m.sender === "seller" ? "seller" : "me"}">
+                <span>${escapeHtml(m.text)}</span>
+                <span class="msg-time">${m.sender === "seller" ? "Продавец" : "Вы"} • ${escapeHtml(m.at)}</span>
+              </div>
+            `).join("")}
+          </div>
+          <form class="chat-composer" id="chatComposerForm">
+            <div class="chat-composer-row">
+              <textarea id="chatInput" rows="2" placeholder="Напишите сообщение продавцу внутри сайта..."></textarea>
+              <button class="btn primary" type="submit">Отправить</button>
+            </div>
+            <div class="actions">
+              <button class="btn sm" type="button" id="demoReplyBtn">Имитировать ответ продавца</button>
+              <button class="btn sm" type="button" id="clearThreadBtn">Очистить чат</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      chatLayoutEl.querySelectorAll("[data-thread]").forEach(btn => btn.addEventListener("click", () => {
+        activeChatAdId = Number(btn.dataset.thread); renderChats();
+      }));
+      if (activeAd) {
+        document.getElementById("chatCallSheetBtn").onclick = () => openContactSheet(activeAd.id);
+        document.getElementById("chatComposerForm").onsubmit = e => {
+          e.preventDefault();
+          const inp = document.getElementById("chatInput");
+          sendChatMessage(activeAd.id, inp.value, "me");
+          inp.value = "";
+        };
+        document.getElementById("demoReplyBtn").onclick = () => {
+          sendChatMessage(activeAd.id, "Здравствуйте! Машина в наличии, можно посмотреть в Бишкеке.", "seller");
+        };
+        document.getElementById("clearThreadBtn").onclick = () => {
+          delete chats[activeAd.id]; saveJson(CHATS_KEY, chats); renderChats();
+        };
+      }
+      const box = document.getElementById("chatMessages");
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
     async function shareAd(ad) {
-      const text = `${ad.title} (${ad.year}, ${ad.trim || "Standard"}) — ${Number(ad.price).toLocaleString()} ${ad.currency}, ${ad.city || "Кыргызстан"}, +${cleanPhone(ad.sellerPhone)}`;
+      const text = `${ad.title} (${ad.year}, ${ad.gearbox || "АКПП"}) — ${Number(ad.price).toLocaleString()} ${ad.currency}, ${ad.city || "Кыргызстан"}, +${cleanPhone(ad.sellerPhone)}`;
       const url = `${location.origin}${location.pathname}#ad-${ad.id}`;
       if (navigator.share) { try { await navigator.share({ title: ad.title, text, url }); return; } catch {} }
       try { await navigator.clipboard.writeText(`${text}\n${url}`); alert("Ссылка скопирована."); } catch { prompt("Скопируйте ссылку:", url); }
@@ -973,6 +1160,7 @@
             <div class="detail-card"><span>Комплектация</span><b>${escapeHtml(ad.trim || "Standard / Базовая")}</b></div>
           </div>
           <div class="detail-grid">
+            <div class="detail-card"><span>КПП (АКПП / МКПП)</span><b>${escapeHtml(ad.gearbox || "АКПП (Автомат)")}</b></div>
             <div class="detail-card"><span>Мотор / объём</span><b>${escapeHtml(ad.engine || "—")}</b></div>
             <div class="detail-card"><span>Цвет</span><b>${escapeHtml(ad.color || "—")}</b></div>
             <div class="detail-card"><span>Привод (перед / зад / 4WD)</span><b>${escapeHtml(ad.drive || "4WD / Полный привод")}</b></div>
@@ -990,7 +1178,6 @@
           <div class="detail-grid">
             <div class="detail-card"><span>Поколение</span><b>${escapeHtml(ad.generation || "—")}</b></div>
             <div class="detail-card"><span>Кузов</span><b>${escapeHtml(ad.bodyType || "—")}</b></div>
-            <div class="detail-card"><span>КПП</span><b>${escapeHtml(ad.gearbox || "—")}</b></div>
             <div class="detail-card"><span>Пробег</span><b>${escapeHtml(ad.mileage || "—")}</b></div>
             <div class="detail-card"><span>Состояние</span><b>${escapeHtml(ad.condition || "—")}</b></div>
             <div class="detail-card"><span>Растаможка</span><b>${escapeHtml(ad.customs || "—")}</b></div>
@@ -1000,15 +1187,15 @@
         </div>
 
         <div class="seller-box">
-          <div><b>Номер продавца:</b> +${phone}</div>
+          <div><b>Номер продавца:</b> <button class="phone-link" type="button" id="detailPhoneBtn">+${phone}</button></div>
           <div><b>Геоданные:</b> ${escapeHtml(ad.city || "Кыргызстан")} ${ad.geoCoords ? `(${escapeHtml(ad.geoCoords)})` : ""} • <a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">Открыть на карте</a></div>
           <div class="contact-row">
-            <a class="btn primary" id="detailCallBtn" href="tel:+${phone}">Позвонить</a>
-            <a class="btn blue" href="https://wa.me/${phone}?text=${encodeURIComponent(`Здравствуйте! Интересует ${ad.title} (${ad.year})`)}" target="_blank" rel="noopener">Написать (WhatsApp)</a>
+            <button class="btn primary" id="detailCallSheetBtn" type="button">Позвонить / WhatsApp</button>
+            <button class="btn blue" id="detailInAppChatBtn" type="button">Написать (Чат сайта)</button>
           </div>
           <div class="meta">
             <b>Запись звонков:</b>
-            ${logs.length ? logs.map(l => `<br>• ${escapeHtml(l.at)} — ${escapeHtml(l.phone)}`).join("") : " Пока записей нет (нажмите «Позвонить»)."}
+            ${logs.length ? logs.map(l => `<br>• ${escapeHtml(l.at)} — ${escapeHtml(l.phone)}`).join("") : " Пока записей нет."}
           </div>
         </div>
       `;
@@ -1025,14 +1212,15 @@
         favs.has(ad.id) ? favs.delete(ad.id) : favs.add(ad.id);
         saveJson(FAV_KEY, [...favs]); render(); renderDetail();
       };
-      document.getElementById("detailCallBtn").onclick = () => recordCall(ad.id, phone);
+      document.getElementById("detailPhoneBtn").onclick = () => openContactSheet(ad.id);
+      document.getElementById("detailCallSheetBtn").onclick = () => openContactSheet(ad.id);
+      document.getElementById("detailInAppChatBtn").onclick = () => { closeDetail(); openInAppChat(ad.id); };
     }
 
     function cardHtml(a) {
       const photos = getPhotos(a);
       const phone = cleanPhone(a.sellerPhone);
       const isFav = favs.has(a.id);
-      const isOpen = openChats.has(a.id);
       return `
         <article class="item" id="ad-card-${a.id}" data-open-detail="${a.id}">
           <div class="thumb-wrap">
@@ -1043,30 +1231,22 @@
           <div class="item-body">
             <div class="badges">
               <span class="badge">${escapeHtml(CAT_MAP[a.cat] || a.cat)}</span>
+              <span class="badge">${escapeHtml(a.gearbox || "АКПП")}</span>
               <span class="badge">${escapeHtml(a.deal || "Наличные")}</span>
-              <span class="badge">${escapeHtml(a.customs || "Растаможен")}</span>
             </div>
             <strong>${escapeHtml(a.title)}</strong>
             <div class="price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</div>
             <div class="specs">
               <div class="spec">Год: <b>${escapeHtml(a.year)}</b></div>
-              <div class="spec">Цвет: <b>${escapeHtml(a.color)}</b></div>
+              <div class="spec">КПП: <b>${escapeHtml(a.gearbox || "АКПП")}</b></div>
               <div class="spec">Мотор: <b>${escapeHtml(a.engine)}</b></div>
-              <div class="spec">Привод: <b>${escapeHtml(a.drive || "4WD")}</b></div>
+              <div class="spec">Цвет: <b>${escapeHtml(a.color)}</b></div>
             </div>
-            <div class="meta">${escapeHtml(a.trim || "")} • ${escapeHtml(a.city || "Кыргызстан")} • +${phone}</div>
+            <div class="meta">${escapeHtml(a.city || "Кыргызстан")} • <button class="phone-link" type="button" data-phone-sheet="${a.id}">+${phone}</button></div>
             <div class="meta">${escapeHtml(a.desc || "")}</div>
             <div class="contact-row">
-              <a class="btn" href="tel:+${phone}" data-call-log="${a.id}" data-phone="${phone}">Позвонить</a>
+              <button class="btn" type="button" data-phone-sheet="${a.id}">Позвонить</button>
               <button class="btn primary" type="button" data-chat="${a.id}">Написать</button>
-            </div>
-            <div class="chat-box ${isOpen ? "open" : ""}">
-              <textarea rows="2" id="msg-${a.id}" placeholder="Введите сообщение..."></textarea>
-              <div class="actions">
-                <button class="btn blue sm" type="button" data-send="${a.id}" data-phone="${phone}">WhatsApp</button>
-                <button class="btn sm" type="button" data-copy="${a.id}">Копировать</button>
-              </div>
-              <div class="chat-note" id="note-${a.id}"></div>
             </div>
             <div class="actions">
               <button class="btn danger sm" type="button" data-del="${a.id}">Удалить</button>
@@ -1087,36 +1267,19 @@
         favs.has(id) ? favs.delete(id) : favs.add(id);
         saveJson(FAV_KEY, [...favs]); render();
       }));
-      container.querySelectorAll("[data-call-log]").forEach(a => a.addEventListener("click", e => {
+      container.querySelectorAll("[data-phone-sheet]").forEach(btn => btn.addEventListener("click", e => {
         e.stopPropagation();
-        recordCall(Number(a.dataset.callLog), a.dataset.phone);
+        openContactSheet(Number(btn.dataset.phoneSheet));
       }));
       container.querySelectorAll("[data-chat]").forEach(btn => btn.addEventListener("click", e => {
         e.stopPropagation();
-        const id = Number(btn.dataset.chat);
-        openChats.has(id) ? openChats.delete(id) : openChats.add(id);
-        render();
-      }));
-      container.querySelectorAll("[data-send]").forEach(btn => btn.addEventListener("click", e => {
-        e.stopPropagation();
-        const id = Number(btn.dataset.send);
-        const ad = ads.find(x => x.id === id);
-        const txt = (document.getElementById(`msg-${id}`)?.value || "").trim() || "Здравствуйте!";
-        window.open(`https://wa.me/${cleanPhone(btn.dataset.phone)}?text=${encodeURIComponent(`${txt} [${ad ? ad.title : "SKA Market"}]`)}`, "_blank", "noopener");
-      }));
-      container.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", async e => {
-        e.stopPropagation();
-        const id = Number(btn.dataset.copy);
-        const note = document.getElementById(`note-${id}`);
-        const txt = (document.getElementById(`msg-${id}`)?.value || "").trim();
-        if (!txt) { if (note) note.textContent = "Введите текст."; return; }
-        try { await navigator.clipboard.writeText(txt); if (note) note.textContent = "Скопировано."; } catch {}
+        openInAppChat(Number(btn.dataset.chat));
       }));
       container.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", e => {
         e.stopPropagation();
         const id = Number(btn.dataset.del);
         ads = ads.filter(x => x.id !== id);
-        favs.delete(id); openChats.delete(id);
+        favs.delete(id);
         saveJson(ADS_KEY, ads); saveJson(FAV_KEY, [...favs]); render();
       }));
     }
@@ -1126,18 +1289,19 @@
       const q = searchEl.value.trim().toLowerCase();
       clearSearchBtn.classList.toggle("show", Boolean(q));
       const cat = catSelEl.value, brand = brandSelEl.value, model = modelSelEl.value, gen = genSelEl.value, year = yearSelEl.value;
-      const deal = dealEl.value, customs = customsEl.value, cond = condEl.value, color = colorFilterEl.value, maxP = Number(maxPriceEl.value) || Infinity;
+      const gearbox = gearboxEl.value, deal = dealEl.value, customs = customsEl.value, cond = condEl.value, color = colorFilterEl.value, maxP = Number(maxPriceEl.value) || Infinity;
 
       const qMatches = ads.filter(a => !q || `${a.brand || ""} ${a.model || ""} ${a.title} ${a.city} ${a.desc}`.toLowerCase().includes(q));
       renderLiveAds(q, qMatches);
 
       let list = ads.filter(a => {
-        const hay = `${a.brand || ""} ${a.model || ""} ${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase();
+        const hay = `${a.brand || ""} ${a.model || ""} ${a.title} ${a.color} ${a.engine} ${a.gearbox || ""} ${a.city} ${a.desc}`.toLowerCase();
         return (cat === "all" || a.cat === cat) &&
           (brand === "all" || (a.brand || "").toLowerCase() === brand.toLowerCase() || hay.includes(brand.toLowerCase())) &&
           (model === "all" || (a.model || "").toLowerCase() === model.toLowerCase() || hay.includes(model.toLowerCase())) &&
           (gen === "Поколение" || (a.generation || "").includes(gen)) &&
           (year === "Год" || Number(a.year) === Number(year)) &&
+          (gearbox === "all" || (a.gearbox || "").toLowerCase().includes(gearbox.split(" ")[0].toLowerCase())) &&
           (deal === "all" || a.deal === deal) &&
           (customs === "all" || a.customs === customs) &&
           (cond === "all" || a.condition === cond) &&
@@ -1158,14 +1322,29 @@
       currentView = viewId;
       ["viewHome", "viewFavs", "viewPost", "viewChats", "viewProfile"].forEach(id => document.getElementById(id).classList.toggle("hidden-view", id !== viewId));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.go === viewId));
+      if (viewId === "viewChats") renderChats();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function showView(viewId, { recordHistory = true } = {}) {
-      if (viewId === "viewHome") { viewHistory.length = 0; applyView("viewHome"); return; }
-      if (recordHistory && currentView && currentView !== viewId) viewHistory.push(currentView);
+    function showView(viewId, { pushState = true } = {}) {
+      if (viewId === currentView) return;
       applyView(viewId);
+      if (pushState) {
+        try { history.pushState({ view: viewId }, "", `#${viewId}`); } catch {}
+      }
     }
-    function goBack() { applyView(viewHistory.pop() || "viewHome"); }
+    function goBackToHome() {
+      if (lightbox.classList.contains("open")) { resetTransform(); lightbox.classList.remove("open"); return; }
+      if (contactSheet.classList.contains("open")) { closeContactSheet(); return; }
+      if (detailBackdrop.classList.contains("open")) { closeDetail(); return; }
+      applyView("viewHome");
+      try { history.replaceState({ view: "viewHome" }, "", "#viewHome"); } catch {}
+    }
+
+    // Intercept Android/phone Back button so it never exits to home screen directly
+    try { history.replaceState({ view: "viewHome" }, "", "#viewHome"); } catch {}
+    window.addEventListener("popstate", () => {
+      goBackToHome();
+    });
 
     catSearchEl.addEventListener("input", () => { populateCategories(catSelEl.value); render(); });
     catSelEl.addEventListener("change", () => { syncCascade("cat"); render(); });
@@ -1178,7 +1357,7 @@
 
     document.getElementById("clearCascadeBtn").addEventListener("click", () => {
       catSearchEl.value = brandSearchEl.value = modelSearchEl.value = searchEl.value = maxPriceEl.value = "";
-      dealEl.value = customsEl.value = condEl.value = colorFilterEl.value = "all";
+      gearboxEl.value = dealEl.value = customsEl.value = condEl.value = colorFilterEl.value = "all";
       populateCategories("all"); populateBrands("all"); populateModels("all"); populateGenerationsAndYears("Поколение", "Год"); syncCascade("all"); render();
     });
     searchEl.addEventListener("input", () => { renderSuggestions(searchEl.value); render(); });
@@ -1188,7 +1367,7 @@
     document.getElementById("resetSearchBtn").addEventListener("click", () => { searchEl.value = ""; suggestBox.classList.remove("open"); render(); });
 
     document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => showView(el.dataset.go)));
-    document.querySelectorAll("[data-back]").forEach(el => el.addEventListener("click", goBack));
+    document.querySelectorAll("[data-back]").forEach(el => el.addEventListener("click", goBackToHome));
     document.getElementById("bannerPostBtn").addEventListener("click", () => showView("viewPost"));
     document.getElementById("filterToggle").addEventListener("click", () => document.getElementById("filterPanel").classList.toggle("open"));
     document.querySelectorAll("#catGrid .cat-card").forEach(card => card.addEventListener("click", () => { catSelEl.value = card.dataset.cat; syncCascade("cat"); render(); }));
@@ -1197,8 +1376,10 @@
       document.querySelectorAll(".tabs .tab").forEach(x => x.classList.remove("active"));
       t.classList.add("active"); feedMode = t.dataset.feed; render();
     }));
-    [dealEl, customsEl, condEl, colorFilterEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
+    [gearboxEl, dealEl, customsEl, condEl, colorFilterEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
 
+    contactSheet.addEventListener("click", e => { if (e.target === contactSheet) closeContactSheet(); });
+    document.getElementById("sheetCloseBtn").onclick = closeContactSheet;
     detailBackdrop.addEventListener("click", e => { if (e.target === detailBackdrop) closeDetail(); });
     document.getElementById("lightboxClose").onclick = () => { resetTransform(); lightbox.classList.remove("open"); };
     document.getElementById("lightboxPrev").onclick = () => {
@@ -1238,7 +1419,7 @@
         price: Number(fd.get("price")), currency: String(fd.get("currency")),
         year: Number(fd.get("year")), trim: String(fd.get("trim") || "Standard / Базовая"),
         drive: String(fd.get("drive") || "4WD / Полный привод"), steering: String(fd.get("steering") || "Левый руль"),
-        monitor: String(fd.get("monitor") || "Есть"), gearbox: String(fd.get("gearbox") || "Автомат (AT)"),
+        monitor: String(fd.get("monitor") || "Есть"), gearbox: String(fd.get("gearbox") || "АКПП (Автомат)"),
         bodyType: String(fd.get("bodyType") || "Седан"), mileage: String(fd.get("mileage") || "").trim() || "—",
         color: finalColor, engine: String(fd.get("engine")).trim(),
         condition: String(fd.get("condition")), customs: String(fd.get("customs")), deal: String(fd.get("deal")),
@@ -1250,8 +1431,9 @@
     });
 
     function resetSamples() {
-      ads = [...DEFAULT_ADS]; favs.clear(); openChats.clear(); callLogs = {};
-      saveJson(ADS_KEY, ads); saveJson(FAV_KEY, []); saveJson(CALL_LOGS_KEY, {}); statusEl.textContent = "Примеры восстановлены."; render();
+      ads = [...DEFAULT_ADS]; favs.clear(); callLogs = {}; chats = {}; activeChatAdId = null;
+      saveJson(ADS_KEY, ads); saveJson(FAV_KEY, []); saveJson(CALL_LOGS_KEY, {}); saveJson(CHATS_KEY, {});
+      statusEl.textContent = "Примеры восстановлены."; render();
     }
     document.getElementById("resetAdsBtn").addEventListener("click", resetSamples);
     document.getElementById("resetAdsBtn2").addEventListener("click", resetSamples);

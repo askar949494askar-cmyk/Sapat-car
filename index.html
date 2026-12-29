@@ -253,12 +253,30 @@
       <form id="postForm" class="panel">
         <strong>Добавить объявление (толук паспорт)</strong>
         <div class="form-grid-2">
-          <div class="field"><label>Заголовок</label><input name="title" required placeholder="Toyota Camry 70" /></div>
+          <div class="field"><label>Марка</label><input name="brand" required value="Toyota" /></div>
+          <div class="field"><label>Модель</label><input name="model" required value="Camry" /></div>
           <div class="field"><label>Цена ($)</label><input name="price" type="number" required value="18500" /></div>
           <div class="field"><label>Год</label><input name="year" type="number" value="2022" /></div>
           <div class="field"><label>Город / Район</label><input name="city" required value="Бишкек" /></div>
-          <div class="field"><label>Кузов</label><input name="bodyType" value="Седан" /></div>
+          <div class="field">
+            <label>Кузов (Седан / Минивен...)</label>
+            <select name="bodyType">
+              <option value="Седан" selected>Седан</option>
+              <option value="Минивен">Минивен</option>
+              <option value="Кроссовер">Кроссовер</option>
+              <option value="Универсал">Универсал</option>
+              <option value="Хэтчбек">Хэтчбек</option>
+            </select>
+          </div>
           <div class="field"><label>Цвет</label><input name="color" value="Белый перламутр" /></div>
+          <div class="field">
+            <label>Привод</label>
+            <select name="drive">
+              <option value="FWD" selected>FWD (Передний)</option>
+              <option value="4WD">4WD (Полный)</option>
+              <option value="RWD">RWD (Задний)</option>
+            </select>
+          </div>
           <div class="field"><label>Пробег (км)</label><input name="mileage" type="number" value="30000" /></div>
           <div class="field"><label>Объём (л)</label><input name="engine" value="2.5" /></div>
           <div class="field"><label>Ээлеринин саны</label><input name="owners" value="1" /></div>
@@ -321,15 +339,15 @@
     );
 
     const BRANDS = [
-      { id: "Toyota", label: "🇯🇵 Toyota" },
-      { id: "Honda", label: "🇯🇵 Honda" },
-      { id: "Nissan", label: "🇯🇵 Nissan" },
-      { id: "Lexus", label: "🇯🇵 Lexus" },
-      { id: "Mazda", label: "🇯🇵 Mazda" },
-      { id: "Subaru", label: "🇯🇵 Subaru" },
-      { id: "Mercedes-Benz", label: "🇩🇪 Mercedes" },
-      { id: "BMW", label: "🇩🇪 BMW" },
-      { id: "BYD", label: "🇨🇳 BYD" }
+      { id: "Toyota", label: "🇯🇵 Toyota", models: ["Camry", "RAV4", "Prius", "Alphard"] },
+      { id: "Honda", label: "🇯🇵 Honda", models: ["Civic", "Accord", "Stepwgn", "CR-V"] },
+      { id: "Nissan", label: "🇯🇵 Nissan", models: ["Serena", "X-Trail", "Note", "Teana"] },
+      { id: "Lexus", label: "🇯🇵 Lexus", models: ["RX350", "ES250", "NX300", "LX570"] },
+      { id: "Mazda", label: "🇯🇵 Mazda", models: ["Mazda6", "CX-5", "MPV", "Demio"] },
+      { id: "Subaru", label: "🇯🇵 Subaru", models: ["Forester", "Outback", "Impreza", "Exiga"] },
+      { id: "Mercedes-Benz", label: "🇩🇪 Mercedes", models: ["E-Class", "Vito", "C-Class", "GLE"] },
+      { id: "BMW", label: "🇩🇪 BMW", models: ["X5", "5 Series", "3 Series", "2 Series Gran Tourer"] },
+      { id: "BYD", label: "🇨🇳 BYD", models: ["Song Plus", "Han", "Denze D9", "Qin Plus"] }
     ];
 
     const CITIES = [
@@ -340,7 +358,7 @@
     ];
 
     const COLORS = ["Белый", "Чёрный", "Серебристый", "Серый", "Синий", "Красный"];
-    const BODY_TYPES = ["Седан", "Кроссовер", "Универсал", "Хэтчбек", "Минивэн"];
+    const BODY_TYPES = ["Седан", "Минивен", "Кроссовер", "Универсал", "Хэтчбек"];
     const DEAL_TYPES = ["Наличные", "Под выкуп", "Обмен / Наличные", "Рассрочка"];
 
     const PHOTO_POOL = [
@@ -351,22 +369,25 @@
     ];
 
     const seedAds = Array.from({ length: 48 }, (_, i) => {
-      const b = BRANDS[i % BRANDS.length].id;
+      const bObj = BRANDS[i % BRANDS.length];
+      const b = bObj.id;
+      const model = bObj.models[i % bObj.models.length];
       const city = CITIES[i % CITIES.length];
       const modes = ["cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"];
       const mode = modes[i % modes.length];
       const year = 1994 + (i * 3) % 32;
       const hasLpg = mode === "lpg-gas" || i % 3 === 0;
+      const bodyType = BODY_TYPES[i % BODY_TYPES.length];
       return {
         id: 1001 + i,
         brand: b,
-        model: `Model ${10 + (i % 90)}`,
-        title: `${b} ${year}`,
+        model,
+        title: `${b} ${model} ${year}`,
         price: 4200 + i * 650,
         currency: "$",
         year,
         steering: i % 4 === 0 ? "Правый" : "Левый",
-        drive: i % 3 === 0 ? "4WD" : "FWD",
+        drive: i % 3 === 0 ? "4WD" : (i % 7 === 0 ? "RWD" : "FWD"),
         gearbox: i % 2 === 0 ? "Автомат" : "Механика",
         fuel: mode === "ev-hybrid" ? "Гибрид/EV" : (mode === "lpg-gas" ? "Газ-бензин" : "Бензин"),
         customs: i % 5 === 0 ? "Не растаможен" : "Растаможен",
@@ -376,7 +397,7 @@
         mileage: 45000 + i * 7300,
         engine: (1.6 + (i % 5) * 0.4).toFixed(1),
         condition: i % 4 === 0 ? "Отличное" : "Хорошее",
-        bodyType: BODY_TYPES[i % BODY_TYPES.length],
+        bodyType,
         color: COLORS[i % COLORS.length],
         owners: 1 + (i % 4),
         lpg: hasLpg ? "Установлен (метан/пропан)" : "Нет",
@@ -458,7 +479,7 @@
           <div class="card-body">
             <div class="title" data-open="${a.id}" style="cursor:pointer;">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
             <div class="price">${Number(a.price || 0).toLocaleString("ru-RU")} ${escapeHtml(a.currency || "$")}</div>
-            <div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.city)} • ${escapeHtml(a.fuel)}</div>
+            <div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.bodyType || "")} • ${escapeHtml(a.city)}</div>
             <div class="card-actions">
               <button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>
               <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>
@@ -475,7 +496,7 @@
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
         if (feedMode === "mine" && !a.mine) return false;
         if (!q) return true;
-        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""}`.toLowerCase().includes(q);
+        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""} ${a.drive || ""}`.toLowerCase().includes(q);
       });
       if (feedMode === "new") currentPool = [...currentPool].sort((a, b) => b.id - a.id);
 
@@ -569,11 +590,11 @@
         <div class="info-box ${infoOpen ? "open" : ""}" id="infoBox">
           <strong>Инфо</strong>
           <div class="detail-grid">
+            <div class="detail-card"><span>Марка / Модель</span><b>${escapeHtml(a.brand || "-")} ${escapeHtml(a.model || "")}</b></div>
             <div class="detail-card"><span>Год</span><b>${escapeHtml(a.year || "-")}</b></div>
-            <div class="detail-card"><span>Руль</span><b>${escapeHtml(a.steering || "-")}</b></div>
             <div class="detail-card"><span>Привод</span><b>${escapeHtml(a.drive || "-")}</b></div>
-            <div class="detail-card"><span>КПП</span><b>${escapeHtml(a.gearbox || "-")}</b></div>
-            <div class="detail-card"><span>Топливо</span><b>${escapeHtml(a.fuel || "-")}</b></div>
+            <div class="detail-card"><span>Цвет</span><b>${escapeHtml(a.color || "-")}</b></div>
+            <div class="detail-card"><span>Кузов</span><b>${escapeHtml(a.bodyType || "-")}</b></div>
             <div class="detail-card"><span>Учёт / Город</span><b>${escapeHtml(a.customs || "-")} • ${escapeHtml(a.city || "-")}</b></div>
           </div>
         </div>
@@ -582,12 +603,16 @@
           <strong>Ещё — толук паспорт</strong>
           <div class="meta">${escapeHtml(a.desc || "Кошумча маалымат жок.")}</div>
 
-          <div class="more-section-title">Техникалык жана сырткы маалымат</div>
+          <div class="more-section-title">Негизги жана техникалык маалымат</div>
           <div class="detail-grid">
-            <div class="detail-card"><span>Пробег</span><b>${Number(a.mileage || 0).toLocaleString("ru-RU")} км</b></div>
-            <div class="detail-card"><span>Объём</span><b>${escapeHtml(a.engine || 0)} л</b></div>
+            <div class="detail-card"><span>Марка</span><b>${escapeHtml(a.brand || "-")}</b></div>
+            <div class="detail-card"><span>Модель</span><b>${escapeHtml(a.model || "-")}</b></div>
+            <div class="detail-card"><span>Год</span><b>${escapeHtml(a.year || "-")}</b></div>
+            <div class="detail-card"><span>Привод</span><b>${escapeHtml(a.drive || "-")}</b></div>
             <div class="detail-card"><span>Кузов</span><b>${escapeHtml(a.bodyType || "-")}</b></div>
             <div class="detail-card"><span>Цвет</span><b>${escapeHtml(a.color || "-")}</b></div>
+            <div class="detail-card"><span>Пробег</span><b>${Number(a.mileage || 0).toLocaleString("ru-RU")} км</b></div>
+            <div class="detail-card"><span>Объём</span><b>${escapeHtml(a.engine || 0)} л</b></div>
             <div class="detail-card"><span>Состояние</span><b>${escapeHtml(a.condition || "-")}</b></div>
             <div class="detail-card"><span>ГБО / Газ</span><b>${escapeHtml(a.lpg || "Жок")}</b></div>
           </div>
@@ -741,16 +766,19 @@
     document.getElementById("postForm").onsubmit = e => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const brand = fd.get("brand") || "Toyota";
+      const model = fd.get("model") || "Custom";
+      const year = Number(fd.get("year") || 2022);
       const item = {
         id: Date.now(),
-        brand: "Toyota",
-        model: "Custom",
-        title: fd.get("title"),
+        brand,
+        model,
+        title: `${brand} ${model} ${year}`,
         price: Number(fd.get("price") || 0),
         currency: "$",
-        year: Number(fd.get("year") || 2022),
+        year,
         steering: "Левый",
-        drive: "FWD",
+        drive: fd.get("drive") || "FWD",
         gearbox: "Автомат",
         fuel: "Бензин",
         customs: "Растаможен",

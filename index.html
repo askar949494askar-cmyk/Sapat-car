@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ky">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sapat-car</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: #f6f7f9; color: #111; }
+    .box { max-width: 720px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 12px; }
+    button { padding: 8px 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <button id="langBtn" type="button">Русский</button>
+    <h1 id="title">Sapat-car — Унаа кызматы</h1>
+    <p id="desc">Сайт иштеп баштады. Эми толук дизайн жана бөлүмдөрдү кошсоңуз болот.</p>
+  </div>
+  <script>
+    const btn = document.getElementById('langBtn');
+    const title = document.getElementById('title');
+    const desc = document.getElementById('desc');
+    let ky = true;
+    btn.onclick = () => {
+      ky = !ky;
+      document.documentElement.lang = ky ? 'ky' : 'ru';
+      btn.textContent = ky ? 'Русский' : 'Кыргызча';
+      title.textContent = ky ? 'Sapat-car — Унаа кызматы' : 'Sapat-car — Автосервис';
+      desc.textContent = ky
+        ? 'Сайт иштеп баштады. Эми толук дизайн жана бөлүмдөрдү кошсоңуз болот.'
+        : 'Сайт запущен. Теперь можно добавить полный дизайн и разделы.';
+    };
+  </script>
+</body>
+</html>

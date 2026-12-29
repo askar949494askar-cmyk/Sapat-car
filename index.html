@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ky">
 <head>
@@ -16,6 +17,7 @@
       --muted: #94a3b8;
       --accent: #2563eb;
       --ok: #16a34a;
+      --danger: #dc2626;
       --border: #334155;
     }
     * { box-sizing: border-box; }
@@ -26,7 +28,7 @@
       color: var(--text);
       padding: 16px;
     }
-    .wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 16px; }
+    .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
     header {
       display: flex; justify-content: space-between; align-items: center;
       gap: 12px; flex-wrap: wrap;
@@ -43,32 +45,66 @@
       border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer;
     }
     .chip.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    .grid-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    input, select {
+    .grid-filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    input, select, textarea {
       width: 100%; background: #0f172a; color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 14px;
     }
     .listings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .item {
-      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-      background: rgba(15, 23, 42, 0.6); display: grid; gap: 8px;
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      background: rgba(15, 23, 42, 0.65); display: flex; flex-direction: column;
     }
+    .thumb {
+      width: 100%; height: 190px; object-fit: cover; background: #0b1220;
+      display: block;
+    }
+    .item-body { padding: 14px; display: grid; gap: 8px; }
     .price { font-size: 19px; font-weight: 700; color: #4ade80; }
-    .meta { color: var(--muted); font-size: 13px; }
+    .meta { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .specs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      font-size: 12px; color: #cbd5e1;
+    }
+    .spec-box {
+      background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 8px;
+    }
     .badge {
       display: inline-block; font-size: 12px; padding: 3px 8px;
       border-radius: 999px; background: #0f172a; border: 1px solid var(--border);
     }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
     .btn {
-      text-decoration: none; cursor: pointer; padding: 9px 14px;
-      border-radius: 10px; font-weight: 600; font-size: 14px;
+      text-decoration: none; cursor: pointer; padding: 9px 12px; text-align: center;
+      border-radius: 10px; font-weight: 600; font-size: 13px;
       border: 1px solid var(--border); color: var(--text); background: #0f172a;
     }
     .btn.primary { background: var(--accent); border-color: var(--accent); }
     .btn.success { background: var(--ok); border-color: var(--ok); }
-    @media (max-width: 680px) {
-      .grid-filters, .listings { grid-template-columns: 1fr; }
+    .btn.danger { background: var(--danger); border-color: var(--danger); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .chat-box {
+      display: none; gap: 8px; margin-top: 6px; padding: 10px;
+      border-radius: 10px; background: #0b1220; border: 1px solid var(--border);
+    }
+    .chat-box.open { display: grid; }
+    .quick-msgs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .q-msg {
+      font-size: 11px; padding: 4px 8px; border-radius: 999px;
+      background: #1e293b; color: #cbd5e1; border: 1px solid var(--border); cursor: pointer;
+    }
+    .chat-note { font-size: 12px; color: #4ade80; min-height: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .full { grid-column: 1 / -1; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+    .status { font-size: 13px; color: #4ade80; min-height: 18px; }
+    iframe {
+      width: 100%; min-height: 480px; border: 0; border-radius: 10px; background: #fff;
+    }
+    @media (max-width: 720px) {
+      .grid-filters, .listings, .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -79,7 +115,10 @@
         <h1>SKA Market</h1>
         <div class="sub">Унаа сатуу жана сатып алуу платформасы</div>
       </div>
-      <a class="btn success" href="#post-ad">+ Жарыя кошуу</a>
+      <div class="actions">
+        <a class="btn success" href="#post-ad">+ Жарыя кошуу</a>
+        <button class="btn" id="resetAdsBtn" type="button">Үлгүнү кайтар</button>
+      </div>
     </header>
 
     <section class="card">
@@ -94,28 +133,114 @@
       </div>
 
       <div class="grid-filters">
-        <input id="searchInput" type="text" placeholder="Марка, модель издөө..." />
+        <input id="searchInput" type="text" placeholder="Марка, түс, көлөм..." />
         <select id="dealFilter">
           <option value="all">Келишим: Баары</option>
           <option value="Накталай">Накталай</option>
           <option value="Под выкуп">Под выкуп</option>
           <option value="Обмен">Обмен</option>
         </select>
+        <select id="customsFilter">
+          <option value="all">Растаможка: Баары</option>
+          <option value="Растаможен">Растаможен</option>
+          <option value="Кыргызстанда катталган">Кыргызстанда катталган</option>
+          <option value="Растаможен эмес">Растаможен эмес</option>
+        </select>
         <input id="maxPrice" type="number" placeholder="Макс баа ($ / сом)" />
       </div>
 
       <div class="listings" id="listings"></div>
     </section>
+
+    <section class="card" id="post-ad">
+      <h2>Жарыя жайгаштыруу</h2>
+      <form id="adForm" class="form-grid">
+        <input name="title" required placeholder="Аталышы (мис. Ravon R3)" />
+        <select name="cat">
+          <option value="cars">Жеңил унаалар</option>
+          <option value="ev-hybrid">Электро / Гибрид</option>
+          <option value="lpg-gas">Газ / Бензин</option>
+          <option value="buyout">Под выкуп</option>
+          <option value="commercial">Коммерциялык</option>
+          <option value="parts">Тетиктер</option>
+        </select>
+
+        <input name="price" type="number" required placeholder="Баасы (мис. 7200)" />
+        <select name="currency">
+          <option value="$">USD ($)</option>
+          <option value="сом">KGS (сом)</option>
+        </select>
+
+        <input name="year" type="number" min="1970" max="2027" required placeholder="Чыгарылган жылы (мис. 2019)" />
+        <input name="color" required placeholder="Түсү (мис. Ак, Күмүш, Кара)" />
+
+        <input name="engine" required placeholder="Кыймылдаткыч көлөмү (мис. 1.5L / EV)" />
+        <select name="condition">
+          <option value="Жакшы">Абалы: Жакшы</option>
+          <option value="Идеал">Абалы: Идеал</option>
+          <option value="Орточо">Абалы: Орточо</option>
+          <option value="Оңдоону талап кылат">Абалы: Оңдоону талап кылат</option>
+        </select>
+
+        <select name="customs">
+          <option value="Растаможен">Растаможен</option>
+          <option value="Кыргызстанда катталган">Кыргызстанда катталган</option>
+          <option value="Растаможен эмес">Растаможен эмес</option>
+        </select>
+        <select name="deal">
+          <option value="Накталай">Келишим: Накталай</option>
+          <option value="Под выкуп">Келишим: Под выкуп</option>
+          <option value="Обмен">Келишим: Обмен</option>
+        </select>
+
+        <input name="sellerPhone" type="tel" required placeholder="Сатуучунун номери (мис. 996700000000)" />
+        <input name="city" placeholder="Шаар / аймак (мис. Бишкек)" />
+
+        <div>
+          <input name="photoUrl" type="url" placeholder="Фото шилтемеси (https://...)" />
+          <label class="hint">Же файлдан фото тандаңыз (кичине өлчөмдө):</label>
+          <input id="photoFile" name="photoFile" type="file" accept="image/*" />
+        </div>
+        <div>
+          <input name="videoUrl" type="url" placeholder="Видео шилтемеси (YouTube / .mp4)" />
+          <span class="hint">Карточкада «Видеону ачуу» баскычы чыгат.</span>
+        </div>
+
+        <textarea class="full" name="desc" rows="3" placeholder="Кошумча маалымат: пробег, ГБО/батарея, документтер..."></textarea>
+        <div class="full actions">
+          <button class="btn primary" type="submit">Лентага кошуу</button>
+          <a class="btn" href="#apply-form">Онлайн арызга өтүү</a>
+        </div>
+        <div class="full status" id="formStatus"></div>
+      </form>
+    </section>
+
+    <section class="card" id="apply-form">
+      <h2>Онлайн арыз</h2>
+      <iframe src="https://docs.google.com/forms/d/e/ФОРМА_ID/viewform?embedded=true" loading="lazy"></iframe>
+    </section>
   </div>
 
   <script>
-    const PHONE_WA = "996000000000"; // Өзүңүздүн WhatsApp номериңиз
-    const SAMPLE_ADS = [
-      { title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$", deal: "Накталай", city: "Бишкек", desc: "Үнөмдүү абалда, документтери таза." },
-      { title: "BYD e2 (Электромобиль)", cat: "ev-hybrid", price: 11200, currency: "$", deal: "Под выкуп", city: "Бишкек", desc: "Шаардык жүрүшкө ыңгайлуу." },
-      { title: "Mercedes-Benz W124 2.0", cat: "cars", price: 4500, currency: "$", deal: "Обмен", city: "Чүй / Бишкек", desc: "Узак жолго чыдамдуу." },
-      { title: "Кышкы дөңгөлөк R15", cat: "parts", price: 14000, currency: "сом", deal: "Накталай", city: "Бишкек", desc: "Комплект, абалы жакшы." }
+    const FALLBACK_WA = "996000000000";
+    const STORAGE_KEY = "sapat_car_ads_v2";
+    const PLACEHOLDER_IMG = "icon-192.png";
+
+    const DEFAULT_ADS = [
+      {
+        id: 1, title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$",
+        year: 2019, color: "Ак", engine: "1.5L", condition: "Жакшы", customs: "Кыргызстанда катталган",
+        deal: "Накталай", sellerPhone: "996700000000", city: "Бишкек",
+        photo: "icon-192.png", video: "", desc: "Үнөмдүү абалда, документтери таза."
+      },
+      {
+        id: 2, title: "Mercedes-Benz W124", cat: "cars", price: 4500, currency: "$",
+        year: 1989, color: "Кара", engine: "2.0L", condition: "Жакшы", customs: "Растаможен",
+        deal: "Обмен", sellerPhone: "996700000000", city: "Чүй / Бишкек",
+        photo: "icon-192.png", video: "", desc: "Узак жолго чыдамдуу."
+      }
     ];
+
     const CAT_LABELS = {
       cars: "Жеңил унаалар",
       "ev-hybrid": "Электро / Гибрид",
@@ -124,41 +249,188 @@
       commercial: "Коммерциялык",
       parts: "Тетиктер"
     };
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cleanPhone(p) {
+      const digits = String(p || "").replace(/\D/g, "");
+      return digits || FALLBACK_WA;
+    }
+
+    function loadAds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [...DEFAULT_ADS];
+      } catch {
+        return [...DEFAULT_ADS];
+      }
+    }
+
+    function saveAds(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let ads = loadAds();
     let activeCat = "all";
+    const openChats = new Set();
 
     const listingsEl = document.getElementById("listings");
     const searchEl = document.getElementById("searchInput");
     const dealEl = document.getElementById("dealFilter");
+    const customsEl = document.getElementById("customsFilter");
     const maxPriceEl = document.getElementById("maxPrice");
+    const statusEl = document.getElementById("formStatus");
 
     function render() {
       const q = searchEl.value.trim().toLowerCase();
       const deal = dealEl.value;
+      const customs = customsEl.value;
       const maxPrice = Number(maxPriceEl.value) || Infinity;
 
-      const list = SAMPLE_ADS.filter(a =>
+      const list = ads.filter(a =>
         (activeCat === "all" || a.cat === activeCat) &&
         (deal === "all" || a.deal === deal) &&
+        (customs === "all" || a.customs === customs) &&
         Number(a.price) <= maxPrice &&
-        (!q || `${a.title} ${a.city} ${a.desc}`.toLowerCase().includes(q))
+        (!q || `${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase().includes(q))
       );
 
       listingsEl.innerHTML = list.length ? list.map(a => {
-        const wa = `https://wa.me/${PHONE_WA}?text=${encodeURIComponent(`Саламатсызбы! Жарыя боюнча: ${a.title} (${a.price} ${a.currency})`)}`;
+        const phone = cleanPhone(a.sellerPhone);
+        const title = escapeHtml(a.title);
+        const imgSrc = escapeHtml(a.photo || PLACEHOLDER_IMG);
+        const videoBtn = a.video
+          ? `<a class="btn" href="${escapeHtml(a.video)}" target="_blank" rel="noopener">Видеону ачуу</a>`
+          : "";
+        const isOpen = openChats.has(a.id);
+
         return `
-          <article class="item">
-            <div><span class="badge">${CAT_LABELS[a.cat]}</span> <span class="badge">${a.deal}</span></div>
-            <strong>${a.title}</strong>
-            <div class="price">${Number(a.price).toLocaleString()} ${a.currency}</div>
-            <div class="meta">${a.city}</div>
-            <div class="meta">${a.desc}</div>
-            <div class="actions">
-              <a class="btn primary" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
-              <a class="btn" href="tel:+${PHONE_WA}">Чалуу</a>
+          <article class="item" data-id="${a.id}">
+            <img class="thumb" src="${imgSrc}" alt="${title}" onerror="this.src='${PLACEHOLDER_IMG}'" />
+            <div class="item-body">
+              <div>
+                <span class="badge">${escapeHtml(CAT_LABELS[a.cat] || a.cat)}</span>
+                <span class="badge">${escapeHtml(a.deal)}</span>
+                <span class="badge">${escapeHtml(a.customs || "Растаможен")}</span>
+              </div>
+              <strong>${title}</strong>
+              <div class="price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</div>
+              <div class="specs">
+                <div class="spec-box">Жылы: <b>${escapeHtml(a.year || "-")}</b></div>
+                <div class="spec-box">Түсү: <b>${escapeHtml(a.color || "-")}</b></div>
+                <div class="spec-box">Көлөмү: <b>${escapeHtml(a.engine || "-")}</b></div>
+                <div class="spec-box">Абалы: <b>${escapeHtml(a.condition || "-")}</b></div>
+              </div>
+              <div class="meta">Аймак: ${escapeHtml(a.city || "Кыргызстан")} • Тел: +${phone}</div>
+              <div class="meta">${escapeHtml(a.desc || "")}</div>
+
+              <div class="contact-row">
+                <a class="btn" href="tel:+${phone}">Чалуу</a>
+                <button class="btn primary" type="button" data-chat-toggle="${a.id}">Написать</button>
+              </div>
+
+              <div class="chat-box ${isOpen ? "open" : ""}" id="chat-${a.id}">
+                <div class="quick-msgs">
+                  <button class="q-msg" type="button" data-preset="${a.id}" data-text="Саламатсызбы! Унаа дагы эле сатыктабы?">Сатыктабы?</button>
+                  <button class="q-msg" type="button" data-preset="${a.id}" data-text="Саламатсызбы! Соодалашуу мүмкүнбү?">Соодалашуу</button>
+                  <button class="q-msg" type="button" data-preset="${a.id}" data-text="Саламатсызбы! Көрүүгө качан болот?">Көрүү убактысы</button>
+                </div>
+                <textarea rows="2" id="msg-${a.id}" placeholder="Сатуучуга жазчу текстиңизди жазыңыз..."></textarea>
+                <div class="actions">
+                  <button class="btn success sm" type="button" data-send-wa="${a.id}" data-phone="${phone}">WhatsApp'ка жөнөтүү</button>
+                  <button class="btn sm" type="button" data-copy-msg="${a.id}">Көчүрүү</button>
+                </div>
+                <div class="chat-note" id="note-${a.id}"></div>
+              </div>
+
+              <div class="actions">
+                ${videoBtn}
+                <button class="btn danger sm" type="button" data-del="${a.id}">Өчүрүү</button>
+              </div>
             </div>
           </article>
         `;
       }).join("") : `<div class="meta">Жарыя табылган жок.</div>`;
+
+      listingsEl.querySelectorAll("[data-chat-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.chatToggle);
+          if (openChats.has(id)) openChats.delete(id);
+          else openChats.add(id);
+          render();
+          const ta = document.getElementById(`msg-${id}`);
+          if (ta) ta.focus();
+        });
+      });
+
+      listingsEl.querySelectorAll("[data-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.preset);
+          const ta = document.getElementById(`msg-${id}`);
+          if (ta) ta.value = btn.dataset.text || "";
+        });
+      });
+
+      listingsEl.querySelectorAll("[data-send-wa]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.sendWa);
+          const phone = cleanPhone(btn.dataset.phone);
+          const ad = ads.find(x => x.id === id);
+          const ta = document.getElementById(`msg-${id}`);
+          const userText = (ta?.value || "").trim() || "Саламатсызбы! Жарыя боюнча сурайын дегем.";
+          const fullText = `${userText} [${ad ? `${ad.title}, ${ad.price} ${ad.currency}` : "SKA Market"}]`;
+          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(fullText)}`, "_blank", "noopener");
+        });
+      });
+
+      listingsEl.querySelectorAll("[data-copy-msg]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.copyMsg);
+          const ta = document.getElementById(`msg-${id}`);
+          const note = document.getElementById(`note-${id}`);
+          const text = (ta?.value || "").trim();
+          if (!text) {
+            if (note) note.textContent = "Алгач текст жазыңыз.";
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(text);
+            if (note) note.textContent = "Текст көчүрүлдү.";
+          } catch {
+            if (note) note.textContent = "Кол менен көчүрүп алыңыз.";
+          }
+        });
+      });
+
+      listingsEl.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.del);
+          ads = ads.filter(item => item.id !== id);
+          openChats.delete(id);
+          saveAds(ads);
+          render();
+        });
+      });
     }
 
     document.querySelectorAll("#catChips .chip").forEach(btn => {
@@ -170,7 +442,60 @@
       });
     });
 
-    [searchEl, dealEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
+    [searchEl, dealEl, customsEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
+
+    document.getElementById("adForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const fileInput = document.getElementById("photoFile");
+      let photo = String(fd.get("photoUrl") || "").trim();
+
+      if (fileInput.files && fileInput.files[0]) {
+        const dataUrl = await readFileAsDataUrl(fileInput.files[0]);
+        if (dataUrl.length < 1_500_000) {
+          photo = dataUrl;
+        } else {
+          statusEl.textContent = "Сүрөт өтө чоң — шилтеме менен коюңуз же кичирейтсеңиз болот.";
+        }
+      }
+
+      const newAd = {
+        id: Date.now(),
+        title: String(fd.get("title")).trim(),
+        cat: String(fd.get("cat")),
+        price: Number(fd.get("price")),
+        currency: String(fd.get("currency")),
+        year: Number(fd.get("year")),
+        color: String(fd.get("color")).trim(),
+        engine: String(fd.get("engine")).trim(),
+        condition: String(fd.get("condition")),
+        customs: String(fd.get("customs")),
+        deal: String(fd.get("deal")),
+        sellerPhone: cleanPhone(fd.get("sellerPhone")),
+        city: String(fd.get("city")).trim() || "Бишкек",
+        photo: photo || PLACEHOLDER_IMG,
+        video: String(fd.get("videoUrl") || "").trim(),
+        desc: String(fd.get("desc")).trim()
+      };
+
+      ads.unshift(newAd);
+      const saved = saveAds(ads);
+      e.target.reset();
+      statusEl.textContent = saved
+        ? "Жарыя бардык маалыматтары менен лентага кошулду."
+        : "Жарыя кошулду, бирок сүрөт чоң болгондуктан кэшке толук сакталбай калышы мүмкүн.";
+      render();
+      listingsEl.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("resetAdsBtn").addEventListener("click", () => {
+      ads = [...DEFAULT_ADS];
+      openChats.clear();
+      saveAds(ads);
+      statusEl.textContent = "Баштапкы үлгү жарыялар кайтарылды.";
+      render();
+    });
+
     render();
   </script>
 </body>

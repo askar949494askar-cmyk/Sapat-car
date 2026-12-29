@@ -152,4 +152,480 @@
       background: #fafafa; text-align: center; cursor: pointer; transition: .15s;
     }
     .cat-card.active { border-color: var(--green); background: var(--soft); }
-    .cat-icon { font-size: 26px; margin-bottom
+    .cat-icon { font-size: 26px; margin-bottom: 4px; }
+    .cat-count { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .cat-title { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    /* Promo banner */
+    .banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, #dcfce7, #f0fdf4);
+      border: 1px solid #bbf7d0; border-radius: 18px; padding: 14px 16px;
+    }
+    .banner strong { display: block; font-size: 15px; color: #14532d; }
+    .banner span { font-size: 13px; color: #166534; }
+
+    /* Feed tabs */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #eef2f0; padding: 4px; border-radius: 14px; margin-bottom: 12px;
+    }
+    .tab {
+      border: 0; border-radius: 11px; padding: 9px; font-weight: 700;
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    /* Listings */
+    .listings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .item {
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      background: var(--surface); display: flex; flex-direction: column;
+    }
+    .thumb-wrap { position: relative; }
+    .thumb { width: 100%; height: 185px; object-fit: cover; background: #e5e7eb; display: block; }
+    .fav-btn {
+      position: absolute; top: 10px; right: 10px;
+      width: 36px; height: 36px; border-radius: 999px; border: 0;
+      background: rgba(255,255,255,0.92); cursor: pointer; font-size: 17px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .item-body { padding: 12px; display: grid; gap: 8px; }
+    .price { font-size: 19px; font-weight: 800; color: var(--green-dark); }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 3px 8px;
+      border-radius: 999px; background: var(--soft); color: #14532d;
+    }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+    .spec { background: #f9fafb; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; }
+    .meta { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      text-decoration: none; cursor: pointer; padding: 9px 12px; text-align: center;
+      border-radius: 12px; font-weight: 700; font-size: 13px;
+      border: 1px solid var(--border); background: #f9fafb; color: var(--text);
+    }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Chat box */
+    .chat-box {
+      display: none; gap: 8px; padding: 10px; border-radius: 12px;
+      background: #f9fafb; border: 1px solid var(--border);
+    }
+    .chat-box.open { display: grid; }
+    .quick-msgs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .q-msg {
+      font-size: 11px; padding: 4px 8px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--border); cursor: pointer;
+    }
+    .chat-note { font-size: 12px; color: var(--green-dark); min-height: 15px; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .full { grid-column: 1 / -1; }
+    .hint { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; }
+    .status { font-size: 13px; color: var(--green-dark); font-weight: 600; min-height: 18px; }
+    iframe { width: 100%; min-height: 460px; border: 0; border-radius: 12px; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      padding: 6px 8px 10px; box-shadow: 0 -6px 20px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: grid; justify-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--green-dark); }
+    .nav-plus {
+      width: 54px; height: 54px; margin: -26px auto 0; border-radius: 999px;
+      border: 4px solid var(--surface); background: var(--green); color: #fff;
+      font-size: 28px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+    }
+    .hidden-view { display: none; }
+
+    @media (max-width: 720px) {
+      .cascade-row, .extra-filters, .listings, .form-grid { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="search-row">
+        <div class="search-wrap">
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="searchInput" type="text" list="allBrandsList" autocomplete="off" placeholder="Мен транспорт издейм... (марка, модель)" />
+            <button class="clear-btn" id="clearSearchBtn" type="button" aria-label="Тазалоо">✕</button>
+          </div>
+          <div class="suggest-box" id="suggestBox"></div>
+        </div>
+        <button class="filter-toggle" id="filterToggle" type="button">Фильтр</button>
+      </div>
+      <datalist id="allBrandsList"></datalist>
+      <datalist id="allModelsList"></datalist>
+
+      <div class="filter-panel open" id="filterPanel">
+        <div class="cascade-stack">
+          <!-- 1. Категория -->
+          <div class="cascade-block">
+            <div class="cascade-label">1. Категория (машинанын түрү + поиск)</div>
+            <div class="cascade-row">
+              <input id="catSearchFilter" type="text" placeholder="Категория издөө..." />
+              <select id="catFilter"></select>
+            </div>
+          </div>
+
+          <!-- 2. Марка -->
+          <div class="cascade-block">
+            <div class="cascade-label">2. Марка (бардык унаалар + поиск)</div>
+            <div class="cascade-row">
+              <input id="brandSearchFilter" type="text" placeholder="Марка издөө..." />
+              <select id="brandFilter"></select>
+            </div>
+          </div>
+
+          <!-- 3. Модель -->
+          <div class="cascade-block">
+            <div class="cascade-label">3. Модель (маркага байланышкан бардык моделдер + поиск)</div>
+            <div class="cascade-row">
+              <input id="modelSearchFilter" type="text" placeholder="Модель издөө..." />
+              <select id="modelFilter"></select>
+            </div>
+          </div>
+
+          <!-- 4. Поколение + Жылы + астынан дароо 1950-2027 сабы -->
+          <div class="cascade-block">
+            <div class="cascade-row">
+              <select id="genFilter"></select>
+              <select id="yearFilter"></select>
+            </div>
+            <div class="year-strip" id="yearStrip" aria-label="Жылдар 1950-2027"></div>
+          </div>
+        </div>
+
+        <div class="extra-filters">
+          <select id="dealFilter">
+            <option value="all">Келишим: Баары</option>
+            <option value="Накталай">Накталай</option>
+            <option value="Под выкуп">Под выкуп</option>
+            <option value="Обмен">Обмен</option>
+          </select>
+          <select id="customsFilter">
+            <option value="all">Растаможка: Баары</option>
+            <option value="Растаможен">Растаможен</option>
+            <option value="Кыргызстанда катталган">Кыргызстанда катталган</option>
+            <option value="Растаможен эмес">Растаможен эмес</option>
+          </select>
+          <select id="conditionFilter">
+            <option value="all">Абалы: Баары</option>
+            <option value="Идеал">Идеал</option>
+            <option value="Жакшы">Жакшы</option>
+            <option value="Орточо">Орточо</option>
+            <option value="Оңдоону талап кылат">Оңдоону талап кылат</option>
+          </select>
+          <input id="maxPrice" type="number" placeholder="Макс баа ($ / сом)" />
+        </div>
+
+        <div class="filter-actions">
+          <span class="meta" id="cascadeSummary">Тандалды: Баары</span>
+          <button class="btn sm" id="clearCascadeBtn" type="button">Фильтрди тазалоо</button>
+        </div>
+      </div>
+
+      <div class="live-ads" id="liveAdsBox">
+        <div class="live-head">
+          <strong id="liveAdsTitle">Табылган реклама / жарыялар</strong>
+          <button class="sec-link" id="resetSearchBtn" type="button">Баарын көрсөтүү</button>
+        </div>
+        <div class="live-strip" id="liveAdsStrip"></div>
+      </div>
+    </div>
+
+    <div id="viewHome">
+      <section class="section">
+        <div class="sec-head">
+          <h2>Транспорт категориялары</h2>
+          <button class="sec-link" id="resetCatBtn" type="button">Баарын көрүү</button>
+        </div>
+        <div class="cat-grid" id="catGrid">
+          <div class="cat-card active" data-cat="all">
+            <div class="cat-icon">🚘</div>
+            <div class="cat-count" id="cnt-all">0</div>
+            <div class="cat-title">Баары</div>
+          </div>
+          <div class="cat-card" data-cat="cars">
+            <div class="cat-icon">🚙</div>
+            <div class="cat-count" id="cnt-cars">0</div>
+            <div class="cat-title">Жеңил унаа</div>
+          </div>
+          <div class="cat-card" data-cat="ev-hybrid">
+            <div class="cat-icon">⚡</div>
+            <div class="cat-count" id="cnt-ev-hybrid">0</div>
+            <div class="cat-title">Электро/Гибрид</div>
+          </div>
+          <div class="cat-card" data-cat="lpg-gas">
+            <div class="cat-icon">⛽</div>
+            <div class="cat-count" id="cnt-lpg-gas">0</div>
+            <div class="cat-title">Газ / Бензин</div>
+          </div>
+          <div class="cat-card" data-cat="buyout">
+            <div class="cat-icon">📄</div>
+            <div class="cat-count" id="cnt-buyout">0</div>
+            <div class="cat-title">Под выкуп</div>
+          </div>
+          <div class="cat-card" data-cat="commercial">
+            <div class="cat-icon">🚚</div>
+            <div class="cat-count" id="cnt-commercial">0</div>
+            <div class="cat-title">Коммерция</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="banner">
+        <div>
+          <strong>SKA Market — Транспорт</strong>
+          <span>Категория → Марка → Модель → Поколение / Жылы (1950–2027)</span>
+        </div>
+        <button class="btn primary sm" id="bannerPostBtn" type="button">+ Кошуу</button>
+      </div>
+
+      <section class="section">
+        <div class="tabs">
+          <button class="tab active" data-feed="recommended" type="button">Сунушталган</button>
+          <button class="tab" data-feed="new" type="button">Жаңылар</button>
+        </div>
+        <div class="listings" id="listings"></div>
+      </section>
+    </div>
+
+    <section class="section hidden-view" id="viewFavs">
+      <div class="sec-head">
+        <h2>Тандалгандар</h2>
+        <button class="sec-link" data-go="viewHome" type="button">Лентага кайтуу</button>
+      </div>
+      <div class="listings" id="favListings"></div>
+    </section>
+
+    <section class="section hidden-view" id="viewPost">
+      <div class="sec-head">
+        <h2>Транспорт жарыясын кошуу</h2>
+        <button class="sec-link" id="resetAdsBtn" type="button">Үлгүнү кайтар</button>
+      </div>
+      <form id="adForm" class="form-grid">
+        <input name="brand" list="allBrandsList" required placeholder="Марка (мис. Toyota)" />
+        <input name="model" list="allModelsList" required placeholder="Модель (мис. Camry)" />
+
+        <select name="cat" id="formCatSelect"></select>
+        <input name="generation" placeholder="Поколение (мис. XV70 / W124)" />
+
+        <div class="price-field">
+          <input name="price" type="number" required placeholder="Баасы (мис. 7200)" />
+          <div class="curr-pills" role="group" aria-label="Валюта тандоо">
+            <button type="button" class="curr-pill" data-curr="сом">сом</button>
+            <button type="button" class="curr-pill active" data-curr="$">$</button>
+          </div>
+        </div>
+        <select name="currency" id="formCurrency">
+          <option value="$">USD ($)</option>
+          <option value="сом">KGS (сом)</option>
+        </select>
+
+        <input name="year" type="number" min="1950" max="2027" required placeholder="Чыгарылган жылы (1950–2027)" />
+        <input name="color" required placeholder="Түсү (мис. Ак, Күмүш)" />
+
+        <input name="engine" required placeholder="Кыймылдаткыч көлөмү (мис. 1.5L)" />
+        <select name="condition">
+          <option value="Жакшы">Абалы: Жакшы</option>
+          <option value="Идеал">Абалы: Идеал</option>
+          <option value="Орточо">Абалы: Орточо</option>
+          <option value="Оңдоону талап кылат">Абалы: Оңдоону талап кылат</option>
+        </select>
+
+        <select name="customs">
+          <option value="Растаможен">Растаможен</option>
+          <option value="Кыргызстанда катталган">Кыргызстанда катталган</option>
+          <option value="Растаможен эмес">Растаможен эмес</option>
+        </select>
+        <select name="deal">
+          <option value="Накталай">Келишим: Накталай</option>
+          <option value="Под выкуп">Келишим: Под выкуп</option>
+          <option value="Обмен">Келишим: Обмен</option>
+        </select>
+
+        <input name="sellerPhone" type="tel" required placeholder="Сатуучунун номери (996700000000)" />
+        <input name="city" placeholder="Шаар / аймак (мис. Бишкек)" />
+
+        <div>
+          <input name="photoUrl" type="url" placeholder="Фото шилтемеси (https://...)" />
+          <label class="hint">Же файлдан фото тандаңыз:</label>
+          <input id="photoFile" name="photoFile" type="file" accept="image/*" />
+        </div>
+        <div>
+          <input name="videoUrl" type="url" placeholder="Видео шилтемеси (YouTube / .mp4)" />
+          <span class="hint">Карточкада «Видео» баскычы чыгат.</span>
+        </div>
+
+        <textarea class="full" name="desc" rows="3" placeholder="Пробег, ГБО/батарея, документтер..."></textarea>
+        <div class="full actions">
+          <button class="btn primary" type="submit">Лентага жарыялоо</button>
+        </div>
+        <div class="full status" id="formStatus"></div>
+      </form>
+    </section>
+
+    <section class="section hidden-view" id="viewChats">
+      <div class="sec-head">
+        <h2>Чаттар & Онлайн арыз</h2>
+        <button class="sec-link" data-go="viewHome" type="button">Башкы бет</button>
+      </div>
+      <p class="meta">Каалаган жарыядан <b>Написать</b> баскычын басып, түз жазыша аласыз. Төмөндө модерация/арыз формасы:</p>
+      <iframe src="https://docs.google.com/forms/d/e/ФОРМА_ID/viewform?embedded=true" loading="lazy"></iframe>
+    </section>
+
+    <section class="section hidden-view" id="viewProfile">
+      <h2>SKA Market Профиль</h2>
+      <p class="meta">Жарыялар браузердеги <b>localStorage</b>'до сакталат.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" data-go="viewPost">+ Жарыя кошуу</button>
+        <button class="btn" id="resetAdsBtn2" type="button">Үлгү жарыяларды кайтар</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-go="viewHome" type="button">🏠<span>Башкы</span></button>
+    <button class="nav-btn" data-go="viewFavs" type="button">💚<span>Тандалган</span></button>
+    <button class="nav-plus" data-go="viewPost" type="button" aria-label="Кошуу">+</button>
+    <button class="nav-btn" data-go="viewChats" type="button">✉️<span>Чаттар</span></button>
+    <button class="nav-btn" data-go="viewProfile" type="button">👤<span>Профиль</span></button>
+  </nav>
+
+  <script>
+    const TRANSPORT_CATEGORIES = [
+      { id: "cars", label: "Жеңил унаалар" },
+      { id: "ev-hybrid", label: "Электро / Гибрид" },
+      { id: "lpg-gas", label: "Газ / Бензин" },
+      { id: "buyout", label: "Под выкуп" },
+      { id: "commercial", label: "Коммерциялык транспорт" },
+      { id: "bus", label: "Автобус / Микроавтобус" },
+      { id: "moto", label: "Мотоцикл / Скутер" },
+      { id: "special", label: "Атайын техника" },
+      { id: "parts", label: "Тетиктер / Аксессуар" }
+    ];
+
+    const VEHICLE_CATALOG = {
+      "Acura": { cats: ["cars"], models: { "MDX": ["1-поколение (2000–2006)", "2-поколение (2006–2013)", "3-поколение (2013–2020)", "4-поколение (2020–2027)"], "RDX": ["1-поколение (2006–2012)", "2-поколение (2012–2018)", "3-поколение (2018–2027)"], "TLX": ["1-поколение (2014–2020)", "2-поколение (2020–2027)"], "Башка модель": [] } },
+      "Alfa Romeo": { cats: ["cars"], models: { "Giulia": ["1-поколение (1962–1978)", "952 (2015–2027)"], "Stelvio": ["1-поколение (2016–2027)"], "156": ["1-поколение (1997–2007)"], "Башка модель": [] } },
+      "Alpina": { cats: ["cars"], models: { "B3": ["1983–2027"], "B5": ["2005–2027"], "XB7": ["2019–2027"], "Башка модель": [] } },
+      "Aston Martin": { cats: ["cars"], models: { "DB5": ["1963–1965"], "DB9": ["2004–2016"], "DBX": ["2020–2027"], "Vantage": ["2005–2027"], "Башка модель": [] } },
+      "Audi": { cats: ["cars", "ev-hybrid"], models: { "A4": ["B5 (1994–2001)", "B6 (2000–2006)", "B7 (2004–2008)", "B8 (2007–2016)", "B9 (2015–2024)"], "A6": ["C5 (1997–2004)", "C6 (2004–2011)", "C7 (2011–2018)", "C8 (2018–2027)"], "A8": ["D2 (1994–2002)", "D3 (2002–2010)", "D4 (2009–2017)", "D5 (2017–2027)"], "Q5": ["8R (2008–2017)", "FY (2016–2027)"], "Q7": ["4L (2005–2015)", "4M (2015–2027)"], "Q8": ["1-поколение (2018–2027)"], "e-tron": ["1-поколение (2018–2027)"], "Башка модель": [] } },
+      "BAIC": { cats: ["cars", "ev-hybrid", "commercial"], models: { "BJ40": ["2013–2027"], "X55": ["2017–2027"], "EU5": ["2018–2027"], "Башка модель": [] } },
+      "Bentley": { cats: ["cars"], models: { "Continental GT": ["2003–2027"], "Bentayga": ["2015–2027"], "Flying Spur": ["2005–2027"], "Башка модель": [] } },
+      "BMW": { cats: ["cars", "ev-hybrid", "moto"], models: { "3 серия": ["E21 (1975–1983)", "E30 (1982–1994)", "E36 (1990–2000)", "E46 (1997–2006)", "E90 (2004–2013)", "F30 (2011–2019)", "G20 (2018–2027)"], "5 серия": ["E12 (1972–1981)", "E28 (1981–1988)", "E34 (1987–1996)", "E39 (1995–2004)", "E60 (2003–2010)", "F10 (2009–2017)", "G30 (2016–2023)", "G60 (2023–2027)"], "7 серия": ["E23 (1977–1986)", "E32 (1986–1994)", "E38 (1994–2001)", "E65 (2001–2008)", "F01 (2008–2015)", "G11 (2015–2022)", "G70 (2022–2027)"], "X5": ["E53 (1999–2006)", "E70 (2006–2013)", "F15 (2013–2018)", "G05 (2018–2027)"], "X7": ["G07 (2018–2027)"], "iX": ["1-поколение (2021–2027)"], "Башка модель": [] } },
+      "Brilliance": { cats: ["cars", "bus"], models: { "V5": ["2011–2020"], "H530": ["2011–2017"], "Башка модель": [] } },
+      "Bugatti": { cats: ["cars"], models: { "Veyron": ["2005–2015"], "Chiron": ["2016–2024"], "Tourbillon": ["2024–2027"], "Башка модель": [] } },
+      "Buick": { cats: ["cars"], models: { "Encore": ["2012–2027"], "Envision": ["2014–2027"], "Regal": ["1973–2027"], "Башка модель": [] } },
+      "BYD": { cats: ["ev-hybrid", "buyout", "bus"], models: { "e2": ["1-поколение (2019–2027)"], "Han": ["1-поколение (2020–2027)"], "Song Plus": ["1-поколение (2020–2027)"], "Seal": ["1-поколение (2022–2027)"], "Seagull": ["1-поколение (2023–2027)"], "Dolphin": ["1-поколение (2021–2027)"], "Башка модель": [] } },
+      "Cadillac": { cats: ["cars", "ev-hybrid"], models: { "Escalade": ["1-поколение (1998–2000)", "2-поколение (2001–2006)", "3-поколение (2006–2014)", "4-поколение (2014–2020)", "5-поколение (2020–2027)"], "XT5": ["2016–2027"], "Башка модель": [] } },
+      "Changan": { cats: ["cars", "ev-hybrid", "commercial"], models: { "Uni-K": ["2020–2027"], "Uni-V": ["2022–2027"], "CS75 Plus": ["2019–2027"], "Башка модель": [] } },
+      "Chery": { cats: ["cars", "ev-hybrid"], models: { "Tiggo 7 Pro": ["2019–2027"], "Tiggo 8 Pro": ["2020–2027"], "Arrizo 8": ["2022–2027"], "Башка модель": [] } },
+      "Chevrolet": { cats: ["cars", "lpg-gas", "buyout", "commercial"], models: { "Cobalt": ["2011–2027"], "Nexia": ["1995–2016"], "Lacetti / Gentra": ["2002–2027"], "Malibu": ["1964–2027"], "Tahoe": ["1992–2027"], "Captiva": ["2006–2027"], "Damas": ["1991–2027"], "Башка модель": [] } },
+      "Chrysler": { cats: ["cars"], models: { "300C": ["2004–2023"], "Pacifica": ["2016–2027"], "Башка модель": [] } },
+      "Citroen": { cats: ["cars", "commercial"], models: { "C4": ["2004–2027"], "Berlingo": ["1996–2027"], "Башка модель": [] } },
+      "Cupra": { cats: ["cars", "ev-hybrid"], models: { "Formentor": ["2020–2027"], "Born": ["2021–2027"], "Башка модель": [] } },
+      "Dacia": { cats: ["cars", "lpg-gas"], models: { "Logan": ["2004–2027"], "Duster": ["2010–2027"], "Башка модель": [] } },
+      "Daewoo": { cats: ["cars", "lpg-gas"], models: { "Matiz": ["1998–2018"], "Nexia": ["1995–2016"], "Espero": ["1990–1999"], "Башка модель": [] } },
+      "Daihatsu": { cats: ["cars", "commercial"], models: { "Hijet": ["1960–2027"], "Move": ["1995–2027"], "Башка модель": [] } },
+      "Deepal": { cats: ["ev-hybrid"], models: { "SL03": ["2022–2027"], "S7": ["2023–2027"], "Башка модель": [] } },
+      "Dodge": { cats: ["cars", "commercial"], models: { "Charger": ["1966–2027"], "Challenger": ["1970–2023"], "Durango": ["1997–2027"], "Башка модель": [] } },
+      "Dongfeng": { cats: ["ev-hybrid", "buyout", "commercial"], models: { "Box / Nammi": ["2023–2027"], "Aeolus": ["2019–2027"], "Captain": ["2015–2027"], "Башка модель": [] } },
+      "DS": { cats: ["cars"], models: { "DS 7": ["2017–2027"], "DS 4": ["2021–2027"], "Башка модель": [] } },
+      "FAW": { cats: ["commercial", "bus", "cars"], models: { "Bestune T77": ["2018–2027"], "J6": ["2007–2027"], "Башка модель": [] } },
+      "Ferrari": { cats: ["cars"], models: { "F40": ["1987–1992"], "488": ["2015–2020"], "Purosangue": ["2022–2027"], "Башка модель": [] } },
+      "Fiat": { cats: ["cars", "commercial"], models: { "500": ["1957–1975", "2007–2027"], "Ducato": ["1981–2027"], "Башка модель": [] } },
+      "Ford": { cats: ["cars", "commercial", "ev-hybrid"], models: { "Focus": ["1998–2025"], "Mondeo": ["1992–2027"], "Mustang": ["1964–2027"], "Transit": ["1965–2027"], "Explorer": ["1990–2027"], "Башка модель": [] } },
+      "Foton": { cats: ["commercial", "bus"], models: { "Aumark": ["2005–2027"], "View": ["1999–2027"], "Башка модель": [] } },
+      "GAC": { cats: ["cars", "ev-hybrid"], models: { "GS8": ["2016–2027"], "Aion Y": ["2021–2027"], "Башка модель": [] } },
+      "Geely": { cats: ["cars", "ev-hybrid"], models: { "Coolray": ["2018–2027"], "Monjaro": ["2021–2027"], "Atlas": ["2016–2027"], "Башка модель": [] } },
+      "Genesis": { cats: ["cars", "ev-hybrid"], models: { "G70": ["2017–2027"], "G80": ["2016–2027"], "GV80": ["2020–2027"], "Башка модель": [] } },
+      "GMC": { cats: ["commercial", "cars", "ev-hybrid"], models: { "Yukon": ["1992–2027"], "Sierra": ["1988–2027"], "Hummer EV": ["2022–2027"], "Башка модель": [] } },
+      "Great Wall": { cats: ["commercial", "cars"], models: { "Wingle": ["2006–2027"], "Poer": ["2019–2027"], "Башка модель": [] } },
+      "Haval": { cats: ["cars", "ev-hybrid"], models: { "Jolion": ["2020–2027"], "H6": ["2011–2027"], "Dargo": ["2021–2027"], "Башка модель": [] } },
+      "Honda": { cats: ["cars", "ev-hybrid", "moto"], models: { "Fit / Jazz": ["2001–2027"], "Civic": ["1972–2027"], "Accord": ["1976–2027"], "CR-V": ["1995–2027"], "Stepwgn": ["1996–2027"], "Башка модель": [] } },
+      "Hongqi": { cats: ["cars", "ev-hybrid"], models: { "H5": ["2017–2027"], "H9": ["2020–2027"], "E-HS9": ["2020–2027"], "Башка модель": [] } },
+      "Hummer": { cats: ["cars", "commercial"], models: { "H1": ["1992–2006"], "H2": ["2002–2009"], "H3": ["2005–2010"], "Башка модель": [] } },
+      "Hyundai": { cats: ["cars", "ev-hybrid", "commercial", "bus"], models: { "Solaris / Accent": ["1994–2027"], "Elantra": ["1990–2027"], "Sonata": ["1985–2027"], "Tucson": ["2004–2027"], "Santa Fe": ["2000–2027"], "Porter": ["1977–2027"], "Starex / H-1": ["1997–2027"], "Башка модель": [] } },
+      "Infiniti": { cats: ["cars"], models: { "FX / QX70": ["2002–2017"], "QX50": ["2013–2027"], "QX80": ["2010–2027"], "Башка модель": [] } },
+      "Isuzu": { cats: ["commercial", "bus"], models: { "D-Max": ["2002–2027"], "NMR / NPR": ["1984–2027"], "Башка модель": [] } },
+      "JAC": { cats: ["commercial", "cars", "ev-hybrid"], models: { "JS4": ["2020–2027"], "N-серия": ["2015–2027"], "Башка модель": [] } },
+      "Jaguar": { cats: ["cars", "ev-hybrid"], models: { "XF": ["2007–2024"], "F-Pace": ["2016–2027"], "Башка модель": [] } },
+      "Jeep": { cats: ["cars", "ev-hybrid"], models: { "Grand Cherokee": ["1992–2027"], "Wrangler": ["1986–2027"], "Compass": ["2006–2027"], "Башка модель": [] } },
+      "Jetour": { cats: ["cars", "ev-hybrid"], models: { "X70": ["2018–2027"], "Dashing": ["2022–2027"], "T2": ["2023–2027"], "Башка модель": [] } },
+      "Kia": { cats: ["cars", "ev-hybrid", "commercial"], models: { "Rio": ["2000–2027"], "K5 / Optima": ["2000–2027"], "Sportage": ["1993–2027"], "Sorento": ["2002–2027"], "Carnival": ["1998–2027"], "Bongo": ["1980–2027"], "Башка модель": [] } },
+      "Lada": { cats: ["cars", "lpg-gas", "commercial"], models: { "Vesta": ["2015–2027"], "Granta": ["2011–2027"], "Niva / 4x4": ["1977–2027"], "Priora": ["2007–2018"], "2107": ["1982–2012"], "Башка модель": [] } },
+      "Lamborghini": { cats: ["cars"], models: { "Countach": ["1974–1990"], "Gallardo": ["2003–2013"], "Urus": ["2018–2027"], "Башка модель": [] } },
+      "Land Rover": { cats: ["cars", "ev-hybrid"], models: { "Range Rover": ["1970–2027"], "Range Rover Sport": ["2005–2027"], "Defender": ["1983–2027"], "Discovery": ["1989–2027"], "Башка модель": [] } },
+      "Lexus": { cats: ["cars", "ev-hybrid"], models: { "ES": ["1989–2027"], "RX": ["1997–2027"], "GX": ["2002–2027"], "LX": ["1995–2027"], "NX": ["2014–2027"], "Башка модель": [] } },
+      "Li Auto": { cats: ["ev-hybrid"], models: { "L6": ["2024–2027"], "L7": ["2023–2027"], "L8": ["2022–2027"], "L9": ["2022–2027"], "Башка модель": [] } },
+      "Mazda": { cats: ["cars"], models: { "Mazda 3": ["2003–2027"], "Mazda 6": ["2002–2025"], "CX-5": ["2011–2027"], "Башка модель": [] } },
+      "Mercedes-Benz": { cats: ["cars", "commercial", "bus", "ev-hybrid"], models: { "C-класс": ["W202 (1993–2000)", "W203 (2000–2007)", "W204 (2007–2014)", "W205 (2014–2021)", "W206 (2021–2027)"], "E-класс": ["W123 (1976–1986)", "W124 (1984–1996)", "W210 (1995–2003)", "W211 (2002–2009)", "W212 (2009–2016)", "W213 (2016–2023)", "W214 (2023–2027)"], "S-класс": ["W116 (1972–1980)", "W126 (1979–1992)", "W140 (1991–1998)", "W220 (1998–2005)", "W221 (2005–2013)", "W222 (2013–2020)", "W223 (2020–2027)"], "GLE / ML": ["W163 (1997–2005)", "W164 (2005–2011)", "W166 (2011–2019)", "W167 (2018–2027)"], "G-класс": ["W460/W463 (1979–2027)"], "Sprinter": ["1995–2027"], "Vito": ["1996–2027"], "Башка модель": [] } },
+      "Mitsubishi": { cats: ["cars", "commercial"], models: { "Lancer": ["1973–2027"], "Outlander": ["2001–2027"], "Pajero": ["1981–2027"], "Montero Sport": ["1996–2027"], "Башка модель": [] } },
+      "Nissan": { cats: ["cars", "ev-hybrid", "commercial"], models: { "Teana": ["2003–2020"], "X-Trail": ["2000–2027"], "Qashqai": ["2006–2027"], "Patrol": ["1951–2027"], "Leaf": ["2010–2027"], "Башка модель": [] } },
+      "Opel": { cats: ["cars", "commercial"], models: { "Astra": ["1991–2027"], "Vectra": ["1988–2008"], "Zafira": ["1999–2027"], "Башка модель": [] } },
+      "Peugeot": { cats: ["cars", "commercial"], models: { "308": ["2007–2027"], "508": ["2010–2027"], "Partner": ["1996–2027"], "Башка модель": [] } },
+      "Porsche": { cats: ["cars", "ev-hybrid"], models: { "911": ["1963–2027"], "Cayenne": ["2002–2027"], "Macan": ["2014–2027"], "Panamera": ["2009–2027"], "Taycan": ["2019–2027"], "Башка модель": [] } },
+      "Ravon": { cats: ["cars", "lpg-gas", "buyout"], models: { "R2": ["2016–2020"], "R3": ["2016–2020"], "R4": ["2016–2020"], "Gentrae": ["2016–2020"], "Башка модель": [] } },
+      "Renault": { cats: ["cars", "commercial"], models: { "Logan": ["2004–2027"], "Duster": ["2010–2027"], "Kangoo": ["1997–2027"], "Башка модель": [] } },
+      "Roewe": { cats: ["ev-hybrid", "cars"], models: { "i5": ["2017–2027"], "RX5": ["2016–2027"], "Башка модель": [] } },
+      "Rolls-Royce": { cats: ["cars"], models: { "Silver Shadow": ["1965–1980"], "Phantom": ["2003–2027"], "Cullinan": ["2018–2027"], "Башка модель": [] } },
+      "Skoda": { cats: ["cars"], models: { "Octavia": ["1996–2027"], "Rapid": ["2011–2027"], "Kodiaq": ["2016–2027"], "Башка модель": [] } },
+      "Subaru": { cats: ["cars"], models: { "Forester": ["1997–2027"], "Outback": ["1994–2027"], "Impreza": ["1992–2027"], "Башка модель": [] } },
+      "Suzuki": { cats: ["cars", "moto"], models: { "Swift": ["1983–2027"], "SX4": ["2006–2027"], "Jimny": ["1970–2027"], "Башка модель": [] } },
+      "Tesla": { cats: ["ev-hybrid"], models: { "Model 3": ["2017–2027"], "Model Y": ["2020–2027"], "Model S": ["2012–2027"], "Model X": ["2015–2027"], "Cybertruck": ["2023–2027"], "Башка модель": [] } },
+      "Toyota": { cats: ["cars", "ev-hybrid", "commercial", "bus"], models: { "Camry": ["XV10 (1991–1996)", "XV20 (1996–2001)", "XV30 (2001–2006)", "XV40 (2006–2011)", "XV50 (2011–2017)", "XV70 (2017–2024)", "XV80 (2024–2027)"], "Corolla": ["1966–2027"], "RAV4": ["1994–2027"], "Land Cruiser": ["1951–2027"], "Land Cruiser Prado": ["1987–2027"], "Prius": ["1997–2027"], "Alphard": ["2002–2027"], "HiAce": ["1967–2027"], "Башка модель": [] } },
+      "UAZ": { cats: ["commercial", "cars", "special"], models: { "Patriot": ["2005–2027"], "Hunter": ["2003–2027"], "Буханка (452)": ["1965–2027"], "Башка модель": [] } },
+      "Volkswagen": { cats: ["cars", "ev-hybrid", "commercial", "bus"], models: { "Golf": ["Mk1–Mk8 (1974–2027)"], "Passat": ["B1–B9 (1973–2027)"], "Polo": ["1975–2027"], "Tiguan": ["2007–2027"], "Touareg": ["2002–2027"], "Transporter / Caravelle": ["1950–2027"], "ID.4 / ID.6": ["2020–2027"], "Башка модель": [] } },
+      "Volvo": { cats: ["cars", "ev-hybrid", "commercial"], models: { "XC60": ["2008–2027"], "XC90": ["2002–2027"], "S60": ["2000–2027"], "FH": ["1993–2027"], "Башка модель": [] } },
+      "Zeekr": { cats: ["ev-hybrid"], models: { "001": ["2021–2027"], "007": ["2023–2027"], "X": ["2023–2027"], "009": ["2022–2027"], "Башка модель": [] } }
+    };
+
+    const EXTRA_BRANDS = [
+      "Aston Martin","Buick","Cupra","DS","Fisker","Hongqi","Infiniti","Jaguar","Jetour","JMC",
+      "Koenigsegg","Lancia","Leapmotor","Lincoln","Lotus","Lynk & Co","Mahindra","Maserati","Maybach",
+      "McLaren","MG","Mini","Neta","NIO","Ora","Pagani","Polestar","Pontiac","RAM","Rivian","Rover",
+      "Saab","Saipa","Seat","Seres","Smart","SsangYong","Tata","Vauxhall","VinFast","Voyah","Wuling",
+      "Xpeng","Zotye"
+    ];
+    EXTRA_BRANDS.forEach(b => {
+      if (!VEHICLE_CATALOG[b]) {
+        VEHICLE_CATALOG[b] = { cats: ["cars", "ev-hybrid"], models: { "Негизги модель": [], "Башка модель": [] } };
+      }
+    });
+
+    const ALL_BRAND_NAMES = Object.keys(VEHICLE_CATALOG).sort((a, b) => a.localeCompare(b));
+    const ALL_MODEL_NAMES = [...new Set(ALL_BRAND_NAMES.flatMap(b => Object.keys(VEHICLE_CATALOG[b].models)))];
+
+    const YEARS_1950_2027 = [];
+    for (let y = 1950; y <= 2027; y++) YEARS_1950_2027.push(y);
+
+    const FALLBACK_WA = "996000000000";
+    const ADS_KEY = "ska_transport_ads_v2";
+    const FAV_KEY = "ska_transport_favs_v2";
+    const PLACEHOLDER_IMG = "icon-192.png";
+
+    const DEFAULT_ADS = [
+      {
+        id: 1, brand: "Ravon", model: "R3", generation: "1-поколение (2016–2020)",
+        title: "Ravon R3 (

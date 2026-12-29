@@ -113,6 +113,7 @@
     .btn.sm { padding: 6px 10px; font-size: 12px; }
     .btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
     .btn.blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 
     /* Sections & Tabs */
     .section { display: none; gap: 12px; }
@@ -494,6 +495,19 @@
       }
     }
 
+    function deleteAd(id) {
+      const numId = Number(id);
+      userAds = userAds.filter(x => Number(x.id) !== numId);
+      favs.delete(numId);
+      delete chats[numId];
+      saveState();
+      if (Number(activeDetailId) === numId) {
+        activeDetailId = null;
+        document.getElementById("detailBackdrop").classList.remove("open");
+      }
+      renderFeed();
+    }
+
     function compressImageFile(file, maxSide = 900, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -555,6 +569,11 @@
     function cardHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
       const favMark = favs.has(a.id) ? "💚" : "🤍";
+      const actions = a.mine
+        ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>
+           <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`
+        : `<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>
+           <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`;
       return `
         <article class="card">
           <div class="thumb-wrap" data-open="${a.id}">
@@ -565,10 +584,7 @@
             <div class="title" data-open="${a.id}" style="cursor:pointer;">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
             <div class="price">${Number(a.price || 0).toLocaleString("ru-RU")} ${escapeHtml(a.currency || "$")}</div>
             <div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.bodyType || "")} • ${escapeHtml(a.city)}</div>
-            <div class="card-actions">
-              <button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>
-              <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>
-            </div>
+            <div class="card-actions">${actions}</div>
           </div>
         </article>
       `;
@@ -622,6 +638,10 @@
         e.stopPropagation();
         openChat(btn.dataset.chat);
       }));
+      container.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", e => {
+        e.stopPropagation();
+        if (confirm("Бул жарыяны өчүрөсүзбү?")) deleteAd(btn.dataset.del);
+      }));
     }
 
     function openDetail(id) {
@@ -658,6 +678,7 @@
           <div class="detail-toolbar">
             <button class="btn sm ${infoOpen ? "primary" : ""}" id="btnInfo" type="button">Инфо</button>
             <button class="btn sm ${moreOpen ? "primary" : ""}" id="btnMore" type="button">Ещё</button>
+            ${a.mine ? `<button class="btn sm danger" id="btnDeleteDetail" type="button">Удалить</button>` : ""}
             <button class="btn sm" id="btnCloseDetail" type="button">✕</button>
           </div>
         </div>
@@ -757,6 +778,10 @@
         moreOpen = !moreOpen;
         if (moreOpen) infoOpen = false;
         renderDetail();
+      } else if (e.target.closest("#btnDeleteDetail")) {
+        if (activeDetailId !== null && confirm("Бул жарыяны өчүрөсүзбү?")) {
+          deleteAd(activeDetailId);
+        }
       } else if (e.target.closest("#btnCloseDetail")) {
         document.getElementById("detailBackdrop").classList.remove("open");
       }

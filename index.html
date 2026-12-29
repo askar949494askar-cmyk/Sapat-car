@@ -96,9 +96,7 @@
       background: rgba(243, 244, 246, 0.96); backdrop-filter: blur(8px);
       padding: 6px 0; display: grid; gap: 8px; width: 100%;
     }
-    body.chat-only .topbar,
-    body.fav-only .topbar,
-    body.post-only .topbar { display: none; }
+    body.subpage-mode .topbar { display: none; }
 
     .search-row { display: flex; gap: 8px; align-items: center; width: 100%; }
     .search-wrap { position: relative; flex: 1; min-width: 0; }
@@ -206,12 +204,20 @@
     .btn.danger { background: var(--red); color: #fff; border-color: var(--red); }
     .btn.success { background: var(--green); color: #fff; border-color: var(--green); }
 
-    /* Sections */
+    /* Sections (full-page tabs including Profile) */
     .section { display: none; gap: 12px; }
     .section.active { display: grid; }
     #tabChat.active { height: 100%; grid-template-rows: 1fr; gap: 0; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); display: grid; gap: 10px; }
     .chat-panel { border-radius: 0; border: 0; box-shadow: none; height: 100%; grid-template-rows: auto auto 1fr auto auto; padding: 10px 12px; gap: 8px; min-height: 0; }
+
+    /* Page Header with 1-step Back */
+    .page-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; box-shadow: var(--shadow);
+    }
+    .page-bar-title { font-size: 15px; font-weight: 800; color: var(--black); }
 
     .field { display: grid; gap: 4px; min-width: 0; }
     .field label { font-size: 12px; color: var(--muted); }
@@ -228,7 +234,6 @@
     .chat-car-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-car-prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .chat-car-usd { font-size: 13px; font-weight: 800; color: var(--red-dark); }
-    .chat-car-kgs { font-size: 11px; color: var(--muted); font-weight: 600; }
     .role-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
     .role-btn { border: 0; background: transparent; color: var(--black); padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .role-btn.active { background: var(--black); color: #fff; }
@@ -253,6 +258,15 @@
     .photo-item { position: relative; aspect-ratio: 4/3; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
     .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    /* Profile Page */
+    .profile-head { display: flex; align-items: center; gap: 12px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .profile-avatar-round { width: 52px; height: 52px; border-radius: 999px; background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%); color: #fff; font-size: 20px; font-weight: 900; display: grid; place-items: center; flex: 0 0 auto; }
+    .balance-box { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #0f172a; color: #fff; border-radius: 14px; padding: 14px; }
+    .balance-val { font-size: 20px; font-weight: 900; color: #4ade80; }
+    .pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+    @media (max-width: 540px) { .pay-row { grid-template-columns: 1fr; } }
+    .status-msg { font-size: 12.5px; font-weight: 700; color: var(--green); min-height: 18px; }
+
     /* Bottom nav */
     .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--black); border-top: 2px solid var(--red); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px; height: 64px; }
     .nav-btn { border: 0; background: transparent; color: #d1d5db; font-size: 12px; padding: 4px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; gap: 2px; }
@@ -273,15 +287,6 @@
     .desc-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.45; }
     .action-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 600px) { .action-3 { grid-template-columns: 1fr; } }
-
-    /* Profile Modal */
-    .profile-head { display: flex; align-items: center; gap: 12px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .profile-avatar-round { width: 50px; height: 50px; border-radius: 999px; background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%); color: #fff; font-size: 20px; font-weight: 900; display: grid; place-items: center; flex: 0 0 auto; }
-    .balance-box { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #0f172a; color: #fff; border-radius: 14px; padding: 12px 14px; }
-    .balance-val { font-size: 18px; font-weight: 900; color: #4ade80; }
-    .pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
-    @media (max-width: 540px) { .pay-row { grid-template-columns: 1fr; } }
-    .status-msg { font-size: 12.5px; font-weight: 700; color: var(--green); min-height: 18px; }
   </style>
 </head>
 <body>
@@ -323,70 +328,7 @@
         <button type="submit" class="btn primary" id="authSubmitBtn">Кирүү</button>
       </form>
 
-      <div class="auth-note">
-        Катталууда электрондук почта жана телефонго туташкан номер сакталат.
-      </div>
-    </div>
-  </div>
-
-  <!-- Profile / Settings Modal -->
-  <div id="profileBackdrop" class="backdrop" aria-hidden="true">
-    <div class="modal">
-      <div class="detail-top">
-        <h3>⚙️ Профиль жана настройкалар</h3>
-        <button class="btn sm" id="btnCloseProfile" type="button">✕</button>
-      </div>
-
-      <div class="profile-head">
-        <div class="profile-avatar-round" id="profileAvatar">S</div>
-        <div style="min-width:0;flex:1;">
-          <div style="font-weight:800;font-size:15px;" id="profileDisplayName">Колдонуучу</div>
-          <div class="meta" id="profileDisplayMeta">Email • Номер</div>
-        </div>
-        <button class="btn sm" id="btnOpenRegisterFromProfile" type="button">Регистрация</button>
-      </div>
-
-      <div class="balance-box">
-        <div>
-          <div style="font-size:11px;opacity:0.75;">Сайтка салынган баланс</div>
-          <div class="balance-val" id="profileBalanceVal">0 сом</div>
-        </div>
-        <a class="btn success sm" id="payLinkAnchor" href="https://pay.ska-market.example/topup" target="_blank" rel="noopener noreferrer">💳 Акча салуу шилтемеси</a>
-      </div>
-
-      <form id="profileForm" class="panel" style="padding:12px;">
-        <strong>Личный маалыматтар</strong>
-        <div class="form-grid-2">
-          <div class="field">
-            <label>Логин / Аты</label>
-            <input id="profLogin" type="text" required />
-          </div>
-          <div class="field">
-            <label>Өздүк электрондук почта (Email)</label>
-            <input id="profEmail" type="email" required />
-          </div>
-        </div>
-        <div class="field">
-          <label>Телефонго туташкан номер</label>
-          <input id="profPhone" type="tel" required placeholder="+996555000111" />
-        </div>
-        <button class="btn primary" type="submit">Личныйларды сактоо</button>
-        <div id="profileStatus" class="status-msg"></div>
-      </form>
-
-      <div class="panel" style="padding:12px;">
-        <strong>Сайтка акча салуу</strong>
-        <div class="pay-row">
-          <input id="topupAmountInput" type="number" min="100" step="100" value="1000" placeholder="Сумма (сом)" style="border:1px solid var(--border);border-radius:12px;padding:10px;font-size:14px;" />
-          <a id="topupDynamicLink" class="btn blue" href="https://pay.ska-market.example/topup?amount=1000" target="_blank" rel="noopener noreferrer">🔗 Шилтемени ачуу</a>
-          <button id="btnConfirmTopup" class="btn success" type="button">Төлөмдү ырастоо</button>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:8px;justify-content:space-between;">
-        <button class="btn danger" id="btnProfileLogout" type="button">Аккаунттан чыгуу</button>
-        <button class="btn" id="btnProfileDone" type="button">Жабуу</button>
-      </div>
+      <div class="auth-note">Катталууда электрондук почта жана телефонго туташкан номер сакталат.</div>
     </div>
   </div>
 
@@ -399,7 +341,7 @@
             <input id="searchInput" type="search" placeholder="Марка (ауди, мерс, toyota, byd)..." autocomplete="off" />
           </div>
         </div>
-        <button id="btnOpenProfile" class="profile-gear-btn" type="button" title="Профиль жана настройкалар" aria-label="Профиль жана настройкалар">⚙️</button>
+        <button id="btnOpenProfile" class="profile-gear-btn" type="button" title="Профиль баракчасы" aria-label="Профиль баракчасы">⚙️</button>
       </div>
 
       <div class="filter-trio">
@@ -456,12 +398,19 @@
     </section>
 
     <section id="tabFav" class="section">
+      <div class="page-bar">
+        <span class="page-bar-title">❤️ Избранное</span>
+        <button class="btn sm btnBackOne" type="button">← Назад</button>
+      </div>
       <div id="favListings" class="fav-grid"></div>
     </section>
 
     <section id="tabPost" class="section">
+      <div class="page-bar">
+        <span class="page-bar-title">➕ Подать объявление</span>
+        <button class="btn sm btnBackOne" type="button">← Назад</button>
+      </div>
       <form id="postForm" class="panel">
-        <strong>Добавить объявление</strong>
         <div class="photo-box">
           <div class="photo-top">
             <div>
@@ -498,9 +447,12 @@
     <section id="tabChat" class="section">
       <div class="panel chat-panel">
         <div class="chat-header">
-          <div class="role-switch">
-            <button type="button" class="role-btn active" data-role="buyer">Алуучу</button>
-            <button type="button" class="role-btn" data-role="seller">Сатуучу</button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn sm btnBackOne" type="button">← Назад</button>
+            <div class="role-switch">
+              <button type="button" class="role-btn active" data-role="buyer">Алуучу</button>
+              <button type="button" class="role-btn" data-role="seller">Сатуучу</button>
+            </div>
           </div>
           <button id="btnClearChat" class="btn danger sm" type="button">Удалить</button>
         </div>
@@ -511,6 +463,66 @@
           <input id="chatInput" placeholder="SMS жазыңыз..." autocomplete="off" />
           <button class="btn primary" type="submit">Жөнөтүү</button>
         </form>
+      </div>
+    </section>
+
+    <!-- Full Page: Profile / Settings -->
+    <section id="tabProfile" class="section">
+      <div class="page-bar">
+        <span class="page-bar-title">⚙️ Профиль</span>
+        <button class="btn sm btnBackOne" type="button">← Назад</button>
+      </div>
+
+      <div class="panel">
+        <div class="profile-head">
+          <div class="profile-avatar-round" id="profileAvatar">S</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:15px;" id="profileDisplayName">Колдонуучу</div>
+            <div class="meta" id="profileDisplayMeta">Email • Номер</div>
+          </div>
+          <button class="btn sm" id="btnOpenRegisterFromProfile" type="button">Регистрация</button>
+        </div>
+
+        <div class="balance-box">
+          <div>
+            <div style="font-size:11px;opacity:0.75;">Сайтка салынган баланс</div>
+            <div class="balance-val" id="profileBalanceVal">0 сом</div>
+          </div>
+          <a class="btn success sm" id="payLinkAnchor" href="https://pay.ska-market.example/topup" target="_blank" rel="noopener noreferrer">💳 Акча салуу шилтемеси</a>
+        </div>
+      </div>
+
+      <form id="profileForm" class="panel">
+        <strong>Личный маалыматтар</strong>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Логин / Аты</label>
+            <input id="profLogin" type="text" required />
+          </div>
+          <div class="field">
+            <label>Өздүк электрондук почта (Email)</label>
+            <input id="profEmail" type="email" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Телефонго туташкан номер</label>
+          <input id="profPhone" type="tel" required placeholder="+996555000111" />
+        </div>
+        <button class="btn primary" type="submit">Личныйларды сактоо</button>
+        <div id="profileStatus" class="status-msg"></div>
+      </form>
+
+      <div class="panel">
+        <strong>Сайтка акча салуу</strong>
+        <div class="pay-row">
+          <input id="topupAmountInput" type="number" min="100" step="100" value="1000" placeholder="Сумма (сом)" style="border:1px solid var(--border);border-radius:12px;padding:10px;font-size:14px;" />
+          <a id="topupDynamicLink" class="btn blue" href="https://pay.ska-market.example/topup?amount=1000" target="_blank" rel="noopener noreferrer">🔗 Шилтемени ачуу</a>
+          <button id="btnConfirmTopup" class="btn success" type="button">Төлөмдү ырастоо</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <button class="btn danger" id="btnProfileLogout" type="button">Аккаунттан чыгуу</button>
       </div>
     </section>
   </div>
@@ -549,6 +561,45 @@
       if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
     });
 
+    /* 1-step Back Navigation Stack */
+    let currentTab = "tabHome";
+    const navStack = [];
+
+    function applyTabView(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.body.classList.toggle("chat-only", tabId === "tabChat");
+      document.body.classList.toggle("subpage-mode", tabId !== "tabHome");
+      if (tabId === "tabChat") renderChat();
+      if (tabId === "tabProfile") syncProfileModal();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function navigateTo(tabId) {
+      if (tabId === currentTab) return;
+      navStack.push(currentTab);
+      try { history.pushState({ skaTab: tabId }, ""); } catch (_) {}
+      applyTabView(tabId);
+    }
+
+    function goBackOneStep() {
+      const detail = document.getElementById("detailBackdrop");
+      const sheet = document.getElementById("sheetBackdrop");
+      if (sheet.classList.contains("open")) { sheet.classList.remove("open"); return; }
+      if (detail.classList.contains("open")) { detail.classList.remove("open"); return; }
+      const prev = navStack.length ? navStack.pop() : "tabHome";
+      applyTabView(prev);
+    }
+
+    try { history.replaceState({ skaTab: "tabHome" }, ""); } catch (_) {}
+    window.addEventListener("popstate", () => goBackOneStep());
+    document.querySelectorAll(".btnBackOne").forEach(btn => btn.onclick = () => {
+      if (history.length > 1 && navStack.length) history.back();
+      else goBackOneStep();
+    });
+
+    /* Auth & Profile */
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -630,11 +681,8 @@
       setSession(found); applyAuthState();
     };
 
-    const profileBackdrop = document.getElementById("profileBackdrop");
-    document.getElementById("btnOpenProfile").onclick = () => { syncProfileModal(); document.getElementById("profileStatus").textContent = ""; profileBackdrop.classList.add("open"); };
-    ["btnCloseProfile", "btnProfileDone"].forEach(id => document.getElementById(id).onclick = () => profileBackdrop.classList.remove("open"));
-    profileBackdrop.onclick = e => { if (e.target.id === "profileBackdrop") profileBackdrop.classList.remove("open"); };
-    document.getElementById("btnOpenRegisterFromProfile").onclick = () => { profileBackdrop.classList.remove("open"); setSession(null); authMode = "register"; syncAuthUI(); applyAuthState(); };
+    document.getElementById("btnOpenProfile").onclick = () => { document.getElementById("profileStatus").textContent = ""; navigateTo("tabProfile"); };
+    document.getElementById("btnOpenRegisterFromProfile").onclick = () => { setSession(null); authMode = "register"; syncAuthUI(); applyAuthState(); };
     document.getElementById("profileForm").onsubmit = e => {
       e.preventDefault(); const s = getSession(); if (!s) return;
       const users = loadUsers(), idx = users.findIndex(u => u.email === s.email);
@@ -653,7 +701,7 @@
       saveUsers(users); setSession({ ...s, balanceKgs: nextBal }); syncProfileModal();
       document.getElementById("profileStatus").textContent = `+${amt.toLocaleString("ru-RU")} сом кошулду.`;
     };
-    document.getElementById("btnProfileLogout").onclick = () => { profileBackdrop.classList.remove("open"); setSession(null); authMode = "login"; syncAuthUI(); applyAuthState(); };
+    document.getElementById("btnProfileLogout").onclick = () => { navStack.length = 0; applyTabView("tabHome"); setSession(null); authMode = "login"; syncAuthUI(); applyAuthState(); };
 
     /* Catalog */
     const POPULAR_BRANDS = [
@@ -762,15 +810,7 @@
       document.getElementById("sheetBody").innerHTML = `<a class="btn primary" href="tel:+${phone}">📞 +${phone}</a><a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
       document.getElementById("sheetBackdrop").classList.add("open");
     }
-    function switchTab(tabId) {
-      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
-      document.body.classList.toggle("chat-only", tabId === "tabChat");
-      document.body.classList.toggle("fav-only", tabId === "tabFav");
-      document.body.classList.toggle("post-only", tabId === "tabPost");
-      if (tabId === "tabChat") renderChat();
-    }
-    function openChat(id) { const a = findItem(id); if (a) chatCar = a; switchTab("tabChat"); }
+    function openChat(id) { const a = findItem(id); if (a) chatCar = a; navigateTo("tabChat"); }
     function renderChat() {
       const c = chatCar || allItems()[0];
       if (c) document.getElementById("chatCarBanner").innerHTML = `<img src="${escapeHtml(c.photos?.[0]||c.photo||PLACEHOLDER_IMG)}" alt="" /><div class="chat-car-info"><div class="chat-car-title">${escapeHtml(c.title)}</div><div class="chat-car-prices"><span class="chat-car-usd">${Number(c.priceUsd||0).toLocaleString("ru-RU")} $</span></div></div>`;
@@ -789,7 +829,7 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => navigateTo(b.dataset.tab));
     document.querySelectorAll(".role-btn").forEach(b => b.onclick = () => { chatRole = b.dataset.role; document.querySelectorAll(".role-btn").forEach(x => x.classList.toggle("active", x===b)); });
     document.getElementById("btnClearChat").onclick = () => { chatHistory = []; saveState(); renderChatLog(); };
     document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const i = document.getElementById("chatInput"); sendChat(i.value); i.value = ""; };
@@ -807,7 +847,7 @@
     document.getElementById("postForm").onsubmit = e => {
       e.preventDefault(); const fd = new FormData(e.target), price = Math.max(0, Number(fd.get("price")||0)), isKgs = fd.get("priceCurrency")==="KGS";
       userAds.unshift({ id: Date.now(), brand: fd.get("brand"), model: fd.get("model"), title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`, priceUsd: isKgs?Math.round(price/USD_TO_KGS):price, priceKgs: isKgs?price:Math.round(price*USD_TO_KGS), year: Number(fd.get("year")), city: fd.get("city"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true, photos: draftPhotos.length?[...draftPhotos]:[PHOTO_POOL[0]] });
-      draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); switchTab("tabHome"); renderFeed();
+      draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); navStack.length = 0; applyTabView("tabHome"); renderFeed();
     };
     document.getElementById("btnCloseSheet").onclick = () => document.getElementById("sheetBackdrop").classList.remove("open");
 

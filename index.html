@@ -155,6 +155,48 @@
     .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
 
+    /* Simple SMS Chat */
+    .chat-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .role-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .role-btn {
+      border: 0; background: var(--surface); color: var(--text); padding: 6px 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .role-btn.active { background: var(--green); color: #fff; }
+    .chat-log {
+      display: grid; gap: 8px; max-height: 360px; overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .msg-row { display: flex; align-items: flex-start; gap: 6px; }
+    .msg-row.buyer { justify-content: flex-end; }
+    .msg-row.seller { justify-content: flex-start; }
+    .msg-bubble {
+      max-width: 82%; padding: 9px 12px; border-radius: 14px;
+      font-size: 14px; line-height: 1.35; word-break: break-word;
+    }
+    .msg-row.buyer .msg-bubble { background: #dcfce7; color: #052e16; }
+    .msg-row.seller .msg-bubble { background: #f1f5f9; color: #0f172a; }
+    .msg-role { font-size: 10px; opacity: 0.65; margin-bottom: 2px; font-weight: 700; }
+    .msg-del {
+      border: 0; background: transparent; color: var(--muted); cursor: pointer;
+      font-size: 13px; padding: 4px; border-radius: 8px; line-height: 1;
+    }
+    .msg-del:hover { background: #fee2e2; color: var(--danger); }
+    .quick-texts { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .quick-texts::-webkit-scrollbar { display: none; }
+    .quick-btn {
+      border: 1px solid var(--border); background: var(--soft); color: var(--text);
+      border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer;
+    }
+    .quick-btn:hover { border-color: var(--green); }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form input {
+      flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      font-size: 14px; outline: none;
+    }
+
     /* Photo uploader */
     .photo-box {
       border: 1.5px dashed #9ca3af; border-radius: 14px; padding: 12px;
@@ -370,11 +412,21 @@
 
     <section id="tabChat" class="section">
       <div class="panel">
-        <strong id="chatTitle">Сообщения</strong>
-        <div id="chatLog" style="display:grid;gap:8px;max-height:260px;overflow:auto;"></div>
-        <form id="chatForm" style="display:flex;gap:8px;">
-          <input id="chatInput" placeholder="Напишите сообщение..." style="flex:1;border:1px solid var(--border);border-radius:12px;padding:10px;" />
-          <button class="btn primary" type="submit">Отправить</button>
+        <div class="chat-header">
+          <div class="role-switch" role="group" aria-label="Ким жазып жатат">
+            <button type="button" class="role-btn active" data-role="buyer">Алуучу</button>
+            <button type="button" class="role-btn" data-role="seller">Сатуучу</button>
+          </div>
+          <button id="btnClearChat" class="btn danger sm" type="button">Удалить</button>
+        </div>
+
+        <div id="chatLog" class="chat-log"></div>
+
+        <div id="quickTexts" class="quick-texts" aria-label="Даяр тексттер"></div>
+
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" placeholder="SMS жазыңыз..." autocomplete="off" />
+          <button class="btn primary" type="submit">Жөнөтүү</button>
         </form>
       </div>
     </section>
@@ -414,6 +466,14 @@
     const BASE_CATALOG_TOTAL = 512848;
     const MAX_POST_PHOTOS = 8;
     const USD_TO_KGS = 87.5;
+    const CHAT_STORAGE_KEY = "ska_chat_history";
+    const QUICK_TEXTS = [
+      "Ассалому алейкум ва рахматулляхи уа баракатух !",
+      "Баасы акыркысыбы?",
+      "Бүгүн көрсөм болобу?",
+      "Документтери тазабы?",
+      "Обмен каралабы?"
+    ];
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-size="28" font-family="sans-serif">SKA Market</text></svg>`
     );
@@ -535,7 +595,8 @@
 
     let userAds = JSON.parse(localStorage.getItem("ska_user_ads") || "[]");
     let favs = new Set(JSON.parse(localStorage.getItem("ska_favs") || "[]"));
-    let chats = JSON.parse(localStorage.getItem("ska_chats") || "{}");
+    let chatHistory = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
+    let chatRole = "buyer";
     let draftPhotos = [];
 
     let selectedMode = "all";
@@ -556,7 +617,6 @@
     let lbPhotos = [];
     let lbIdx = 0;
     let lbScale = 1;
-    let activeChatId = 1001;
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -588,11 +648,14 @@
       const tokens = qNorm.split(/\s+/).filter(Boolean);
       return tokens.every(tok => haystack.includes(tok));
     }
+    function saveChatHistory() {
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory));
+    }
     function saveState() {
       try {
         localStorage.setItem("ska_user_ads", JSON.stringify(userAds));
         localStorage.setItem("ska_favs", JSON.stringify([...favs]));
-        localStorage.setItem("ska_chats", JSON.stringify(chats));
+        saveChatHistory();
       } catch (err) {
         alert("Сүрөттөр өтө көп болду. Азыраак сүрөт калтырып көрүңүз.");
       }
@@ -602,7 +665,6 @@
       const numId = Number(id);
       userAds = userAds.filter(x => Number(x.id) !== numId);
       favs.delete(numId);
-      delete chats[numId];
       saveState();
       if (Number(activeDetailId) === numId) {
         activeDetailId = null;
@@ -745,7 +807,7 @@
       }));
       container.querySelectorAll("[data-chat]").forEach(btn => btn.addEventListener("click", e => {
         e.stopPropagation();
-        openChat(btn.dataset.chat);
+        openChat();
       }));
       container.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", e => {
         e.stopPropagation();
@@ -877,7 +939,7 @@
       }));
       document.getElementById("btnZoom").onclick = () => openLightbox(photos, activePhotoIdx);
       document.getElementById("galleryMain").onclick = () => openLightbox(photos, activePhotoIdx);
-      document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); openChat(a.id); };
+      document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); openChat(); };
       document.getElementById("dCallBtn").onclick = () => openSheet(a.id);
     }
 
@@ -908,7 +970,7 @@
       document.getElementById("sheetBody").innerHTML = `
         <a class="btn primary" href="tel:+${phone}">📞 Позвонить +${phone}</a>
         <a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener">💬 WhatsApp</a>
-        <button class="btn blue" type="button" onclick="document.getElementById('sheetBackdrop').classList.remove('open');openChat(${a.id});">✉️ Чат внутри SKA Market</button>
+        <button class="btn blue" type="button" onclick="document.getElementById('sheetBackdrop').classList.remove('open');openChat();">✉️ Чат внутри SKA Market</button>
       `;
       document.getElementById("sheetBackdrop").classList.add("open");
     }
@@ -929,24 +991,96 @@
     function switchTab(tabId) {
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      if (tabId === "tabChat") renderChat();
     }
 
-    function openChat(id) {
-      activeChatId = Number(id);
-      const a = findItem(activeChatId);
-      document.getElementById("chatTitle").textContent = `Чат: ${a ? a.title : "Продавец"}`;
-      renderChatLog();
+    function openChat() {
       switchTab("tabChat");
     }
+
+    function sendChatMessage(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      chatHistory.push({
+        id: Date.now() + Math.random(),
+        role: chatRole,
+        text: clean,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      saveChatHistory();
+      renderChatLog();
+    }
+
+    function renderQuickTexts() {
+      const box = document.getElementById("quickTexts");
+      box.innerHTML = QUICK_TEXTS.map(t => `<button type="button" class="quick-btn">${escapeHtml(t)}</button>`).join("");
+      box.querySelectorAll(".quick-btn").forEach((btn, idx) => {
+        btn.onclick = () => sendChatMessage(QUICK_TEXTS[idx]);
+      });
+    }
+
     function renderChatLog() {
       const log = document.getElementById("chatLog");
-      const msgs = chats[activeChatId] || [{ from: "seller", text: "Саламатсызбы! Авто боюнча суроолор болсо жазыңыз." }];
-      log.innerHTML = msgs.map(m => `<div style="padding:8px 10px;border-radius:10px;background:${m.from === "me" ? "#dcfce7" : "#f1f5f9"};">${escapeHtml(m.text)}</div>`).join("");
+      if (!chatHistory.length) {
+        log.innerHTML = `<div class="meta" style="text-align:center;padding:18px 8px;">SMS тарыхы бош. Төмөндөн жазыңыз.</div>`;
+        return;
+      }
+      log.innerHTML = chatHistory.map(m => {
+        const isBuyer = m.role === "buyer";
+        const label = isBuyer ? "Алуучу" : "Сатуучу";
+        return `
+          <div class="msg-row ${isBuyer ? "buyer" : "seller"}">
+            ${isBuyer ? `<button type="button" class="msg-del" data-del-msg="${m.id}" title="Удалить">✕</button>` : ""}
+            <div class="msg-bubble">
+              <div class="msg-role">${label} • ${escapeHtml(m.time || "")}</div>
+              <div>${escapeHtml(m.text)}</div>
+            </div>
+            ${!isBuyer ? `<button type="button" class="msg-del" data-del-msg="${m.id}" title="Удалить">✕</button>` : ""}
+          </div>
+        `;
+      }).join("");
+      log.querySelectorAll("[data-del-msg]").forEach(btn => {
+        btn.onclick = () => {
+          chatHistory = chatHistory.filter(item => String(item.id) !== String(btn.dataset.delMsg));
+          saveChatHistory();
+          renderChatLog();
+        };
+      });
       log.scrollTop = log.scrollHeight;
+    }
+
+    function renderChat() {
+      document.querySelectorAll(".role-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.role === chatRole);
+      });
+      renderQuickTexts();
+      renderChatLog();
     }
 
     // Events
     document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll(".role-btn").forEach(btn => {
+      btn.onclick = () => {
+        chatRole = btn.dataset.role;
+        renderChat();
+      };
+    });
+    document.getElementById("btnClearChat").onclick = () => {
+      if (!chatHistory.length) return;
+      if (confirm("Бүт чат тарыхын өчүрөсүзбү?")) {
+        chatHistory = [];
+        saveChatHistory();
+        renderChatLog();
+      }
+    };
+    document.getElementById("chatForm").onsubmit = e => {
+      e.preventDefault();
+      const inp = document.getElementById("chatInput");
+      sendChatMessage(inp.value);
+      inp.value = "";
+      inp.focus();
+    };
+
     document.querySelectorAll("#modePills [data-mode]").forEach(p => p.onclick = () => {
       selectedMode = p.dataset.mode;
       shownLimit = 18;
@@ -1100,17 +1234,6 @@
       renderFeed();
     };
 
-    document.getElementById("chatForm").onsubmit = e => {
-      e.preventDefault();
-      const inp = document.getElementById("chatInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      chats[activeChatId] = [...(chats[activeChatId] || []), { from: "me", text }];
-      saveState();
-      inp.value = "";
-      renderChatLog();
-    };
-
     document.getElementById("detailBackdrop").onclick = e => { if (e.target.id === "detailBackdrop") e.target.classList.remove("open"); };
     document.getElementById("btnCloseSheet").onclick = () => document.getElementById("sheetBackdrop").classList.remove("open");
     document.getElementById("sheetBackdrop").onclick = e => { if (e.target.id === "sheetBackdrop") e.target.classList.remove("open"); };
@@ -1122,6 +1245,7 @@
     renderBrandPills();
     renderPostPhotoPreview();
     renderFeed();
+    renderChat();
   </script>
 </body>
 </html>

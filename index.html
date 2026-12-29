@@ -35,11 +35,53 @@
       color: var(--text);
       padding-bottom: 84px;
     }
+    body.auth-locked { overflow: hidden; }
     body.chat-only { padding-bottom: 64px; }
     .app { max-width: 980px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
     body.chat-only .app {
       padding: 0; gap: 0; max-width: 100%; height: calc(100dvh - 64px);
     }
+
+    /* Auth Gate */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 120;
+      background: radial-gradient(circle at top, #1f2937 0%, #0b0f19 72%);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .auth-gate.open { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 420px;
+      background: var(--surface); border-radius: 20px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid transparent;
+      background-image:
+        linear-gradient(var(--surface), var(--surface)),
+        linear-gradient(135deg, var(--black), var(--pink));
+      background-origin: border-box; background-clip: padding-box, border-box;
+      display: grid; gap: 14px;
+    }
+    .auth-brand { display: flex; align-items: center; gap: 12px; }
+    .auth-brand img {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #000; object-fit: contain; border: 1px solid var(--red);
+    }
+    .auth-brand h2 { margin: 0; font-size: 20px; }
+    .auth-brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--soft); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .auth-tab {
+      border: 0; background: transparent; color: var(--muted); font-weight: 800;
+      font-size: 13px; padding: 9px; border-radius: 9px; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--black); color: #fff; }
+    .auth-error {
+      display: none; background: var(--red-soft); color: var(--red-dark);
+      border: 1px solid #fecaca; border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 600;
+    }
+    .auth-error.show { display: block; }
+    .auth-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
 
     /* Topbar & Search */
     .topbar {
@@ -81,165 +123,80 @@
     .suggest-item:hover { background: var(--red-soft); }
 
     /* 3-in-a-row Filter Accordion (Марка | Модель | Год) */
-    .filter-trio {
-      display: grid;
-      gap: 8px;
-    }
-    .filter-trio-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
+    .filter-trio { display: grid; gap: 8px; }
+    .filter-trio-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .trio-btn {
       border: 1px solid transparent;
       background:
         linear-gradient(135deg, var(--black) 0%, #262626 65%, var(--red-dark) 100%) padding-box,
         linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: #fff;
-      border-radius: 13px;
-      min-height: 44px;
-      padding: 7px 9px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
+      color: #fff; border-radius: 13px; min-height: 44px; padding: 7px 9px;
+      font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex;
+      align-items: center; justify-content: space-between; gap: 4px;
       box-shadow: 0 4px 12px rgba(17, 24, 39, 0.16);
-      transition: transform 0.08s ease, box-shadow 0.15s ease;
     }
-    .trio-btn:active { transform: scale(0.97); }
     .trio-btn.closed {
-      background:
-        var(--surface) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: var(--black);
-      box-shadow: var(--shadow);
+      background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      color: var(--black); box-shadow: var(--shadow);
     }
     .trio-btn.has-value {
-      background:
-        linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box,
-        linear-gradient(135deg, var(--pink), var(--black)) border-box;
+      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box;
       color: #fff;
     }
-    .trio-btn .trio-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .trio-btn .trio-arrow {
-      flex: 0 0 auto;
-      font-size: 11px;
-      opacity: 0.9;
-    }
+    .trio-btn .trio-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .trio-btn .trio-arrow { flex: 0 0 auto; font-size: 11px; opacity: 0.9; }
     .filter-drawer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      background: var(--surface);
+      display: flex; flex-wrap: wrap; gap: 7px; background: var(--surface);
       border: 1px solid transparent;
-      background-image:
-        linear-gradient(var(--surface), var(--surface)),
-        linear-gradient(135deg, var(--black), var(--pink));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      border-radius: 14px;
-      padding: 10px;
-      box-shadow: var(--shadow);
-      max-height: 240px;
-      overflow-y: auto;
+      background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(135deg, var(--black), var(--pink));
+      background-origin: border-box; background-clip: padding-box, border-box;
+      border-radius: 14px; padding: 10px; box-shadow: var(--shadow); max-height: 240px; overflow-y: auto;
     }
-    .filter-drawer.collapsed {
-      display: none;
-    }
+    .filter-drawer.collapsed { display: none; }
 
     /* Pills */
     .scroll-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
     .scroll-row::-webkit-scrollbar { display: none; }
     .pill {
       border: 1px solid transparent;
-      background:
-        var(--surface) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: var(--text);
-      border-radius: 999px; min-height: 36px; padding: 6px 13px; font-size: 13px;
-      font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex;
-      align-items: center; gap: 5px; transition: transform 0.08s ease, background 0.15s ease;
+      background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      color: var(--text); border-radius: 999px; min-height: 36px; padding: 6px 13px; font-size: 13px;
+      font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
-    .pill:active { transform: scale(0.97); }
     .pill.active {
-      background:
-        linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box,
-        linear-gradient(135deg, var(--pink), var(--black)) border-box;
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
-      font-weight: 700;
+      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box;
+      color: #fff; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25); font-weight: 700;
     }
     .pill-more {
       color: var(--red-dark);
-      background:
-        var(--red-soft) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      background: var(--red-soft) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
       font-weight: 700;
     }
 
     /* Compact Home Strip */
-    .home-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      flex-wrap: wrap; padding: 2px 2px;
-    }
-    .home-strip-title {
-      font-size: 14px; font-weight: 800; color: var(--black); letter-spacing: 0.01em;
-    }
+    .home-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 2px 2px; }
+    .home-strip-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-strip-title { font-size: 14px; font-weight: 800; color: var(--black); letter-spacing: 0.01em; }
+    .user-chip { font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px; }
 
     /* Price Range Filter */
     .price-bar {
       display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; align-items: center;
-      background: var(--surface); border: 1.5px solid #d1d5db; border-radius: 14px;
-      padding: 7px 9px; box-shadow: var(--shadow);
+      background: var(--surface); border: 1.5px solid #d1d5db; border-radius: 14px; padding: 7px 9px; box-shadow: var(--shadow);
     }
-    .price-field {
-      display: flex; align-items: center; gap: 5px;
-      background: var(--soft); border-radius: 10px; padding: 6px 8px;
-      border: 1px solid var(--border);
-    }
+    .price-field { display: flex; align-items: center; gap: 5px; background: var(--soft); border-radius: 10px; padding: 6px 8px; border: 1px solid var(--border); }
     .price-field span { font-size: 12px; color: var(--muted); white-space: nowrap; }
-    .price-field input {
-      width: 100%; border: 0; outline: none; background: transparent;
-      font-size: 13px; color: var(--text); min-width: 0;
-    }
-    .curr-toggle {
-      display: inline-flex;
-      border: 1px solid transparent;
-      background:
-        var(--surface) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .curr-btn {
-      border: 0; background: transparent; color: var(--black); padding: 6px 8px;
-      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
+    .price-field input { width: 100%; border: 0; outline: none; background: transparent; font-size: 13px; color: var(--text); min-width: 0; }
+    .curr-toggle { display: inline-flex; border: 1px solid transparent; background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; border-radius: 10px; overflow: hidden; }
+    .curr-btn { border: 0; background: transparent; color: var(--black); padding: 6px 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .curr-btn.active { background: var(--red); color: #fff; }
 
     /* Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
     .thumb-wrap { position: relative; aspect-ratio: 16/10; background: #e5e7eb; cursor: pointer; }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fav-btn {
-      position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px;
-      border: 1px solid transparent;
-      background:
-        rgba(255,255,255,0.92) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      font-size: 17px; cursor: pointer;
-    }
+    .fav-btn { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px; border: 1px solid transparent; background: rgba(255,255,255,0.92) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; font-size: 17px; cursor: pointer; }
     .card-body { padding: 12px; display: grid; gap: 6px; flex: 1; }
     .title { font-weight: 700; font-size: 15px; }
     .price-block { display: grid; gap: 1px; }
@@ -249,121 +206,56 @@
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 4px; }
 
     /* Compact Favorites Grid */
-    .fav-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 8px;
-    }
-    @media (min-width: 640px) {
-      .fav-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
-    }
-    .fav-tile {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; cursor: pointer;
-    }
+    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .fav-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } }
+    .fav-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; cursor: pointer; }
     .fav-thumb { position: relative; aspect-ratio: 4/3; background: #e5e7eb; }
     .fav-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fav-remove {
-      position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0;
-      border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px;
-      cursor: pointer; display: grid; place-items: center;
-    }
+    .fav-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; cursor: pointer; display: grid; place-items: center; }
     .fav-body { padding: 6px 7px; display: grid; gap: 2px; }
     .fav-title { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fav-price { font-size: 11px; font-weight: 800; color: var(--red-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fav-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Buttons (1px ичке кара-кызгылт рамка) */
+    /* Buttons */
     .btn {
-      border: 1px solid transparent;
-      background:
-        var(--surface) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: var(--black);
-      border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 700;
-      cursor: pointer; text-align: center; text-decoration: none; display: inline-flex;
-      align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid transparent; background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
+      color: var(--black); border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn.sm { padding: 6px 10px; font-size: 12px; }
-    .btn.primary {
-      background:
-        linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box,
-        linear-gradient(135deg, var(--pink), var(--black)) border-box;
-      color: #fff;
-    }
-    .btn.blue {
-      background:
-        var(--black) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: #fff;
-    }
-    .btn.danger {
-      background:
-        var(--red) padding-box,
-        linear-gradient(135deg, var(--pink), var(--black)) border-box;
-      color: #fff;
-    }
+    .btn.primary { background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box; color: #fff; }
+    .btn.blue { background: var(--black) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; color: #fff; }
+    .btn.danger { background: var(--red) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box; color: #fff; }
 
     /* Sections & Tabs */
     .section { display: none; gap: 12px; }
     .section.active { display: grid; }
     #tabChat.active { height: 100%; grid-template-rows: 1fr; gap: 0; }
     .fav-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 36px 14px; }
-
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; box-shadow: var(--shadow); display: grid; gap: 10px;
-    }
-    .chat-panel {
-      border-radius: 0; border-left: 0; border-right: 0; border-top: 0;
-      box-shadow: none; height: 100%; grid-template-rows: auto auto 1fr auto auto;
-      padding: 10px 12px; gap: 8px; min-height: 0;
-    }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); display: grid; gap: 10px; }
+    .chat-panel { border-radius: 0; border-left: 0; border-right: 0; border-top: 0; box-shadow: none; height: 100%; grid-template-rows: auto auto 1fr auto auto; padding: 10px 12px; gap: 8px; min-height: 0; }
 
     .field { display: grid; gap: 4px; }
     .field label { font-size: 12px; color: var(--muted); }
-    .field input, .field select, .field textarea {
-      width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px;
-      font-size: 14px; background: #fff; color: var(--text);
-    }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 14px; background: #fff; color: var(--text); }
     .price-input-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
     .price-input-row select { width: auto; min-width: 112px; font-weight: 700; }
     .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
 
     /* Chat */
-    .chat-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding-bottom: 6px; border-bottom: 1px solid var(--border);
-    }
-    .chat-car-banner {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
-      padding: 7px 9px; cursor: pointer;
-    }
-    .chat-car-banner img {
-      width: 68px; height: 48px; object-fit: cover; border-radius: 8px;
-      border: 1px solid var(--border); flex: 0 0 auto; background: #e5e7eb;
-    }
+    .chat-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .chat-car-banner { display: flex; align-items: center; gap: 10px; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 7px 9px; cursor: pointer; }
+    .chat-car-banner img { width: 68px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); flex: 0 0 auto; background: #e5e7eb; }
     .chat-car-info { min-width: 0; flex: 1; display: grid; gap: 2px; }
     .chat-car-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-car-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-car-prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .chat-car-usd { font-size: 13px; font-weight: 800; color: var(--red-dark); }
     .chat-car-kgs { font-size: 11px; color: var(--muted); font-weight: 600; }
-
-    .role-switch {
-      display: inline-flex;
-      border: 1px solid transparent;
-      background:
-        var(--surface) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      border-radius: 10px; overflow: hidden;
-    }
-    .role-btn {
-      border: 0; background: transparent; color: var(--black); padding: 7px 12px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .role-switch { display: inline-flex; border: 1px solid transparent; background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; border-radius: 10px; overflow: hidden; }
+    .role-btn { border: 0; background: transparent; color: var(--black); padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .role-btn.active { background: var(--black); color: #fff; }
     .chat-log { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 4px 2px; min-height: 0; }
     .msg-row { display: flex; align-items: flex-start; gap: 6px; }
@@ -377,21 +269,12 @@
     .msg-del:hover { background: #fee2e2; color: var(--red); }
     .quick-texts { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .quick-texts::-webkit-scrollbar { display: none; }
-    .quick-btn {
-      border: 1px solid transparent;
-      background:
-        var(--soft) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer;
-    }
+    .quick-btn { border: 1px solid transparent; background: var(--soft) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer; }
     .chat-form { display: flex; gap: 8px; }
     .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 15px; outline: none; background: #fff; }
 
     /* Photo uploader */
-    .photo-box {
-      border: 1px dashed var(--pink); border-radius: 14px; padding: 12px;
-      background: var(--soft); display: grid; gap: 10px;
-    }
+    .photo-box { border: 1px dashed var(--pink); border-radius: 14px; padding: 12px; background: var(--soft); display: grid; gap: 10px; }
     .photo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
     .photo-item { position: relative; aspect-ratio: 4/3; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
@@ -400,11 +283,7 @@
     .photo-badge { position: absolute; left: 4px; bottom: 4px; background: var(--red); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 999px; }
 
     /* Bottom nav */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: var(--black); border-top: 2px solid var(--red);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px; height: 64px;
-    }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--black); border-top: 2px solid var(--red); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px; height: 64px; }
     .nav-btn { border: 0; background: transparent; color: #d1d5db; font-size: 12px; padding: 4px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; gap: 2px; }
     .nav-btn.active { color: #fff; background: linear-gradient(135deg, var(--red) 0%, #7f1d1d 100%); font-weight: 800; }
     .nav-logo { width: 22px; height: 22px; object-fit: contain; border-radius: 6px; display: block; background: #000; }
@@ -445,6 +324,46 @@
   </style>
 </head>
 <body>
+  <!-- Auth Gate (Login / Email + Password) -->
+  <div id="authGate" class="auth-gate open" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img id="authLogoImg" src="icon-192.png" alt="SKA" />
+        <div>
+          <h2 id="authTitle">SKA Market</h2>
+          <p>Кирүү үчүн логин/email жана сырсөз жазыңыз</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Кирүү</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Катталуу (Email)</button>
+      </div>
+
+      <div id="authError" class="auth-error"></div>
+
+      <form id="authForm" style="display:grid;gap:10px;">
+        <div class="field" id="authNameField" style="display:none;">
+          <label>Атыңыз / Логин</label>
+          <input name="login" id="authLoginInput" type="text" placeholder="Мисалы: askar_ska" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label id="authIdLabel">Электрондук почта (Email) же Логин</label>
+          <input name="identifier" id="authIdInput" type="text" required placeholder="name@example.com же логин" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Сырсөз (мин. 6 символ)</label>
+          <input name="password" id="authPassInput" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn primary" id="authSubmitBtn">Кирүү</button>
+      </form>
+
+      <div class="auth-note">
+        Биринчи жолу кирсеңиз, «Катталуу (Email)» өтмөгүнөн аккаунт түзүңүз. Чыныгы элдик запускта бул текшерүү сервердик API (`/api/auth/login`) аркылуу жүрөт.
+      </div>
+    </div>
+  </div>
+
   <div class="app">
     <header class="topbar">
       <div class="search-row">
@@ -501,7 +420,11 @@
 
     <section id="tabHome" class="section active">
       <div class="home-strip">
-        <span class="home-strip-title">Главная</span>
+        <div class="home-strip-left">
+          <span class="home-strip-title">Главная</span>
+          <span id="userChip" class="user-chip"></span>
+          <button id="btnLogout" class="btn sm" type="button">Чыгуу</button>
+        </div>
         <div class="scroll-row" style="padding-bottom:0;">
           <button class="pill active" data-feed="all">Все объявления</button>
           <button class="pill" data-feed="new">Сначала новые</button>
@@ -557,38 +480,17 @@
             <label>Объём двигателя</label>
             <select name="engine">
               <option value="0.6">0.6 л (мин / кей-кар)</option>
-              <option value="0.7">0.7 л</option>
-              <option value="0.8">0.8 л</option>
               <option value="1.0">1.0 л</option>
-              <option value="1.2">1.2 л</option>
-              <option value="1.3">1.3 л</option>
-              <option value="1.4">1.4 л</option>
               <option value="1.5">1.5 л</option>
               <option value="1.6">1.6 л</option>
               <option value="1.8">1.8 л</option>
               <option value="2.0">2.0 л</option>
-              <option value="2.2">2.2 л</option>
-              <option value="2.4">2.4 л</option>
               <option value="2.5" selected>2.5 л</option>
-              <option value="2.7">2.7 л</option>
               <option value="3.0">3.0 л</option>
-              <option value="3.2">3.2 л</option>
               <option value="3.5">3.5 л</option>
-              <option value="3.8">3.8 л</option>
               <option value="4.0">4.0 л</option>
-              <option value="4.2">4.2 л</option>
-              <option value="4.4">4.4 л</option>
-              <option value="4.5">4.5 л</option>
-              <option value="4.6">4.6 л</option>
               <option value="4.7">4.7 л</option>
-              <option value="5.0">5.0 л</option>
-              <option value="5.5">5.5 л</option>
               <option value="5.7">5.7 л</option>
-              <option value="6.0">6.0 л</option>
-              <option value="6.2">6.2 л</option>
-              <option value="6.7">6.7 л</option>
-              <option value="7.0">7.0 л</option>
-              <option value="8.0+">8.0+ л (макс)</option>
               <option value="Гибрид">Гибрид</option>
               <option value="EV">EV / Электро</option>
             </select>
@@ -613,26 +515,11 @@
             <label>Цвет</label>
             <select name="color">
               <option value="Белый" selected>Белый</option>
-              <option value="Белый перламутр">Белый перламутр</option>
               <option value="Чёрный">Чёрный</option>
-              <option value="Чёрный металлик">Чёрный металлик</option>
               <option value="Серебристый">Серебристый</option>
               <option value="Серый">Серый</option>
-              <option value="Графитовый">Графитовый</option>
-              <option value="Мокрый асфальт">Мокрый асфальт</option>
               <option value="Синий">Синий</option>
-              <option value="Голубой">Голубой</option>
               <option value="Красный">Красный</option>
-              <option value="Бордовый">Бордовый</option>
-              <option value="Вишнёвый">Вишнёвый</option>
-              <option value="Коричневый">Коричневый</option>
-              <option value="Бежевый">Бежевый</option>
-              <option value="Золотистый">Золотистый</option>
-              <option value="Жёлтый">Жёлтый</option>
-              <option value="Оранжевый">Оранжевый</option>
-              <option value="Зелёный">Зелёный</option>
-              <option value="Хаки">Хаки</option>
-              <option value="Фиолетовый">Фиолетовый</option>
             </select>
           </div>
 
@@ -659,65 +546,33 @@
 
           <div class="field">
             <label>Руль</label>
-            <select name="steering">
-              <option value="Левый" selected>Левый</option>
-              <option value="Правый">Правый</option>
-            </select>
+            <select name="steering"><option value="Левый" selected>Левый</option><option value="Правый">Правый</option></select>
           </div>
-
           <div class="field">
             <label>Привод</label>
-            <select name="drive">
-              <option value="FWD" selected>FWD (Передний)</option>
-              <option value="4WD">4WD (Полный)</option>
-              <option value="RWD">RWD (Задний)</option>
-            </select>
+            <select name="drive"><option value="FWD" selected>FWD</option><option value="4WD">4WD</option><option value="RWD">RWD</option></select>
           </div>
-
           <div class="field">
             <label>Состояние</label>
-            <select name="condition">
-              <option value="Отличное" selected>Отличное</option>
-              <option value="Хорошее">Хорошее</option>
-              <option value="Среднее">Среднее</option>
-              <option value="Требует вложений">Требует вложений</option>
-            </select>
+            <select name="condition"><option value="Отличное" selected>Отличное</option><option value="Хорошее">Хорошее</option><option value="Среднее">Среднее</option></select>
           </div>
-
           <div class="field">
             <label>Ээлеринин саны</label>
-            <select name="owners">
-              <option value="1" selected>1 ээси</option>
-              <option value="2">2 ээси</option>
-              <option value="3">3 ээси</option>
-              <option value="4+">4 жана андан көп</option>
-            </select>
+            <select name="owners"><option value="1" selected>1 ээси</option><option value="2">2 ээси</option><option value="3">3+</option></select>
           </div>
-
           <div class="field">
-            <label>Шарт (сатуу / выкуп / обмен)</label>
-            <select name="dealType">
-              <option value="Наличные" selected>Наличные</option>
-              <option value="Наличные / Обмен">Наличные / Обмен</option>
-              <option value="Под выкуп">Под выкуп</option>
-              <option value="Рассрочка">Рассрочка</option>
-            </select>
+            <label>Шарт</label>
+            <select name="dealType"><option value="Наличные" selected>Наличные</option><option value="Под выкуп">Под выкуп</option><option value="Рассрочка">Рассрочка</option></select>
           </div>
-
           <div class="field">
             <label>ГБО / Газ</label>
-            <select name="lpg">
-              <option value="Жок" selected>Жок</option>
-              <option value="Установлен (пропан)">Установлен (пропан)</option>
-              <option value="Установлен (метан)">Установлен (метан)</option>
-            </select>
+            <select name="lpg"><option value="Жок" selected>Жок</option><option value="Установлен (пропан)">Пропан</option><option value="Установлен (метан)">Метан</option></select>
           </div>
-
           <div class="field"><label>Пробег (км)</label><input name="mileage" type="number" value="30000" /></div>
           <div class="field"><label>Телефон (без +)</label><input name="sellerPhone" value="996555000111" /></div>
         </div>
-        <div class="field"><label>Комплектация жана жабдуулар</label><input name="features" value="Камера 360, климат-контроль, парктроник" /></div>
-        <div class="field"><label>Описание</label><textarea name="desc" rows="3" placeholder="Состояние, документы, кемчиликтери..."></textarea></div>
+        <div class="field"><label>Комплектация</label><input name="features" value="Камера 360, климат-контроль" /></div>
+        <div class="field"><label>Описание</label><textarea name="desc" rows="3"></textarea></div>
         <button class="btn primary" type="submit">Опубликовать</button>
       </form>
     </section>
@@ -778,6 +633,9 @@
     const USD_TO_KGS = 87.5;
     const CHAT_STORAGE_KEY = "ska_chat_history";
     const CHAT_CAR_KEY = "ska_chat_car";
+    const AUTH_USERS_KEY = "ska_auth_users";
+    const AUTH_SESSION_KEY = "ska_auth_session";
+
     const QUICK_TEXTS = [
       "Ассалому алейкум ва рахматулляхи уа баракатух !",
       "Баасы акыркысыбы?",
@@ -792,159 +650,145 @@
       `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#111827"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#dc2626" font-size="34" font-weight="900" font-family="sans-serif">SKA Market</text></svg>`
     );
 
-    const navLogoEl = document.getElementById("navLogoImg");
-    if (navLogoEl) navLogoEl.addEventListener("error", () => { navLogoEl.src = LOGO_FALLBACK_IMG; }, { once: true });
+    ["navLogoImg", "authLogoImg"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
+    });
 
-    const POPULAR_BRANDS = [
-      { id: "Toyota", label: "Toyota", models: ["Camry", "Corolla", "RAV4", "Prius", "Alphard", "Vellfire", "Land Cruiser 200", "Land Cruiser 300", "Land Cruiser Prado", "Highlander", "Estima", "Wish", "Noah", "Voxy", "Avensis", "Yaris", "Harrier", "Aqua", "C-HR", "Fortuner", "Hilux", "Sequoia", "Tundra", "Sienna", "4Runner", "Mark II", "Chaser", "Allion", "Premio", "Ist", "Vitz", "Passo", "Fielder", "Crown"] },
-      { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "Odyssey", "CR-V", "Accord", "Civic", "HR-V", "Pilot", "Insight", "Stream", "Edix", "Freed", "Elysion", "Shuttle", "Vezel", "CR-Z", "Jazz", "Legend", "Inspire", "Crossroad", "Element", "Ridgeline"] },
-      { id: "Lexus", label: "Lexus", models: ["RX350", "RX300", "RX330", "RX400h", "RX450h", "ES250", "ES300", "ES350", "LX570", "LX470", "LX600", "GX460", "GX470", "NX200t", "NX300", "IS250", "IS300", "GS300", "GS350", "LS460", "LS500", "UX250h", "CT200h"] },
-      { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["W124", "W140", "W201 (190)", "W202", "W203", "W204", "W205", "W206", "W210", "W211", "W212", "W213", "W214", "W220", "W221", "W222", "W223", "A-Class", "B-Class", "C-Class", "CLA", "CLS", "E-Class", "S-Class", "G-Class (Gelandewagen)", "GLA", "GLB", "GLC", "GLE", "GLS", "GL-Class", "ML-Class", "Vito", "Viano", "V-Class", "Sprinter", "SLK", "CLK", "AMG GT", "EQE", "EQS"] },
-      { id: "BMW", label: "BMW", models: ["1 Series", "2 Series", "3 Series (E36)", "3 Series (E46)", "3 Series (E90)", "3 Series (F30)", "3 Series (G20)", "4 Series", "5 Series (E34)", "5 Series (E39)", "5 Series (E60)", "5 Series (F10)", "5 Series (G30)", "6 Series", "7 Series (E38)", "7 Series (E65)", "7 Series (F01)", "7 Series (G11)", "8 Series", "X1", "X2", "X3", "X4", "X5 (E53)", "X5 (E70)", "X5 (F15)", "X5 (G05)", "X6", "X7", "M3", "M4", "M5", "iX", "i4", "i7", "Z4"] },
-      { id: "Audi", label: "Audi", models: ["80", "90", "100 (C3)", "100 (C4)", "A1", "A2", "A3", "A4 (B5)", "A4 (B6)", "A4 (B7)", "A4 (B8)", "A4 (B9)", "A5", "A6 (C4)", "A6 (C5)", "A6 (C6)", "A6 (C7)", "A6 (C8)", "A7", "A8 (D2)", "A8 (D3)", "A8 (D4)", "A8 (D5)", "Q2", "Q3", "Q5", "Q7", "Q8", "TT", "R8", "Allroad", "S4", "S6", "S8", "RS6", "RS7", "e-tron", "Q4 e-tron"] },
-      { id: "Volkswagen", label: "Volkswagen", models: ["Golf", "Passat B3", "Passat B4", "Passat B5", "Passat B6", "Passat B7", "Passat B8", "Jetta", "Polo", "Tiguan", "Touareg", "Sharan", "Touran", "Caddy", "Transporter T4", "Transporter T5", "Transporter T6", "Multivan", "Caravelle", "Crafter", "Arteon", "ID.4", "ID.6", "Teramont", "Taos", "Vento", "Bora", "Scirocco"] },
-      { id: "Hyundai", label: "Hyundai", models: ["Sonata", "Elantra", "Avante", "Tucson", "Santa Fe", "Palisade", "Accent", "Solaris", "Getz", "Grandeur", "Azera", "Genesis", "i20", "i30", "i40", "ix35", "Kona", "Creta", "Venue", "Staria", "Starex", "Porter", "Ioniq 5", "Ioniq 6"] },
-      { id: "Kia", label: "Kia", models: ["K5", "K7", "K8", "K9", "Optima", "Morning", "Picanto", "Rio", "Cerato", "Forte", "Ceed", "Sportage", "Sorento", "Mohave", "Carnival", "Seltos", "Soul", "Stinger", "Niro", "EV6", "EV9", "Bongo"] },
-      { id: "Nissan", label: "Nissan", models: ["Serena", "X-Trail", "Note", "Teana", "Qashqai", "Tiida", "Juke", "Murano", "Pathfinder", "Patrol", "Maxima", "Almera", "Primera", "Sunny", "Wingroad", "AD", "Cube", "March", "Leaf", "Elgrand", "Presage", "Navara", "GT-R", "Skyline", "Cefiro"] },
-      { id: "Mazda", label: "Mazda", models: ["Demio", "Mazda2", "Mazda3", "Mazda6", "626", "323", "CX-3", "CX-5", "CX-7", "CX-9", "CX-30", "CX-50", "MPV", "Premacy", "Biante", "Tribute", "Atenza", "Axela", "MX-5", "BT-50"] },
-      { id: "Subaru", label: "Subaru", models: ["Forester", "Outback", "Legacy", "Impreza", "XV", "Crosstrek", "Exiga", "Levorg", "Tribeca", "WRX", "WRX STI", "BRZ", "Baja", "Ascent"] },
-      { id: "Mitsubishi", label: "Mitsubishi", models: ["Pajero", "Pajero Sport", "Pajero Mini", "Outlander", "Lancer", "Delica", "ASX", "Eclipse Cross", "Galant", "Colt", "Grandis", "L200", "Montero", "Montero Sport", "Carisma", "Space Star"] },
-      { id: "Suzuki", label: "Suzuki", models: ["Swift", "Jimny", "Vitara", "Grand Vitara", "SX4", "Alto", "Wagon R", "Solio", "Ignis", "Baleno", "Liana", "Escudo"] },
-      { id: "Chevrolet", label: "Chevrolet", models: ["Cobalt", "Lacetti", "Cruze", "Malibu", "Nexia", "Spark", "Aveo", "Captiva", "Tracker", "Equinox", "Tahoe", "Suburban", "Orlando", "Epica", "Niva", "Damas", "Labo", "Camaro"] },
-      { id: "Daewoo", label: "Daewoo", models: ["Matiz", "Nexia", "Lacetti", "Gentra", "Tico", "Damas", "Labo", "Lanos", "Nubira", "Leganza", "Espero", "Tosca"] },
-      { id: "Ravon", label: "Ravon", models: ["R2", "R3 (Nexia)", "R4", "Gentra"] },
-      { id: "Lada", label: "Lada (ВАЗ)", models: ["Vesta", "Granta", "Priora", "Kalina", "Niva 4x4", "Niva Travel", "Largus", "2101", "2106", "2107", "2108", "2109", "21099", "2110", "2112", "2114", "2115", "XRAY"] },
-      { id: "Skoda", label: "Skoda", models: ["Octavia", "Rapid", "Superb", "Kodiaq", "Karoq", "Fabia", "Yeti", "Kamiq", "Scala"] },
-      { id: "Ford", label: "Ford", models: ["Focus", "Transit", "Fusion", "Mondeo", "Fiesta", "Escape", "Explorer", "Edge", "Kuga", "Ranger", "F-150", "Mustang", "Expedition", "EcoSport"] },
-      { id: "Volvo", label: "Volvo", models: ["XC90", "XC60", "XC40", "S60", "S80", "S90", "V60", "V70", "V90", "850", "740", "940"] },
-      { id: "Porsche", label: "Porsche", models: ["Cayenne", "Macan", "Panamera", "911", "Taycan", "Boxster", "Cayman"] },
-      { id: "Land Rover", label: "Land Rover", models: ["Range Rover", "Range Rover Sport", "Range Rover Velar", "Range Rover Evoque", "Discovery", "Discovery Sport", "Defender", "Freelander"] },
-      { id: "Jeep", label: "Jeep", models: ["Grand Cherokee", "Cherokee", "Wrangler", "Compass", "Renegade", "Commander", "Patriot", "Gladiator"] },
-      { id: "BYD", label: "BYD", models: ["e2", "Song Plus", "Song Pro", "Han", "Tang", "Qin Plus", "Qin L", "Yuan Plus", "Yuan Up", "Dolphin", "Seal", "Destroyer 05", "Frigate 07", "Seagull", "Denza D9"] },
-      { id: "Geely", label: "Geely", models: ["Monjaro", "Coolray", "Tugella", "Atlas", "Atlas Pro", "Emgrand", "Okavango", "Preface", "Geometry C", "EX5"] },
-      { id: "Chery", label: "Chery", models: ["Tiggo 4 Pro", "Tiggo 7 Pro", "Tiggo 8 Pro", "Arrizo 8", "Arrizo 5", "Tiggo 2"] },
-      { id: "Haval", label: "Haval", models: ["Jolion", "F7", "F7x", "H6", "H9", "Dargo", "M6"] },
-      { id: "Li Auto", label: "Li Auto (Lixiang)", models: ["L6", "L7", "L8", "L9", "Mega", "ONE"] },
-      { id: "Zeekr", label: "Zeekr", models: ["001", "007", "009", "X", "7X", "Mix"] },
-      { id: "Changan", label: "Changan", models: ["UNI-K", "UNI-V", "UNI-T", "CS55 Plus", "CS75 Plus", "CS35 Plus", "Eado", "Alsvin", "Hunter"] },
-      { id: "Hongqi", label: "Hongqi", models: ["E-QM5", "H5", "H9", "HS5", "E-HS9"] },
-      { id: "Dongfeng", label: "Dongfeng", models: ["E70", "Shine", "Shine Max", "Aeolus", "Rich 6", "Huge", "Mage", "Nammi"] },
-      { id: "Aion", label: "Aion", models: ["S", "S Plus", "Y", "Y Plus", "V", "LX", "Hyper GT"] }
-    ];
-
-    const MORE_BRANDS = [
-      { id: "Opel", label: "Opel", models: ["Astra", "Zafira", "Vectra", "Omega", "Corsa", "Insignia", "Frontera", "Meriva", "Mokka"] },
-      { id: "Peugeot", label: "Peugeot", models: ["206", "207", "208", "307", "308", "407", "408", "508", "Partner", "3008", "5008"] },
-      { id: "Renault", label: "Renault", models: ["Logan", "Duster", "Sandero", "Kaptur", "Megane", "Scenic", "Laguna", "Clio", "Kangoo", "Arkana"] },
-      { id: "Citroen", label: "Citroen", models: ["C3", "C4", "C5", "Berlingo", "Xsara", "Jumpy"] },
-      { id: "Fiat", label: "Fiat", models: ["Ducato", "Doblo", "500", "Punto", "Tipo", "Albea"] },
-      { id: "Alfa Romeo", label: "Alfa Romeo", models: ["Giulia", "Stelvio", "156", "159", "Giulietta"] },
-      { id: "Seat", label: "Seat", models: ["Leon", "Ibiza", "Ateca", "Altea", "Toledo"] },
-      { id: "Infiniti", label: "Infiniti", models: ["FX35", "FX37", "FX45", "QX56", "QX60", "QX70", "QX80", "EX35", "G35", "G37", "Q50", "M35"] },
-      { id: "Acura", label: "Acura", models: ["MDX", "RDX", "TLX", "TSX", "RL"] },
-      { id: "Cadillac", label: "Cadillac", models: ["Escalade", "XT5", "XT6", "CTS", "SRX", "ATS"] },
-      { id: "Chrysler", label: "Chrysler", models: ["300C", "Town & Country", "Pacifica", "Sebring", "PT Cruiser"] },
-      { id: "Dodge", label: "Dodge", models: ["Charger", "Challenger", "Durango", "RAM", "Journey", "Caravan", "Caliber"] },
-      { id: "GMC", label: "GMC", models: ["Yukon", "Sierra", "Terrain", "Acadia"] },
-      { id: "Buick", label: "Buick", models: ["Enclave", "Regal", "Encore", "LaCrosse"] },
-      { id: "Lincoln", label: "Lincoln", models: ["Navigator", "Aviator", "MKZ", "Town Car"] },
-      { id: "Tesla", label: "Tesla", models: ["Model 3", "Model Y", "Model S", "Model X", "Cybertruck"] },
-      { id: "Rivian", label: "Rivian", models: ["R1T", "R1S"] },
-      { id: "Lucid", label: "Lucid", models: ["Air"] },
-      { id: "Mini", label: "Mini", models: ["Cooper", "Countryman", "Clubman", "One"] },
-      { id: "Jaguar", label: "Jaguar", models: ["XF", "XJ", "XE", "F-Pace", "E-Pace", "F-Type"] },
-      { id: "Bentley", label: "Bentley", models: ["Bentayga", "Continental GT", "Flying Spur"] },
-      { id: "Rolls-Royce", label: "Rolls-Royce", models: ["Ghost", "Cullinan", "Phantom", "Wraith"] },
-      { id: "Maserati", label: "Maserati", models: ["Levante", "Ghibli", "Quattroporte", "Grecale"] },
-      { id: "Ferrari", label: "Ferrari", models: ["Roma", "488", "F8", "SF90", "Purosangue"] },
-      { id: "Lamborghini", label: "Lamborghini", models: ["Urus", "Huracan", "Revuelto"] },
-      { id: "Genesis", label: "Genesis", models: ["G70", "G80", "G90", "GV70", "GV80"] },
-      { id: "SsangYong", label: "SsangYong", models: ["Kyron", "Rexton", "Actyon", "Korando", "Musso", "Tivoli"] },
-      { id: "Isuzu", label: "Isuzu", models: ["D-Max", "Trooper", "Bighorn", "Elf", "Rodeo"] },
-      { id: "Daihatsu", label: "Daihatsu", models: ["Mira", "Terios", "Move", "Tanto", "Sirion"] },
-      { id: "UAZ", label: "УАЗ", models: ["Patriot", "Hunter", "Буханка", "469", "Profi"] },
-      { id: "GAZ", label: "ГАЗ", models: ["Газель", "Газель Next", "Соболь", "Волга 3110", "Волга 24"] },
-      { id: "ZAZ", label: "ЗАЗ", models: ["Sens", "Chance", "Lanos", "Tavria"] },
-      { id: "Moskvich", label: "Москвич", models: ["3", "6", "412", "2141"] },
-      { id: "Exeed", label: "Exeed", models: ["TXL", "VX", "LX", "RX"] },
-      { id: "Jetour", label: "Jetour", models: ["X70", "X90", "Dashing", "T2"] },
-      { id: "Tank", label: "Tank", models: ["300", "400", "500", "700"] },
-      { id: "Omoda", label: "Omoda", models: ["C5", "S5", "E5"] },
-      { id: "Jaecoo", label: "Jaecoo", models: ["J7", "J8"] },
-      { id: "GAC", label: "GAC", models: ["GS8", "M8", "GS4", "Aion"] },
-      { id: "BAIC", label: "BAIC", models: ["EU5", "X55", "BJ40", "U5 Plus"] },
-      { id: "FAW", label: "FAW", models: ["Bestune T77", "B70", "T99"] },
-      { id: "JAC", label: "JAC", models: ["J7", "S3", "S4", "T8", "Sunray"] },
-      { id: "Lifan", label: "Lifan", models: ["X60", "X50", "Solano", "Breez"] },
-      { id: "Great Wall", label: "Great Wall", models: ["Hover H3", "Hover H5", "Poer", "Wingle"] },
-      { id: "Roewe", label: "Roewe", models: ["Ei5", "i5", "RX5", "D7"] },
-      { id: "MG", label: "MG", models: ["ZS", "HS", "5", "6", "4 EV"] },
-      { id: "Smart", label: "Smart", models: ["Fortwo", "Forfour", "#1"] },
-      { id: "Saab", label: "Saab", models: ["9-3", "9-5", "9000"] },
-      { id: "Hummer", label: "Hummer", models: ["H1", "H2", "H3"] },
-      { id: "Pontiac", label: "Pontiac", models: ["Vibe", "G6", "Grand Prix"] },
-      { id: "Scion", label: "Scion", models: ["tC", "xB", "xD", "FR-S"] },
-      { id: "Dacia", label: "Dacia", models: ["Logan", "Duster", "Sandero", "Lodgy"] },
-      { id: "Lancia", label: "Lancia", models: ["Ypsilon", "Delta", "Thema"] },
-      { id: "Rover", label: "Rover", models: ["75", "45", "25"] },
-      { id: "Tata", label: "Tata", models: ["Nexon", "Harrier", "Safari"] },
-      { id: "Mahindra", label: "Mahindra", models: ["Scorpio", "XUV700", "Thar"] },
-      { id: "Proton", label: "Proton", models: ["Saga", "X70", "Persona"] },
-      { id: "Perodua", label: "Perodua", models: ["Myvi", "Axia", "Bezza"] },
-      { id: "Nio", label: "Nio", models: ["ES6", "ET5", "ES8", "ET7"] },
-      { id: "Xpeng", label: "Xpeng", models: ["P7", "G6", "G9", "P5"] },
-      { id: "Leapmotor", label: "Leapmotor", models: ["C11", "T03", "C01", "C10"] },
-      { id: "Voyah", label: "Voyah", models: ["Free", "Dream", "Passion"] },
-      { id: "Avatr", label: "Avatr", models: ["11", "12", "07"] },
-      { id: "Denza", label: "Denza", models: ["D9", "N7", "N8"] },
-      { id: "Lynk & Co", label: "Lynk & Co", models: ["01", "03", "05", "09"] },
-      { id: "Polestar", label: "Polestar", models: ["2", "3", "4"] },
-      { id: "Cupra", label: "Cupra", models: ["Formentor", "Born", "Leon"] }
-    ];
-
-    const ALL_BRANDS = [...POPULAR_BRANDS, ...MORE_BRANDS];
-    const YEARS_LIST = Array.from({ length: 2026 - 1985 + 1 }, (_, i) => 2026 - i);
-
-    const SEARCH_ALIASES = [
-      [/тайота|тойота|tayota|тоёта|toyta/g, "toyota"],
-      [/хонда|hnda/g, "honda"],
-      [/ниссан|nisan/g, "nissan"],
-      [/лексус|lexs/g, "lexus"],
-      [/мазда|mazd/g, "mazda"],
-      [/субару|subar/g, "subaru"],
-      [/мерседес|мерс|mers|mercedes/g, "mercedes-benz"],
-      [/бмв|биммер|bmv/g, "bmw"],
-      [/ауди|audi/g, "audi"],
-      [/фольксваген|вольксваген|пассат|гольф|vw/g, "volkswagen"],
-      [/хендай|хюндай|hyundai/g, "hyundai"],
-      [/киа|kia/g, "kia"],
-      [/митсубиси|мицубиси|mitsubishi/g, "mitsubishi"],
-      [/дэу|деу|матиз|нексия|daewoo/g, "daewoo"],
-      [/равон|ravon/g, "ravon"],
-      [/лада|ваз|приора|гранта|веста|lada/g, "lada"],
-      [/бид|буд|byd/g, "byd"],
-      [/лисян|lixiang|li auto/g, "li auto"],
-      [/зикр|zeekr/g, "zeekr"],
-      [/камри|camry/g, "camry"],
-      [/приус|prius/g, "prius"],
-      [/рав4|rav4/g, "rav4"],
-      [/бишкек|биш|bishkek/g, "бишкек"],
-      [/минивен|minivan/g, "минивен"],
-      [/седан|sedan/g, "седан"]
-    ];
-    const CYR_TO_LAT = {
-      а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"i",к:"k",л:"l",м:"m",
-      н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",
-      ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"
-    };
-    function normalizeSearchText(raw) {
-      let s = String(raw || "").toLowerCase().replace(/ё/g, "е").trim();
-      if (!s) return "";
-      for (const [rx, repl] of SEARCH_ALIASES) s = s.replace(rx, repl);
-      const cyrTranslit = s.replace(/[а-яүө]/g, ch => ch === "ү" ? "u" : ch === "ө" ? "o" : (CYR_TO_LAT[ch] ?? ch));
-      return `${s} ${cyrTranslit}`;
+    /* Auth helpers (local demo + SHA-256) */
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]"); } catch (_) { return []; }
+    }
+    function saveUsers(list) {
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(list));
+    }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (_) { return null; }
+    }
+    function setSession(sess) {
+      if (sess) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sess));
+      else localStorage.removeItem(AUTH_SESSION_KEY);
     }
 
+    let authMode = "login";
+    const authGate = document.getElementById("authGate");
+    const authForm = document.getElementById("authForm");
+    const authError = document.getElementById("authError");
+    const authNameField = document.getElementById("authNameField");
+    const authIdLabel = document.getElementById("authIdLabel");
+    const authIdInput = document.getElementById("authIdInput");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.add("show");
+    }
+    function clearAuthError() {
+      authError.textContent = "";
+      authError.classList.remove("show");
+    }
+    function syncAuthUI() {
+      const isReg = authMode === "register";
+      document.querySelectorAll(".auth-tab").forEach(t => t.classList.toggle("active", t.dataset.authMode === authMode));
+      authNameField.style.display = isReg ? "grid" : "none";
+      authIdLabel.textContent = isReg ? "Электрондук почта (Email)" : "Электрондук почта (Email) же Логин";
+      authIdInput.type = isReg ? "email" : "text";
+      authIdInput.placeholder = isReg ? "name@example.com" : "name@example.com же логин";
+      authSubmitBtn.textContent = isReg ? "Аккаунт түзүү" : "Кирүү";
+      clearAuthError();
+    }
+    function updateUserChip() {
+      const sess = getSession();
+      const chip = document.getElementById("userChip");
+      if (!chip) return;
+      chip.textContent = sess ? `👤 ${sess.login || sess.email}` : "";
+    }
+    function applyAuthState() {
+      const sess = getSession();
+      const locked = !sess;
+      authGate.classList.toggle("open", locked);
+      document.body.classList.toggle("auth-locked", locked);
+      updateUserChip();
+    }
+
+    document.querySelectorAll(".auth-tab").forEach(btn => {
+      btn.onclick = () => { authMode = btn.dataset.authMode; syncAuthUI(); };
+    });
+
+    authForm.onsubmit = async (e) => {
+      e.preventDefault();
+      clearAuthError();
+      const identifier = authIdInput.value.trim().toLowerCase();
+      const password = document.getElementById("authPassInput").value;
+      const loginCustom = document.getElementById("authLoginInput").value.trim();
+
+      if (!identifier || password.length < 6) {
+        showAuthError("Email/логин жана кеминде 6 символдук сырсөз жазыңыз.");
+        return;
+      }
+      const passHash = await sha256Hex(password);
+      const users = loadUsers();
+
+      if (authMode === "register") {
+        if (!identifier.includes("@")) {
+          showAuthError("Катталуу үчүн туура электрондук почта (Email) жазыңыз.");
+          return;
+        }
+        if (users.some(u => u.email === identifier)) {
+          showAuthError("Бул email менен аккаунт мурунтан бар. «Кирүү» өтмөгүнө өтүңүз.");
+          return;
+        }
+        const login = (loginCustom || identifier.split("@")[0]).toLowerCase();
+        const newUser = { email: identifier, login, passHash, createdAt: Date.now() };
+        users.push(newUser);
+        saveUsers(users);
+        setSession({ email: newUser.email, login: newUser.login });
+        applyAuthState();
+        return;
+      }
+
+      const found = users.find(u => u.email === identifier || u.login === identifier);
+      if (!found || found.passHash !== passHash) {
+        showAuthError("Email/логин же сырсөз туура эмес.");
+        return;
+      }
+      setSession({ email: found.email, login: found.login });
+      applyAuthState();
+    };
+
+    document.getElementById("btnLogout").onclick = () => {
+      setSession(null);
+      authMode = "login";
+      syncAuthUI();
+      applyAuthState();
+    };
+
+    /* Catalog data */
+    const POPULAR_BRANDS = [
+      { id: "Toyota", label: "Toyota", models: ["Camry", "Corolla", "RAV4", "Prius", "Alphard", "Land Cruiser Prado", "Highlander", "Aqua", "Mark II"] },
+      { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "Odyssey", "CR-V", "Accord", "Civic", "Vezel"] },
+      { id: "Lexus", label: "Lexus", models: ["RX350", "RX300", "ES350", "LX570", "GX460", "NX300"] },
+      { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["W124", "W140", "W210", "W211", "W212", "W221", "E-Class", "S-Class", "Sprinter"] },
+      { id: "BMW", label: "BMW", models: ["3 Series (E46)", "3 Series (F30)", "5 Series (E39)", "5 Series (F10)", "X5 (E53)", "X5 (F15)"] },
+      { id: "Audi", label: "Audi", models: ["100 (C4)", "A4 (B8)", "A6 (C6)", "A6 (C7)", "Q5", "Q7"] },
+      { id: "Volkswagen", label: "Volkswagen", models: ["Golf", "Passat B5", "Passat B6", "Jetta", "Polo", "Tiguan", "Touareg"] },
+      { id: "Hyundai", label: "Hyundai", models: ["Sonata", "Elantra", "Tucson", "Santa Fe", "Porter"] },
+      { id: "Kia", label: "Kia", models: ["K5", "Optima", "Rio", "Cerato", "Sportage", "Sorento"] },
+      { id: "BYD", label: "BYD", models: ["e2", "Song Plus", "Han", "Qin Plus", "Yuan Plus", "Seagull"] }
+    ];
+    const MORE_BRANDS = [
+      { id: "Nissan", label: "Nissan", models: ["Serena", "X-Trail", "Note", "Teana", "Leaf"] },
+      { id: "Ravon", label: "Ravon", models: ["R2", "R3 (Nexia)", "R4", "Gentra"] },
+      { id: "Chevrolet", label: "Chevrolet", models: ["Cobalt", "Lacetti", "Cruze", "Malibu", "Damas"] },
+      { id: "Dongfeng", label: "Dongfeng", models: ["E70", "Shine", "Aeolus"] },
+      { id: "Roewe", label: "Roewe", models: ["Ei5", "i5", "RX5"] }
+    ];
+    const ALL_BRANDS = [...POPULAR_BRANDS, ...MORE_BRANDS];
+    const YEARS_LIST = Array.from({ length: 2026 - 1985 + 1 }, (_, i) => 2026 - i);
     const CITIES = [
       { name: "Бишкек", lat: 42.8746, lng: 74.5698 },
       { name: "Ош", lat: 40.514, lng: 72.8161 },
@@ -960,50 +804,38 @@
       "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900&q=80",
       "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=900&q=80"
     ];
-
-    const seedAds = Array.from({ length: 84 }, (_, i) => {
-      const bObj = ALL_BRANDS[i % POPULAR_BRANDS.length];
-      const b = bObj.id;
+    const seedAds = Array.from({ length: 36 }, (_, i) => {
+      const bObj = POPULAR_BRANDS[i % POPULAR_BRANDS.length];
       const model = bObj.models[i % bObj.models.length];
       const city = CITIES[i % CITIES.length];
-      const modes = ["cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"];
-      const mode = modes[i % modes.length];
-      const year = 1985 + (i * 5) % 42;
-      const hasLpg = mode === "lpg-gas" || i % 3 === 0;
-      const priceUsd = 3800 + i * 480;
+      const year = 1988 + (i * 3) % 38;
+      const priceUsd = 4200 + i * 650;
       return {
-        id: 1001 + i, brand: b, model, title: `${b} ${model} ${year}`,
-        price: priceUsd, priceUsd, priceKgs: Math.round(priceUsd * USD_TO_KGS),
-        currency: "$", year, steering: i % 4 === 0 ? "Правый" : "Левый",
-        drive: i % 3 === 0 ? "4WD" : (i % 7 === 0 ? "RWD" : "FWD"),
-        gearbox: i % 2 === 0 ? "Автомат" : "Механика",
-        fuel: mode === "ev-hybrid" ? "Гибрид/EV" : (mode === "lpg-gas" ? "Газ-бензин" : "Бензин"),
-        customs: i % 5 === 0 ? "Не растаможен" : "Растаможен",
-        city: city.name, lat: city.lat, lng: city.lng, mileage: 45000 + i * 6200,
-        engine: (1.6 + (i % 5) * 0.4).toFixed(1), condition: i % 4 === 0 ? "Отличное" : "Хорошее",
-        bodyType: BODY_TYPES[i % BODY_TYPES.length], color: COLORS[i % COLORS.length],
-        owners: 1 + (i % 4), lpg: hasLpg ? "Установлен (метан/пропан)" : "Нет",
-        dealType: mode === "buyout" ? "Под выкуп" : DEAL_TYPES[i % DEAL_TYPES.length],
-        vinMask: `VIN-${String(100000 + i * 731)}**`, registration: i % 6 === 0 ? "Сары номер" : "Кыргыз учёт",
-        inspection: "Действителен", features: "Кондиционер, ABS, подушки безопасности, мультимедиа",
-        mode, sellerPhone: "996555123456", mine: false,
-        desc: "Проверенное авто в каталоге SKA Market. Возможен осмотр по договорённости.",
-        photos: [PHOTO_POOL[i % PHOTO_POOL.length], PHOTO_POOL[(i + 1) % PHOTO_POOL.length], PHOTO_POOL[(i + 2) % PHOTO_POOL.length]]
+        id: 1001 + i, brand: bObj.id, model, title: `${bObj.id} ${model} ${year}`,
+        price: priceUsd, priceUsd, priceKgs: Math.round(priceUsd * USD_TO_KGS), currency: "$",
+        year, steering: "Левый", drive: i % 3 === 0 ? "4WD" : "FWD", gearbox: i % 2 === 0 ? "Автомат" : "Механика",
+        fuel: i % 5 === 0 ? "Гибрид/EV" : "Бензин", customs: "Растаможен", city: city.name,
+        lat: city.lat, lng: city.lng, mileage: 40000 + i * 5500, engine: "2.0",
+        condition: "Хорошее", bodyType: BODY_TYPES[i % BODY_TYPES.length], color: COLORS[i % COLORS.length],
+        owners: "1", lpg: "Жок", dealType: DEAL_TYPES[i % DEAL_TYPES.length], registration: "Кыргыз учёт",
+        inspection: "Действителен", vinMask: `VIN-${100000 + i * 17}**`, features: "Кондиционер, ABS",
+        sellerPhone: "996555123456", mine: false, desc: "Проверенное авто в каталоге SKA Market.",
+        photos: [PHOTO_POOL[i % PHOTO_POOL.length], PHOTO_POOL[(i + 1) % PHOTO_POOL.length]]
       };
     });
 
     function fillYearSelect() {
       const sel = document.getElementById("postYearSelect");
-      if (!sel) return;
-      sel.innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
+      if (sel) sel.innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
     }
     fillYearSelect();
 
     const postPriceCurrency = document.getElementById("postPriceCurrency");
     const postPriceLabel = document.getElementById("postPriceLabel");
     function syncPostPriceLabel() {
-      if (!postPriceCurrency || !postPriceLabel) return;
-      postPriceLabel.textContent = postPriceCurrency.value === "KGS" ? "Цена (сом / KGS)" : "Цена ($ / USD)";
+      if (postPriceCurrency && postPriceLabel) {
+        postPriceLabel.textContent = postPriceCurrency.value === "KGS" ? "Цена (сом / KGS)" : "Цена ($ / USD)";
+      }
     }
     postPriceCurrency.addEventListener("change", syncPostPriceLabel);
     syncPostPriceLabel();
@@ -1012,21 +844,10 @@
     let favs = new Set(JSON.parse(localStorage.getItem("ska_favs") || "[]").map(Number));
     let chatHistory = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
     let chatCar = JSON.parse(localStorage.getItem(CHAT_CAR_KEY) || "null");
-    let chatRole = "buyer";
-    let currentTab = "tabHome";
-    let draftPhotos = [];
-
-    let selectedBrand = "all";
-    let selectedModel = "all";
-    let selectedYear = "all";
-    let openDrawer = null;
-    let showMoreBrands = false;
-    let feedMode = "all", searchQuery = "";
-    let filterCurrency = "USD", minPriceUsd = null, maxPriceUsd = null, shownLimit = 18, currentPool = [];
-    let activeDetailId = null, activePhotoIdx = 0, infoOpen = true, moreOpen = false;
-    let lbPhotos = [], lbIdx = 0, lbScale = 1;
-
-    try { history.replaceState({ skaTab: "tabHome" }, ""); } catch (_) {}
+    let chatRole = "buyer", currentTab = "tabHome", draftPhotos = [];
+    let selectedBrand = "all", selectedModel = "all", selectedYear = "all", openDrawer = null, showMoreBrands = false;
+    let feedMode = "all", searchQuery = "", filterCurrency = "USD", minPriceUsd = null, maxPriceUsd = null, shownLimit = 18;
+    let activeDetailId = null, activePhotoIdx = 0, infoOpen = true, moreOpen = false, lbPhotos = [], lbIdx = 0, lbScale = 1;
 
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function cleanPhone(p) { return String(p || "996555000000").replace(/\D/g, ""); }
@@ -1036,202 +857,69 @@
       const usd = isObj ? Number(aOrUsd.priceUsd ?? aOrUsd.price ?? 0) : Number(aOrUsd || 0);
       const kgs = isObj && aOrUsd.priceKgs ? Number(aOrUsd.priceKgs) : usdToKgs(usd);
       const primaryIsKgs = isObj && aOrUsd.currency === "сом";
-      return {
-        usdText: `${usd.toLocaleString("ru-RU")} $`,
-        kgsText: `${compact ? "≈ " : ""}${kgs.toLocaleString("ru-RU")} сом`,
-        primaryIsKgs
-      };
+      return { usdText: `${usd.toLocaleString("ru-RU")} $`, kgsText: `${compact ? "≈ " : ""}${kgs.toLocaleString("ru-RU")} сом`, primaryIsKgs };
     }
     function allItems() { return [...userAds, ...seedAds]; }
     function findItem(id) { return allItems().find(x => Number(x.id) === Number(id)); }
-    function matchesSearch(a, qNorm) {
-      if (!qNorm) return true;
-      const haystack = normalizeSearchText(`${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""} ${a.drive || ""}`);
-      return qNorm.split(/\s+/).filter(Boolean).every(tok => haystack.includes(tok));
-    }
-    function saveChatHistory() { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory)); }
-    function saveChatCar() { try { localStorage.setItem(CHAT_CAR_KEY, JSON.stringify(chatCar)); } catch (_) {} }
     function saveState() {
-      try {
-        localStorage.setItem("ska_user_ads", JSON.stringify(userAds));
-        localStorage.setItem("ska_favs", JSON.stringify([...favs]));
-        saveChatHistory(); saveChatCar();
-      } catch (_) { alert("Сүрөттөр өтө көп болду. Азыраак сүрөт калтырып көрүңүз."); }
-    }
-    function deleteAd(id) {
-      const numId = Number(id);
-      userAds = userAds.filter(x => Number(x.id) !== numId);
-      favs.delete(numId);
-      saveState();
-      if (Number(activeDetailId) === numId) { activeDetailId = null; document.getElementById("detailBackdrop").classList.remove("open"); }
-      renderFeed();
-    }
-    function compressImageFile(file, maxSide = 900, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject; img.src = reader.result;
-        };
-        reader.onerror = reject; reader.readAsDataURL(file);
-      });
-    }
-    function renderPostPhotoPreview() {
-      const box = document.getElementById("postPhotoPreview");
-      if (!box) return;
-      if (!draftPhotos.length) {
-        box.innerHTML = `<div class="meta">Сүрөт тандала элек — жарыялаганда стандарттык сүрөттөр коюлат.</div>`;
-        return;
-      }
-      box.innerHTML = draftPhotos.map((src, idx) => `
-        <div class="photo-item">
-          <img src="${src}" alt="" />
-          ${idx === 0 ? `<span class="photo-badge">Башкы</span>` : ""}
-          <button class="photo-del" type="button" data-del-photo="${idx}" title="Өчүрүү">✕</button>
-        </div>
-      `).join("");
-      box.querySelectorAll("[data-del-photo]").forEach(btn => {
-        btn.onclick = () => { draftPhotos.splice(Number(btn.dataset.delPhoto), 1); renderPostPhotoPreview(); };
-      });
-    }
-
-    function getModelsForSelectedBrand() {
-      if (selectedBrand !== "all") {
-        const found = ALL_BRANDS.find(b => b.id === selectedBrand);
-        return found ? found.models : [];
-      }
-      const set = new Set();
-      POPULAR_BRANDS.slice(0, 12).forEach(b => b.models.slice(0, 6).forEach(m => set.add(m)));
-      return Array.from(set);
+      localStorage.setItem("ska_user_ads", JSON.stringify(userAds));
+      localStorage.setItem("ska_favs", JSON.stringify([...favs]));
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory));
+      try { localStorage.setItem(CHAT_CAR_KEY, JSON.stringify(chatCar)); } catch (_) {}
     }
 
     function updateFilterTrioUI() {
-      const bBtn = document.getElementById("btnToggleBrands");
-      const mBtn = document.getElementById("btnToggleModels");
-      const yBtn = document.getElementById("btnToggleYears");
-
-      const bOpen = openDrawer === "brands";
-      const mOpen = openDrawer === "models";
-      const yOpen = openDrawer === "years";
-
-      bBtn.classList.toggle("closed", !bOpen);
-      mBtn.classList.toggle("closed", !mOpen);
-      yBtn.classList.toggle("closed", !yOpen);
-
-      bBtn.classList.toggle("has-value", selectedBrand !== "all");
-      mBtn.classList.toggle("has-value", selectedModel !== "all");
-      yBtn.classList.toggle("has-value", selectedYear !== "all");
-
-      document.getElementById("brandToggleArrow").textContent = bOpen ? "▴" : "▾";
-      document.getElementById("modelToggleArrow").textContent = mOpen ? "▴" : "▾";
-      document.getElementById("yearToggleArrow").textContent = yOpen ? "▴" : "▾";
-
+      const bOpen = openDrawer === "brands", mOpen = openDrawer === "models", yOpen = openDrawer === "years";
+      document.getElementById("btnToggleBrands").classList.toggle("closed", !bOpen);
+      document.getElementById("btnToggleModels").classList.toggle("closed", !mOpen);
+      document.getElementById("btnToggleYears").classList.toggle("closed", !yOpen);
+      document.getElementById("btnToggleBrands").classList.toggle("has-value", selectedBrand !== "all");
+      document.getElementById("btnToggleModels").classList.toggle("has-value", selectedModel !== "all");
+      document.getElementById("btnToggleYears").classList.toggle("has-value", selectedYear !== "all");
       const foundBrand = ALL_BRANDS.find(b => b.id === selectedBrand);
       document.getElementById("brandBtnLabel").textContent = foundBrand ? foundBrand.label : "Все марки";
       document.getElementById("modelBtnLabel").textContent = selectedModel !== "all" ? selectedModel : "Все модели";
       document.getElementById("yearBtnLabel").textContent = selectedYear !== "all" ? `${selectedYear} г.` : "Годы";
-
       document.getElementById("brandPills").classList.toggle("collapsed", !bOpen);
       document.getElementById("modelPills").classList.toggle("collapsed", !mOpen);
       document.getElementById("yearPills").classList.toggle("collapsed", !yOpen);
     }
-
     function renderBrandPills() {
       const box = document.getElementById("brandPills");
       const list = showMoreBrands ? ALL_BRANDS : POPULAR_BRANDS;
-      const allBtn = `<button class="pill ${selectedBrand === "all" ? "active" : ""}" data-brand="all">Все марки</button>`;
-      const itemsHtml = list.map(b =>
-        `<button class="pill ${selectedBrand === b.id ? "active" : ""}" data-brand="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`
-      ).join("");
-      const moreBtnHtml = `<button class="pill pill-more" id="btnMoreBrands" type="button">${showMoreBrands ? "Скрыть ▴" : "Ещё ▾"}</button>`;
-      box.innerHTML = allBtn + itemsHtml + moreBtnHtml;
-
-      box.querySelectorAll("[data-brand]").forEach(btn => {
-        btn.onclick = () => {
-          selectedBrand = btn.dataset.brand;
-          selectedModel = "all";
-          shownLimit = 18;
-          openDrawer = null;
-          renderBrandPills();
-          renderModelPills();
-          updateFilterTrioUI();
-          renderFeed();
-        };
+      box.innerHTML = `<button class="pill ${selectedBrand === "all" ? "active" : ""}" data-brand="all">Все марки</button>` +
+        list.map(b => `<button class="pill ${selectedBrand === b.id ? "active" : ""}" data-brand="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`).join("") +
+        `<button class="pill pill-more" id="btnMoreBrands" type="button">${showMoreBrands ? "Скрыть ▴" : "Ещё ▾"}</button>`;
+      box.querySelectorAll("[data-brand]").forEach(btn => btn.onclick = () => {
+        selectedBrand = btn.dataset.brand; selectedModel = "all"; openDrawer = null;
+        renderBrandPills(); renderModelPills(); updateFilterTrioUI(); renderFeed();
       });
-
-      const moreBtn = document.getElementById("btnMoreBrands");
-      if (moreBtn) {
-        moreBtn.onclick = () => {
-          showMoreBrands = !showMoreBrands;
-          renderBrandPills();
-        };
-      }
+      const more = document.getElementById("btnMoreBrands");
+      if (more) more.onclick = () => { showMoreBrands = !showMoreBrands; renderBrandPills(); };
       updateFilterTrioUI();
     }
-
     function renderModelPills() {
       const box = document.getElementById("modelPills");
-      const models = getModelsForSelectedBrand();
-      const allBtn = `<button class="pill ${selectedModel === "all" ? "active" : ""}" data-model="all">Все модели</button>`;
-      const itemsHtml = models.map(m =>
-        `<button class="pill ${selectedModel === m ? "active" : ""}" data-model="${escapeHtml(m)}">${escapeHtml(m)}</button>`
-      ).join("");
-      box.innerHTML = allBtn + itemsHtml;
-
-      box.querySelectorAll("[data-model]").forEach(btn => {
-        btn.onclick = () => {
-          selectedModel = btn.dataset.model;
-          shownLimit = 18;
-          openDrawer = null;
-          renderModelPills();
-          updateFilterTrioUI();
-          renderFeed();
-        };
+      const found = ALL_BRANDS.find(b => b.id === selectedBrand);
+      const models = found ? found.models : POPULAR_BRANDS.flatMap(b => b.models.slice(0, 3));
+      box.innerHTML = `<button class="pill ${selectedModel === "all" ? "active" : ""}" data-model="all">Все модели</button>` +
+        models.map(m => `<button class="pill ${selectedModel === m ? "active" : ""}" data-model="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("");
+      box.querySelectorAll("[data-model]").forEach(btn => btn.onclick = () => {
+        selectedModel = btn.dataset.model; openDrawer = null; renderModelPills(); updateFilterTrioUI(); renderFeed();
       });
     }
-
     function renderYearPills() {
       const box = document.getElementById("yearPills");
-      const allBtn = `<button class="pill ${selectedYear === "all" ? "active" : ""}" data-year="all">Все годы</button>`;
-      const itemsHtml = YEARS_LIST.map(y =>
-        `<button class="pill ${String(selectedYear) === String(y) ? "active" : ""}" data-year="${y}">${y}</button>`
-      ).join("");
-      box.innerHTML = allBtn + itemsHtml;
-
-      box.querySelectorAll("[data-year]").forEach(btn => {
-        btn.onclick = () => {
-          selectedYear = btn.dataset.year === "all" ? "all" : Number(btn.dataset.year);
-          shownLimit = 18;
-          openDrawer = null;
-          renderYearPills();
-          updateFilterTrioUI();
-          renderFeed();
-        };
+      box.innerHTML = `<button class="pill ${selectedYear === "all" ? "active" : ""}" data-year="all">Все годы</button>` +
+        YEARS_LIST.map(y => `<button class="pill ${String(selectedYear) === String(y) ? "active" : ""}" data-year="${y}">${y}</button>`).join("");
+      box.querySelectorAll("[data-year]").forEach(btn => btn.onclick = () => {
+        selectedYear = btn.dataset.year === "all" ? "all" : Number(btn.dataset.year); openDrawer = null;
+        renderYearPills(); updateFilterTrioUI(); renderFeed();
       });
     }
-
-    document.getElementById("btnToggleBrands").onclick = () => {
-      openDrawer = openDrawer === "brands" ? null : "brands";
-      updateFilterTrioUI();
-    };
-    document.getElementById("btnToggleModels").onclick = () => {
-      openDrawer = openDrawer === "models" ? null : "models";
-      renderModelPills();
-      updateFilterTrioUI();
-    };
-    document.getElementById("btnToggleYears").onclick = () => {
-      openDrawer = openDrawer === "years" ? null : "years";
-      renderYearPills();
-      updateFilterTrioUI();
-    };
+    document.getElementById("btnToggleBrands").onclick = () => { openDrawer = openDrawer === "brands" ? null : "brands"; updateFilterTrioUI(); };
+    document.getElementById("btnToggleModels").onclick = () => { openDrawer = openDrawer === "models" ? null : "models"; renderModelPills(); updateFilterTrioUI(); };
+    document.getElementById("btnToggleYears").onclick = () => { openDrawer = openDrawer === "years" ? null : "years"; renderYearPills(); updateFilterTrioUI(); };
 
     function cardHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
@@ -1240,418 +928,135 @@
       const actions = a.mine
         ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button><button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`
         : `<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button><button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`;
-      return `
-        <article class="card">
-          <div class="thumb-wrap" data-open="${a.id}">
-            <img src="${escapeHtml(photo)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
-            <button class="fav-btn" data-fav="${a.id}" type="button">${favMark}</button>
-          </div>
-          <div class="card-body">
-            <div class="title" data-open="${a.id}" style="cursor:pointer;">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
-            <div class="price-block">
-              <div class="price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div>
-              <div class="price-kgs">${primaryIsKgs ? `≈ ${usdText}` : kgsText}</div>
-            </div>
-            <div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.bodyType || "")} • ${escapeHtml(a.city)}</div>
-            <div class="card-actions">${actions}</div>
-          </div>
-        </article>
-      `;
+      return `<article class="card"><div class="thumb-wrap" data-open="${a.id}"><img src="${escapeHtml(photo)}" alt="" /><button class="fav-btn" data-fav="${a.id}" type="button">${favMark}</button></div><div class="card-body"><div class="title" data-open="${a.id}" style="cursor:pointer;">${escapeHtml(a.title)}</div><div class="price-block"><div class="price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div><div class="price-kgs">${primaryIsKgs ? `≈ ${usdText}` : kgsText}</div></div><div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.city)}</div><div class="card-actions">${actions}</div></div></article>`;
     }
     function favTileHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
       const { usdText, kgsText, primaryIsKgs } = formatPricePair(a, true);
-      return `
-        <div class="fav-tile" data-open="${a.id}">
-          <div class="fav-thumb">
-            <img src="${escapeHtml(photo)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
-            <button class="fav-remove" data-fav="${a.id}" type="button" title="Алып салуу">❤️</button>
-          </div>
-          <div class="fav-body">
-            <div class="fav-title">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
-            <div class="fav-price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div>
-            <div class="fav-sub">${escapeHtml(a.year || "")} • ${escapeHtml(a.color || "")}</div>
-          </div>
-        </div>
-      `;
+      return `<div class="fav-tile" data-open="${a.id}"><div class="fav-thumb"><img src="${escapeHtml(photo)}" alt="" /><button class="fav-remove" data-fav="${a.id}" type="button">❤️</button></div><div class="fav-body"><div class="fav-title">${escapeHtml(a.title)}</div><div class="fav-price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div></div></div>`;
     }
     function renderFeed() {
-      const qNorm = normalizeSearchText(searchQuery);
-      currentPool = allItems().filter(a => {
+      const q = searchQuery.trim().toLowerCase();
+      const pool = allItems().filter(a => {
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
-        if (selectedModel !== "all" && !String(a.model || "").toLowerCase().includes(String(selectedModel).toLowerCase())) return false;
+        if (selectedModel !== "all" && !String(a.model || "").toLowerCase().includes(selectedModel.toLowerCase())) return false;
         if (selectedYear !== "all" && Number(a.year) !== Number(selectedYear)) return false;
         if (feedMode === "mine" && !a.mine) return false;
         const price = Number(a.priceUsd ?? a.price ?? 0);
         if (minPriceUsd !== null && price < minPriceUsd) return false;
         if (maxPriceUsd !== null && price > maxPriceUsd) return false;
-        return matchesSearch(a, qNorm);
+        return !q || `${a.title} ${a.city} ${a.year}`.toLowerCase().includes(q);
       });
-      if (feedMode === "new") currentPool = [...currentPool].sort((a, b) => b.id - a.id);
-      const visible = currentPool.slice(0, shownLimit);
+      if (feedMode === "new") pool.sort((a, b) => b.id - a.id);
       const box = document.getElementById("listings");
-      box.innerHTML = visible.map(cardHTML).join("") || `<div class="panel">Ничего не найдено по заданным параметрам.</div>`;
-      document.getElementById("btnLoadMore").style.display = currentPool.length > shownLimit ? "inline-flex" : "none";
-      bindCardEvents(box); renderFavs();
-    }
-    function renderFavs() {
-      const box = document.getElementById("favListings");
-      const list = allItems().filter(a => favs.has(Number(a.id)));
-      if (!list.length) { box.className = ""; box.innerHTML = `<div class="fav-empty">Тандалган унаалар жок. Жүрөкчө (🤍) басыңыз.</div>`; return; }
-      box.className = "fav-grid"; box.innerHTML = list.map(favTileHTML).join(""); bindCardEvents(box);
+      box.innerHTML = pool.slice(0, shownLimit).map(cardHTML).join("") || `<div class="panel">Ничего не найдено.</div>`;
+      document.getElementById("btnLoadMore").style.display = pool.length > shownLimit ? "inline-flex" : "none";
+      bindCardEvents(box);
+      const favBox = document.getElementById("favListings");
+      const favList = allItems().filter(a => favs.has(Number(a.id)));
+      favBox.innerHTML = favList.length ? favList.map(favTileHTML).join("") : `<div class="fav-empty">Тандалгандар бош.</div>`;
+      bindCardEvents(favBox);
     }
     function bindCardEvents(container) {
-      container.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openDetail(el.dataset.open)));
-      container.querySelectorAll("[data-fav]").forEach(btn => btn.addEventListener("click", e => {
+      container.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openDetail(el.dataset.open));
+      container.querySelectorAll("[data-fav]").forEach(btn => btn.onclick = e => {
         e.stopPropagation(); const id = Number(btn.dataset.fav);
         if (favs.has(id)) favs.delete(id); else favs.add(id);
         saveState(); renderFeed();
-      }));
-      container.querySelectorAll("[data-sheet]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); openSheet(btn.dataset.sheet); }));
-      container.querySelectorAll("[data-chat]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); openChat(btn.dataset.chat); }));
-      container.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", e => {
-        e.stopPropagation(); if (confirm("Бул жарыяны өчүрөсүзбү?")) deleteAd(btn.dataset.del);
-      }));
+      });
+      container.querySelectorAll("[data-sheet]").forEach(btn => btn.onclick = e => { e.stopPropagation(); openSheet(btn.dataset.sheet); });
+      container.querySelectorAll("[data-chat]").forEach(btn => btn.onclick = e => { e.stopPropagation(); openChat(btn.dataset.chat); });
+      container.querySelectorAll("[data-del]").forEach(btn => btn.onclick = e => {
+        e.stopPropagation(); if (confirm("Өчүрөсүзбү?")) { userAds = userAds.filter(x => Number(x.id) !== Number(btn.dataset.del)); saveState(); renderFeed(); }
+      });
     }
-
     function openDetail(id) {
       activeDetailId = Number(id); activePhotoIdx = 0; infoOpen = true; moreOpen = false;
-      renderDetail(); const bd = document.getElementById("detailBackdrop"); bd.classList.add("open"); bd.scrollTop = 0;
-    }
-    function renderDetail() {
-      const a = findItem(activeDetailId); const modal = document.getElementById("detailModal");
-      if (!a || !modal) return;
-      const photos = (Array.isArray(a.photos) && a.photos.length) ? a.photos : [PLACEHOLDER_IMG, ...PHOTO_POOL];
-      if (activePhotoIdx < 0 || activePhotoIdx >= photos.length) activePhotoIdx = 0;
-      const phone = cleanPhone(a.sellerPhone); const lat = a.lat ?? 42.8746; const lng = a.lng ?? 74.5698;
-      const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      const a = findItem(activeDetailId); if (!a) return;
+      const photos = a.photos?.length ? a.photos : [PLACEHOLDER_IMG];
+      const phone = cleanPhone(a.sellerPhone);
       const { usdText, kgsText, primaryIsKgs } = formatPricePair(a, true);
-      const rawEngine = String(a.engine || "-");
-      const engineLabel = (rawEngine === "EV" || rawEngine === "Гибрид" || rawEngine.includes("л"))
-        ? escapeHtml(rawEngine)
-        : `${escapeHtml(rawEngine)} л`;
-
-      modal.innerHTML = `
-        <div class="detail-top">
-          <div>
-            <h3>${escapeHtml(a.title || `${a.brand} ${a.model}`)}</h3>
-            <div class="price-block">
-              <div class="price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div>
-              <div class="price-kgs">${primaryIsKgs ? `≈ ${usdText}` : kgsText}</div>
-            </div>
-          </div>
-          <div class="detail-toolbar">
-            <button class="btn sm ${infoOpen ? "primary" : ""}" id="btnInfo" type="button">Инфо</button>
-            <button class="btn sm ${moreOpen ? "primary" : ""}" id="btnMore" type="button">Ещё</button>
-            ${a.mine ? `<button class="btn sm danger" id="btnDeleteDetail" type="button">Удалить</button>` : ""}
-            <button class="btn sm" id="btnCloseDetail" type="button">✕</button>
-          </div>
-        </div>
-        <div class="gallery-stage" id="galleryStage">
-          <img class="gallery-main" id="galleryMain" src="${escapeHtml(photos[activePhotoIdx])}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
-          <span class="gallery-chip">← Свайп • ${activePhotoIdx + 1} / ${photos.length}</span>
-          <button class="zoom-btn" id="btnZoom" type="button">🔍 Увеличить</button>
-        </div>
-        <div class="gallery-thumbs">${photos.map((p, idx) => `<img class="gallery-thumb ${idx === activePhotoIdx ? "active" : ""}" data-idx="${idx}" src="${escapeHtml(p)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />`).join("")}</div>
-
-        <div class="info-box ${infoOpen ? "open" : ""}" id="infoBox">
-          <strong>Машина жөнүндө толук инфо</strong>
-
-          <div class="more-section-title">1. Негизги маалымат</div>
-          <div class="detail-grid">
-            <div class="detail-card"><span>Марка / Модель</span><b>${escapeHtml(a.brand || "-")} ${escapeHtml(a.model || "")}</b></div>
-            <div class="detail-card"><span>Чыккан жылы</span><b>${escapeHtml(a.year || "-")} г.</b></div>
-            <div class="detail-card"><span>Кузов</span><b>${escapeHtml(a.bodyType || "-")}</b></div>
-            <div class="detail-card"><span>Түсү (цвет)</span><b>${escapeHtml(a.color || "-")}</b></div>
-            <div class="detail-card"><span>Абалы</span><b>${escapeHtml(a.condition || "-")}</b></div>
-            <div class="detail-card"><span>Жүргөн жолу (пробег)</span><b>${Number(a.mileage || 0).toLocaleString("ru-RU")} км</b></div>
-          </div>
-
-          <div class="more-section-title">2. Кыймылдаткыч жана жүрүш бөлүгү</div>
-          <div class="detail-grid">
-            <div class="detail-card"><span>Кыймылдаткыч көлөмү</span><b>${engineLabel}</b></div>
-            <div class="detail-card"><span>Күйүүчү май</span><b>${escapeHtml(a.fuel || "-")}</b></div>
-            <div class="detail-card"><span>Коробка (КПП)</span><b>${escapeHtml(a.gearbox || "-")}</b></div>
-            <div class="detail-card"><span>Привод</span><b>${escapeHtml(a.drive || "-")}</b></div>
-            <div class="detail-card"><span>Руль</span><b>${escapeHtml(a.steering || "-")}</b></div>
-            <div class="detail-card"><span>ГБО / Газ</span><b>${escapeHtml(a.lpg || "Жок")}</b></div>
-          </div>
-
-          <div class="more-section-title">3. Документтер, каттоо жана бүтүм шарты</div>
-          <div class="detail-grid">
-            <div class="detail-card"><span>Каттоо / Номер</span><b>${escapeHtml(a.registration || "-")}</b></div>
-            <div class="detail-card"><span>Бажы</span><b>${escapeHtml(a.customs || "-")}</b></div>
-            <div class="detail-card"><span>Ээлеринин саны</span><b>${escapeHtml(a.owners || "-")}</b></div>
-            <div class="detail-card"><span>Бүтүм шарты</span><b>${escapeHtml(a.dealType || "-")}</b></div>
-            <div class="detail-card"><span>Техосмотр</span><b>${escapeHtml(a.inspection || "-")}</b></div>
-            <div class="detail-card"><span>VIN / Код</span><b>${escapeHtml(a.vinMask || "-")}</b></div>
-          </div>
-
-          <div class="more-section-title">4. Комплектация жана жайгашкан жер</div>
-          <div class="detail-grid">
-            <div class="detail-card"><span>Шаар / Район</span><b>${escapeHtml(a.city || "-")}</b></div>
-            <div class="detail-card"><span>Байланыш телефон</span><b>+${phone}</b></div>
-          </div>
-          <div class="desc-card"><b>Комплектация:</b> ${escapeHtml(a.features || "-")}</div>
-          <div class="desc-card"><b>Сүрөттөмө:</b> ${escapeHtml(a.desc || "Кошумча маалымат жок.")}</div>
-        </div>
-
-        <div class="more-panel ${moreOpen ? "open" : ""}" id="morePanel">
-          <strong>Ещё — кошумча эскертме</strong>
-          <div class="desc-card">${escapeHtml(a.desc || "Кошумча маалымат жок.")}</div>
-          <div class="detail-grid">
-            <div class="detail-card"><span>Координаттар</span><b>${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}</b></div>
-            <div class="detail-card"><span>Статус</span><b>${a.mine ? "Менин жарыям" : "Каталогдогу жарыя"}</b></div>
-          </div>
-        </div>
-
-        <div class="action-3">
-          <button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button>
-          <button class="btn" id="dCallBtn" type="button">📞 Чалуу (+${phone})</button>
-          <a class="btn blue" href="${mapUrl}" target="_blank" rel="noopener noreferrer">📍 Геолокация</a>
-        </div>
+      document.getElementById("detailModal").innerHTML = `
+        <div class="detail-top"><div><h3>${escapeHtml(a.title)}</h3><div class="price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div></div><button class="btn sm" id="btnCloseDetail" type="button">✕</button></div>
+        <div class="gallery-stage"><img class="gallery-main" src="${escapeHtml(photos[activePhotoIdx])}" alt="" /></div>
+        <div class="info-box open"><div class="detail-grid"><div class="detail-card"><span>Шаар</span><b>${escapeHtml(a.city)}</b></div><div class="detail-card"><span>КПП</span><b>${escapeHtml(a.gearbox)}</b></div></div><div class="desc-card">${escapeHtml(a.desc || "")}</div></div>
+        <div class="action-3"><button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button><a class="btn" href="tel:+${phone}">📞 Чалуу</a><a class="btn blue" href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener noreferrer">📍 Карта</a></div>
       `;
-      const stage = document.getElementById("galleryStage");
-      let startX = 0;
-      stage.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
-      stage.addEventListener("touchend", e => {
-        const dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) > 40) { activePhotoIdx = dx < 0 ? (activePhotoIdx + 1) % photos.length : (activePhotoIdx - 1 + photos.length) % photos.length; renderDetail(); }
-      });
-      modal.querySelectorAll(".gallery-thumb").forEach(th => th.addEventListener("click", () => { activePhotoIdx = Number(th.dataset.idx); renderDetail(); }));
-      document.getElementById("btnZoom").onclick = () => openLightbox(photos, activePhotoIdx);
-      document.getElementById("galleryMain").onclick = () => openLightbox(photos, activePhotoIdx);
+      document.getElementById("btnCloseDetail").onclick = () => document.getElementById("detailBackdrop").classList.remove("open");
       document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); openChat(a.id); };
-      document.getElementById("dCallBtn").onclick = () => openSheet(a.id);
+      document.getElementById("detailBackdrop").classList.add("open");
     }
-
-    document.getElementById("detailModal").addEventListener("click", e => {
-      if (e.target.closest("#btnInfo")) { infoOpen = !infoOpen; if (infoOpen) moreOpen = false; renderDetail(); }
-      else if (e.target.closest("#btnMore")) { moreOpen = !moreOpen; if (moreOpen) infoOpen = false; renderDetail(); }
-      else if (e.target.closest("#btnDeleteDetail")) { if (activeDetailId !== null && confirm("Бул жарыяны өчүрөсүзбү?")) deleteAd(activeDetailId); }
-      else if (e.target.closest("#btnCloseDetail")) { document.getElementById("detailBackdrop").classList.remove("open"); }
-    });
-
     function openSheet(id) {
       const a = findItem(id); if (!a) return;
       const phone = cleanPhone(a.sellerPhone);
-      document.getElementById("sheetTitle").textContent = a.title || "Связь с продавцом";
-      document.getElementById("sheetBody").innerHTML = `
-        <a class="btn primary" href="tel:+${phone}">📞 Позвонить +${phone}</a>
-        <a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
-        <button class="btn blue" type="button" id="sheetOpenChat">✉️ Чат внутри SKA Market</button>
-      `;
-      const sheetChatBtn = document.getElementById("sheetOpenChat");
-      if (sheetChatBtn) {
-        sheetChatBtn.onclick = () => {
-          document.getElementById("sheetBackdrop").classList.remove("open");
-          openChat(a.id);
-        };
-      }
+      document.getElementById("sheetTitle").textContent = a.title;
+      document.getElementById("sheetBody").innerHTML = `<a class="btn primary" href="tel:+${phone}">📞 +${phone}</a><a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
       document.getElementById("sheetBackdrop").classList.add("open");
     }
-    function openLightbox(photos, idx) { lbPhotos = photos; lbIdx = idx; lbScale = 1; updateLightbox(); document.getElementById("lightbox").classList.add("open"); }
-    function updateLightbox() { const img = document.getElementById("lbImg"); img.src = lbPhotos[lbIdx] || PLACEHOLDER_IMG; img.style.transform = `scale(${lbScale})`; }
-
-    function switchTab(tabId, fromPopstate = false) {
-      const wasTab = currentTab;
+    function switchTab(tabId) {
       currentTab = tabId;
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.body.classList.toggle("chat-only", tabId === "tabChat");
       document.body.classList.toggle("fav-only", tabId === "tabFav");
       document.body.classList.toggle("post-only", tabId === "tabPost");
-      if (tabId !== "tabHome" && wasTab !== tabId && !fromPopstate) {
-        try { history.pushState({ skaTab: tabId }, ""); } catch (_) {}
-      }
-      if (tabId === "tabFav") renderFavs();
-      if (tabId === "tabChat") { renderChat(); const log = document.getElementById("chatLog"); if (log) log.scrollTop = log.scrollHeight; }
+      if (tabId === "tabChat") renderChat();
     }
-
-    function setChatCarFromItem(a) {
-      if (!a) return;
-      chatCar = {
-        id: a.id, title: a.title || `${a.brand || ""} ${a.model || ""}`.trim(),
-        year: a.year || "", color: a.color || "", city: a.city || "",
-        price: Number(a.priceUsd ?? a.price ?? 0),
-        priceUsd: Number(a.priceUsd ?? a.price ?? 0),
-        priceKgs: Number(a.priceKgs ?? usdToKgs(a.price ?? 0)),
-        currency: a.currency || "$",
-        photo: (a.photos && a.photos[0]) || PLACEHOLDER_IMG
-      };
-      saveChatCar();
-    }
-    function renderChatCarBanner() {
-      const banner = document.getElementById("chatCarBanner"); if (!banner) return;
-      if (!chatCar && allItems()[0]) setChatCarFromItem(allItems()[0]);
-      if (!chatCar) { banner.style.display = "none"; return; }
-      banner.style.display = "flex";
-      const { usdText, kgsText, primaryIsKgs } = formatPricePair(chatCar, true);
-      banner.innerHTML = `
-        <img src="${escapeHtml(chatCar.photo || PLACEHOLDER_IMG)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
-        <div class="chat-car-info">
-          <div class="chat-car-title">${escapeHtml(chatCar.title)}</div>
-          <div class="chat-car-sub">${escapeHtml(chatCar.year || "-")} г. • Цвет: ${escapeHtml(chatCar.color || "-")}${chatCar.city ? ` • ${escapeHtml(chatCar.city)}` : ""}</div>
-          <div class="chat-car-prices">
-            <span class="chat-car-usd">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</span>
-            <span class="chat-car-kgs">${primaryIsKgs ? `≈ ${usdText}` : kgsText}</span>
-          </div>
-        </div>
-      `;
-      banner.onclick = () => { if (chatCar && chatCar.id) openDetail(chatCar.id); };
-    }
-    function openChat(carId = null) {
-      if (carId !== null) { const item = findItem(carId); if (item) setChatCarFromItem(item); }
+    function openChat(carId) {
+      const a = findItem(carId);
+      if (a) chatCar = { id: a.id, title: a.title, year: a.year, color: a.color, city: a.city, priceUsd: a.priceUsd, photo: a.photos?.[0] || PLACEHOLDER_IMG };
       switchTab("tabChat");
     }
-
-    window.addEventListener("popstate", () => {
-      const lb = document.getElementById("lightbox");
-      const sheet = document.getElementById("sheetBackdrop");
-      const detail = document.getElementById("detailBackdrop");
-      if (lb.classList.contains("open")) { lb.classList.remove("open"); return; }
-      if (sheet.classList.contains("open")) { sheet.classList.remove("open"); return; }
-      if (detail.classList.contains("open")) { detail.classList.remove("open"); return; }
-      if (currentTab !== "tabHome") switchTab("tabHome", true);
-    });
-
+    function renderChat() {
+      const banner = document.getElementById("chatCarBanner");
+      if (!chatCar && allItems()[0]) chatCar = allItems()[0];
+      if (chatCar) {
+        const { usdText, kgsText } = formatPricePair(chatCar, true);
+        banner.innerHTML = `<img src="${escapeHtml(chatCar.photo || PLACEHOLDER_IMG)}" alt="" /><div class="chat-car-info"><div class="chat-car-title">${escapeHtml(chatCar.title)}</div><div class="chat-car-prices"><span class="chat-car-usd">${usdText}</span><span class="chat-car-kgs">${kgsText}</span></div></div>`;
+      }
+      document.getElementById("quickTexts").innerHTML = QUICK_TEXTS.map(t => `<button type="button" class="quick-btn">${escapeHtml(t)}</button>`).join("");
+      document.querySelectorAll(".quick-btn").forEach((b, i) => b.onclick = () => sendChatMessage(QUICK_TEXTS[i]));
+      renderChatLog();
+    }
     function sendChatMessage(text) {
       const clean = String(text || "").trim(); if (!clean) return;
       chatHistory.push({ id: Date.now() + Math.random(), role: chatRole, text: clean, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-      saveChatHistory(); renderChatLog();
-    }
-    function renderQuickTexts() {
-      const box = document.getElementById("quickTexts");
-      box.innerHTML = QUICK_TEXTS.map(t => `<button type="button" class="quick-btn">${escapeHtml(t)}</button>`).join("");
-      box.querySelectorAll(".quick-btn").forEach((btn, idx) => { btn.onclick = () => sendChatMessage(QUICK_TEXTS[idx]); });
+      saveState(); renderChatLog();
     }
     function renderChatLog() {
       const log = document.getElementById("chatLog");
-      if (!chatHistory.length) { log.innerHTML = `<div class="meta" style="text-align:center;padding:18px 8px;">SMS тарыхы бош. Төмөндөн жазыңыз.</div>`; return; }
-      log.innerHTML = chatHistory.map(m => {
-        const isBuyer = m.role === "buyer";
-        return `<div class="msg-row ${isBuyer ? "buyer" : "seller"}">${isBuyer ? `<button type="button" class="msg-del" data-del-msg="${m.id}">✕</button>` : ""}<div class="msg-bubble"><div class="msg-role">${isBuyer ? "Алуучу" : "Сатуучу"} • ${escapeHtml(m.time || "")}</div><div>${escapeHtml(m.text)}</div></div>${!isBuyer ? `<button type="button" class="msg-del" data-del-msg="${m.id}">✕</button>` : ""}</div>`;
-      }).join("");
-      log.querySelectorAll("[data-del-msg]").forEach(btn => {
-        btn.onclick = () => { chatHistory = chatHistory.filter(item => String(item.id) !== String(btn.dataset.delMsg)); saveChatHistory(); renderChatLog(); };
-      });
+      log.innerHTML = chatHistory.length ? chatHistory.map(m => `<div class="msg-row ${m.role}"><div class="msg-bubble"><div class="msg-role">${m.role === "buyer" ? "Алуучу" : "Сатуучу"} • ${escapeHtml(m.time)}</div><div>${escapeHtml(m.text)}</div></div></div>`).join("") : `<div class="meta" style="text-align:center;padding:18px;">SMS тарыхы бош.</div>`;
       log.scrollTop = log.scrollHeight;
-    }
-    function renderChat() {
-      document.querySelectorAll(".role-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.role === chatRole));
-      renderChatCarBanner(); renderQuickTexts(); renderChatLog();
     }
 
     document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-    document.querySelectorAll(".role-btn").forEach(btn => { btn.onclick = () => { chatRole = btn.dataset.role; renderChat(); }; });
-    document.getElementById("btnClearChat").onclick = () => {
-      if (!chatHistory.length) return;
-      if (confirm("Бүт чат тарыхын өчүрөсүзбү?")) { chatHistory = []; saveChatHistory(); renderChatLog(); }
-    };
-    document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const inp = document.getElementById("chatInput"); sendChatMessage(inp.value); inp.value = ""; inp.focus(); };
-
-    document.querySelectorAll("[data-feed]").forEach(p => p.onclick = () => { feedMode = p.dataset.feed; shownLimit = 18; document.querySelectorAll("[data-feed]").forEach(x => x.classList.toggle("active", x === p)); renderFeed(); });
-
-    const priceMinInput = document.getElementById("priceMinInput");
-    const priceMaxInput = document.getElementById("priceMaxInput");
-    function updateCurrencyLabels() {
-      const sym = filterCurrency === "USD" ? "$" : "сом";
-      document.querySelectorAll(".curr-unit").forEach(el => { el.textContent = sym; });
-      document.querySelectorAll(".curr-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.curr === filterCurrency));
-    }
-    function syncPriceFilter() {
-      const toUsd = v => filterCurrency === "USD" ? v : v / USD_TO_KGS;
-      minPriceUsd = priceMinInput.value.trim() === "" ? null : toUsd(Math.max(0, Number(priceMinInput.value.trim())));
-      maxPriceUsd = priceMaxInput.value.trim() === "" ? null : toUsd(Math.max(0, Number(priceMaxInput.value.trim())));
-      shownLimit = 18; renderFeed();
-    }
-    document.querySelectorAll(".curr-btn").forEach(btn => {
-      btn.onclick = () => {
-        const nextCurr = btn.dataset.curr; if (nextCurr === filterCurrency) return;
-        if (priceMinInput.value.trim() !== "") { const n = Number(priceMinInput.value.trim()); priceMinInput.value = nextCurr === "KGS" ? Math.round(n * USD_TO_KGS) : Math.round(n / USD_TO_KGS); }
-        if (priceMaxInput.value.trim() !== "") { const n = Number(priceMaxInput.value.trim()); priceMaxInput.value = nextCurr === "KGS" ? Math.round(n * USD_TO_KGS) : Math.round(n / USD_TO_KGS); }
-        filterCurrency = nextCurr; updateCurrencyLabels(); syncPriceFilter();
-      };
-    });
-    priceMinInput.addEventListener("input", syncPriceFilter);
-    priceMaxInput.addEventListener("input", syncPriceFilter);
-    document.getElementById("btnClearPrice").onclick = () => { priceMinInput.value = ""; priceMaxInput.value = ""; minPriceUsd = null; maxPriceUsd = null; shownLimit = 18; renderFeed(); };
-
-    const searchInput = document.getElementById("searchInput");
-    const clearBtn = document.getElementById("clearSearch");
-    const suggestBox = document.getElementById("suggestBox");
-    searchInput.addEventListener("input", () => {
-      searchQuery = searchInput.value; clearBtn.classList.toggle("show", Boolean(searchQuery));
-      const qNorm = normalizeSearchText(searchQuery);
-      if (!qNorm) { suggestBox.classList.remove("open"); renderFeed(); return; }
-      const matches = allItems().filter(a => matchesSearch(a, qNorm)).slice(0, 6);
-      suggestBox.innerHTML = matches.map(m => `<div class="suggest-item" data-id="${m.id}"><span>${escapeHtml(m.title)}</span><b>$${Number(m.priceUsd ?? m.price ?? 0).toLocaleString("ru-RU")}</b></div>`).join("");
-      suggestBox.classList.toggle("open", matches.length > 0);
-      suggestBox.querySelectorAll("[data-id]").forEach(el => el.onclick = () => { suggestBox.classList.remove("open"); openDetail(el.dataset.id); });
-      renderFeed();
-    });
-    clearBtn.onclick = () => { searchInput.value = ""; searchQuery = ""; clearBtn.classList.remove("show"); suggestBox.classList.remove("open"); renderFeed(); };
-    document.getElementById("btnResetFilters").onclick = () => {
-      selectedBrand = "all"; selectedModel = "all"; selectedYear = "all";
-      openDrawer = null; showMoreBrands = false; feedMode = "all"; searchQuery = ""; searchInput.value = "";
-      filterCurrency = "USD"; minPriceUsd = null; maxPriceUsd = null; priceMinInput.value = ""; priceMaxInput.value = "";
-      updateCurrencyLabels(); clearBtn.classList.remove("show"); shownLimit = 18;
-      document.querySelectorAll("[data-feed]").forEach((x, i) => x.classList.toggle("active", i === 0));
-      renderBrandPills(); renderModelPills(); renderYearPills(); updateFilterTrioUI(); renderFeed();
-    };
+    document.querySelectorAll(".role-btn").forEach(b => b.onclick = () => { chatRole = b.dataset.role; document.querySelectorAll(".role-btn").forEach(x => x.classList.toggle("active", x === b)); });
+    document.getElementById("btnClearChat").onclick = () => { chatHistory = []; saveState(); renderChatLog(); };
+    document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const inp = document.getElementById("chatInput"); sendChatMessage(inp.value); inp.value = ""; };
+    document.querySelectorAll("[data-feed]").forEach(p => p.onclick = () => { feedMode = p.dataset.feed; document.querySelectorAll("[data-feed]").forEach(x => x.classList.toggle("active", x === p)); renderFeed(); });
+    document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderFeed(); });
+    document.getElementById("btnResetFilters").onclick = () => { selectedBrand = selectedModel = selectedYear = "all"; searchQuery = ""; document.getElementById("searchInput").value = ""; renderBrandPills(); renderFeed(); };
     document.getElementById("btnLoadMore").onclick = () => { shownLimit += 18; renderFeed(); };
-
-    const postPhotosInput = document.getElementById("postPhotosInput");
-    document.getElementById("btnPickPhotos").onclick = () => postPhotosInput.click();
-    postPhotosInput.addEventListener("change", async e => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const room = Math.max(0, MAX_POST_PHOTOS - draftPhotos.length);
-      for (const file of files.slice(0, room)) {
-        try { draftPhotos.push(await compressImageFile(file)); } catch (err) { console.error(err); }
+    document.getElementById("btnPickPhotos").onclick = () => document.getElementById("postPhotosInput").click();
+    document.getElementById("postPhotosInput").onchange = async e => {
+      for (const f of Array.from(e.target.files || []).slice(0, MAX_POST_PHOTOS - draftPhotos.length)) {
+        const reader = new FileReader();
+        await new Promise(res => { reader.onload = () => { draftPhotos.push(reader.result); res(); }; reader.readAsDataURL(f); });
       }
-      e.target.value = ""; renderPostPhotoPreview();
-    });
-
-    document.getElementById("postForm").onsubmit = e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const brand = fd.get("brand") || "Toyota";
-      const model = fd.get("model") || "Custom";
-      const year = Number(fd.get("year") || 2022);
-      const rawPrice = Math.max(0, Number(fd.get("price") || 0));
-      const currCode = fd.get("priceCurrency") === "KGS" ? "KGS" : "USD";
-      const priceUsd = currCode === "KGS" ? Math.round(rawPrice / USD_TO_KGS) : rawPrice;
-      const priceKgs = currCode === "KGS" ? rawPrice : Math.round(rawPrice * USD_TO_KGS);
-      const fuel = fd.get("fuel") || "Бензин";
-      const mode = fuel.includes("Гибрид") || fuel.includes("Электро") ? "ev-hybrid"
-        : (fuel.includes("Газ") ? "lpg-gas" : "cars");
-      userAds.unshift({
-        id: Date.now(), brand, model, title: `${brand} ${model} ${year}`,
-        price: priceUsd, priceUsd, priceKgs, currency: currCode === "KGS" ? "сом" : "$",
-        year, steering: fd.get("steering") || "Левый", drive: fd.get("drive") || "FWD",
-        gearbox: fd.get("gearbox") || "Автомат", fuel, customs: "Растаможен",
-        city: fd.get("city") || "Бишкек", lat: 42.8746, lng: 74.5698,
-        mileage: Number(fd.get("mileage") || 0), engine: fd.get("engine") || "2.0",
-        condition: fd.get("condition") || "Отличное", bodyType: fd.get("bodyType") || "Седан",
-        color: fd.get("color") || "Белый", owners: fd.get("owners") || "1",
-        lpg: fd.get("lpg") || "Жок", dealType: fd.get("dealType") || "Наличные",
-        registration: "Кыргыз учёт", inspection: "Действителен", vinMask: "USER-POST",
-        features: fd.get("features") || "-", mode, sellerPhone: fd.get("sellerPhone") || "996555000111",
-        mine: true, desc: fd.get("desc"), photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0], PHOTO_POOL[1]]
-      });
-      saveState(); draftPhotos = []; renderPostPhotoPreview(); e.target.reset(); fillYearSelect(); syncPostPriceLabel();
-      switchTab("tabHome"); renderFeed();
+      document.getElementById("postPhotoPreview").innerHTML = draftPhotos.map(src => `<div class="photo-item"><img src="${src}" alt="" /></div>`).join("");
     };
-
-    document.getElementById("detailBackdrop").onclick = e => { if (e.target.id === "detailBackdrop") e.target.classList.remove("open"); };
+    document.getElementById("postForm").onsubmit = e => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const brand = fd.get("brand") || "Toyota", model = fd.get("model") || "Camry", year = Number(fd.get("year") || 2022);
+      const price = Math.max(0, Number(fd.get("price") || 0));
+      const isKgs = fd.get("priceCurrency") === "KGS";
+      userAds.unshift({ id: Date.now(), brand, model, title: `${brand} ${model} ${year}`, priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price, priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS), currency: isKgs ? "сом" : "$", year, city: fd.get("city") || "Бишкек", gearbox: fd.get("gearbox"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true, photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]] });
+      draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); fillYearSelect(); switchTab("tabHome"); renderFeed();
+    };
     document.getElementById("btnCloseSheet").onclick = () => document.getElementById("sheetBackdrop").classList.remove("open");
-    document.getElementById("sheetBackdrop").onclick = e => { if (e.target.id === "sheetBackdrop") e.target.classList.remove("open"); };
-    document.getElementById("lbZoomIn").onclick = () => { lbScale = Math.min(4, lbScale + 0.5); updateLightbox(); };
-    document.getElementById("lbZoomOut").onclick = () => { lbScale = Math.max(1, lbScale - 0.5); updateLightbox(); };
     document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
 
-    updateCurrencyLabels(); renderBrandPills(); renderModelPills(); renderYearPills(); renderPostPhotoPreview(); renderFeed(); renderChat();
+    syncAuthUI(); applyAuthState(); renderBrandPills(); renderModelPills(); renderYearPills(); renderFeed(); renderChat();
   </script>
 </body>
 </html>

@@ -4,23 +4,26 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SKA Market — Главная</title>
-  <meta name="theme-color" content="#16a34a" />
+  <meta name="theme-color" content="#111827" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <style>
     :root {
-      --bg: #f4f7f5;
+      --bg: #f3f4f6;
       --surface: #ffffff;
-      --soft: #eef5f0;
+      --soft: #f9fafb;
       --text: #111827;
       --muted: #6b7280;
+      --black: #111827;
+      --black-soft: #1f2937;
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-soft: #fef2f2;
       --green: #16a34a;
-      --green-dark: #15803d;
       --blue: #2563eb;
-      --danger: #dc2626;
       --border: #e5e7eb;
-      --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+      --shadow: 0 6px 20px rgba(17, 24, 39, 0.07);
     }
     * { box-sizing: border-box; }
     body {
@@ -39,18 +42,18 @@
     /* Topbar & Search */
     .topbar {
       position: sticky; top: 0; z-index: 25;
-      background: rgba(244, 247, 245, 0.96); backdrop-filter: blur(8px);
+      background: rgba(243, 244, 246, 0.96); backdrop-filter: blur(8px);
       padding: 8px 0; display: grid; gap: 8px;
     }
     body.chat-only .topbar,
     body.fav-only .topbar,
     body.post-only .topbar { display: none; }
 
-    .search-row { display: flex; gap: 10px; align-items: center; }
+    .search-row { display: flex; gap: 8px; align-items: center; }
     .search-wrap { position: relative; flex: 1; }
     .search-box {
       display: flex; align-items: center; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border);
+      background: var(--surface); border: 1.5px solid #d1d5db;
       border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow);
     }
     .search-box input {
@@ -58,7 +61,7 @@
       font-size: 15px; color: var(--text); padding: 0;
     }
     .clear-btn {
-      border: 0; background: #eef2f0; color: var(--muted); border-radius: 999px;
+      border: 0; background: #e5e7eb; color: var(--text); border-radius: 999px;
       width: 24px; height: 24px; font-size: 12px; cursor: pointer; display: none;
     }
     .clear-btn.show { display: inline-grid; place-items: center; }
@@ -73,82 +76,80 @@
       cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 14px;
     }
     .suggest-item:last-child { border-bottom: 0; }
-    .suggest-item:hover { background: var(--soft); }
+    .suggest-item:hover { background: var(--red-soft); }
 
     /* Stats */
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 12px; box-shadow: var(--shadow);
+      padding: 9px 11px; box-shadow: var(--shadow);
+      border-top: 3px solid var(--black);
     }
-    .stat b { font-size: 15px; display: block; }
+    .stat b { font-size: 15px; display: block; color: var(--black); }
     .stat span { font-size: 11px; color: var(--muted); }
 
-    /* Brands Accordion */
-    .brand-bar {
+    /* 3-in-a-row Filter Accordion (Марка | Модель | Год) */
+    .filter-trio {
       display: grid;
       gap: 8px;
     }
-    .brand-bar-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .filter-trio-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
     }
-    .brand-toggle-btn {
-      border: 2px solid var(--green);
-      background: var(--green);
+    .trio-btn {
+      border: 2px solid var(--black);
+      background: linear-gradient(135deg, var(--black) 0%, #262626 65%, var(--red-dark) 100%);
       color: #fff;
-      border-radius: 999px;
-      min-height: 42px;
-      padding: 8px 16px;
-      font-size: 14px;
+      border-radius: 13px;
+      min-height: 44px;
+      padding: 7px 9px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+      justify-content: space-between;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.22);
+      transition: transform 0.08s ease, box-shadow 0.15s ease;
     }
-    .brand-toggle-btn.closed {
+    .trio-btn:active { transform: scale(0.97); }
+    .trio-btn.closed {
       background: var(--surface);
-      color: var(--green-dark);
+      color: var(--black);
+      border-color: var(--black);
       box-shadow: var(--shadow);
     }
-    .brand-active-badge {
-      background: var(--soft);
-      border: 1px solid var(--green);
-      color: var(--green-dark);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .trio-btn.has-value {
+      border-color: var(--red);
+      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
+      color: #fff;
     }
-    .brand-active-badge button {
-      border: 0;
-      background: transparent;
-      color: var(--danger);
-      font-weight: 900;
-      cursor: pointer;
-      padding: 0 2px;
-      font-size: 14px;
+    .trio-btn .trio-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .brand-drawer {
+    .trio-btn .trio-arrow {
+      flex: 0 0 auto;
+      font-size: 11px;
+      opacity: 0.9;
+    }
+    .filter-drawer {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 2px solid var(--black);
       border-radius: 14px;
       padding: 10px;
       box-shadow: var(--shadow);
-      max-height: 260px;
+      max-height: 240px;
       overflow-y: auto;
     }
-    .brand-drawer.collapsed {
+    .filter-drawer.collapsed {
       display: none;
     }
 
@@ -163,13 +164,16 @@
     }
     .pill:active { transform: scale(0.97); }
     .pill.active {
-      background: var(--green); color: #fff; border-color: var(--green-dark);
-      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22); font-weight: 700;
+      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
+      color: #fff;
+      border-color: var(--black);
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.28);
+      font-weight: 700;
     }
     .pill-more {
-      border-color: var(--blue);
-      color: var(--blue);
-      background: #eff6ff;
+      border-color: var(--red);
+      color: var(--red-dark);
+      background: var(--red-soft);
       font-weight: 700;
     }
 
@@ -179,30 +183,31 @@
       flex-wrap: wrap; padding: 2px 2px;
     }
     .home-strip-title {
-      font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em;
+      font-size: 14px; font-weight: 800; color: var(--black); letter-spacing: 0.01em;
     }
 
     /* Price Range Filter */
     .price-bar {
       display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; align-items: center;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); border: 1.5px solid #d1d5db; border-radius: 14px;
       padding: 7px 9px; box-shadow: var(--shadow);
     }
     .price-field {
       display: flex; align-items: center; gap: 5px;
       background: var(--soft); border-radius: 10px; padding: 6px 8px;
+      border: 1px solid var(--border);
     }
     .price-field span { font-size: 12px; color: var(--muted); white-space: nowrap; }
     .price-field input {
       width: 100%; border: 0; outline: none; background: transparent;
       font-size: 13px; color: var(--text); min-width: 0;
     }
-    .curr-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .curr-toggle { display: inline-flex; border: 1.5px solid var(--black); border-radius: 10px; overflow: hidden; }
     .curr-btn {
-      border: 0; background: var(--surface); color: var(--text); padding: 6px 8px;
-      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      border: 0; background: var(--surface); color: var(--black); padding: 6px 8px;
+      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
-    .curr-btn.active { background: var(--green); color: #fff; }
+    .curr-btn.active { background: var(--red); color: #fff; }
 
     /* Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
@@ -219,7 +224,7 @@
     .card-body { padding: 12px; display: grid; gap: 6px; flex: 1; }
     .title { font-weight: 700; font-size: 15px; }
     .price-block { display: grid; gap: 1px; }
-    .price { font-weight: 800; color: var(--green-dark); font-size: 16px; }
+    .price { font-weight: 800; color: var(--red-dark); font-size: 16px; }
     .price-kgs { font-size: 12px; font-weight: 600; color: var(--muted); }
     .meta { font-size: 12px; color: var(--muted); }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 4px; }
@@ -246,20 +251,27 @@
     }
     .fav-body { padding: 6px 7px; display: grid; gap: 2px; }
     .fav-title { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fav-price { font-size: 11px; font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fav-price { font-size: 11px; font-weight: 800; color: var(--red-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fav-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Buttons */
+    /* Buttons (Кызыл + Кара логотип стилинде) */
     .btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 600;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--black);
+      border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 700;
       cursor: pointer; text-align: center; text-decoration: none; display: inline-flex;
       align-items: center; justify-content: center; gap: 6px;
     }
     .btn.sm { padding: 6px 10px; font-size: 12px; }
-    .btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
-    .btn.blue { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
+      color: #fff; border-color: var(--black);
+    }
+    .btn.blue {
+      background: var(--black); color: #fff; border-color: var(--black);
+    }
+    .btn.danger {
+      background: var(--red); color: #fff; border-color: var(--red-dark);
+    }
 
     /* Sections & Tabs */
     .section { display: none; gap: 12px; }
@@ -306,56 +318,56 @@
     .chat-car-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-car-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-car-prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-    .chat-car-usd { font-size: 13px; font-weight: 800; color: var(--green-dark); }
+    .chat-car-usd { font-size: 13px; font-weight: 800; color: var(--red-dark); }
     .chat-car-kgs { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    .role-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .role-switch { display: inline-flex; border: 1.5px solid var(--black); border-radius: 10px; overflow: hidden; }
     .role-btn {
-      border: 0; background: var(--surface); color: var(--text); padding: 7px 12px;
+      border: 0; background: var(--surface); color: var(--black); padding: 7px 12px;
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .role-btn.active { background: var(--green); color: #fff; }
+    .role-btn.active { background: var(--black); color: #fff; }
     .chat-log { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 4px 2px; min-height: 0; }
     .msg-row { display: flex; align-items: flex-start; gap: 6px; }
     .msg-row.buyer { justify-content: flex-end; }
     .msg-row.seller { justify-content: flex-start; }
     .msg-bubble { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; word-break: break-word; }
-    .msg-row.buyer .msg-bubble { background: #dcfce7; color: #052e16; }
+    .msg-row.buyer .msg-bubble { background: var(--black); color: #fff; }
     .msg-row.seller .msg-bubble { background: #f1f5f9; color: #0f172a; }
-    .msg-role { font-size: 10px; opacity: 0.65; margin-bottom: 2px; font-weight: 700; }
+    .msg-role { font-size: 10px; opacity: 0.72; margin-bottom: 2px; font-weight: 700; }
     .msg-del { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; padding: 4px; border-radius: 8px; line-height: 1; }
-    .msg-del:hover { background: #fee2e2; color: var(--danger); }
+    .msg-del:hover { background: #fee2e2; color: var(--red); }
     .quick-texts { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .quick-texts::-webkit-scrollbar { display: none; }
     .quick-btn { border: 1px solid var(--border); background: var(--soft); color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer; }
-    .quick-btn:hover { border-color: var(--green); }
+    .quick-btn:hover { border-color: var(--red); }
     .chat-form { display: flex; gap: 8px; }
     .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 15px; outline: none; background: #fff; }
 
     /* Photo uploader */
     .photo-box {
-      border: 1.5px dashed #9ca3af; border-radius: 14px; padding: 12px;
+      border: 1.5px dashed var(--black); border-radius: 14px; padding: 12px;
       background: var(--soft); display: grid; gap: 10px;
     }
     .photo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
     .photo-item { position: relative; aspect-ratio: 4/3; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
     .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .photo-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: 0; border-radius: 999px; background: rgba(17,24,39,0.78); color: #fff; font-size: 11px; cursor: pointer; display: grid; place-items: center; }
-    .photo-badge { position: absolute; left: 4px; bottom: 4px; background: rgba(22,163,74,0.92); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 999px; }
+    .photo-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: 0; border-radius: 999px; background: rgba(17,24,39,0.85); color: #fff; font-size: 11px; cursor: pointer; display: grid; place-items: center; }
+    .photo-badge { position: absolute; left: 4px; bottom: 4px; background: var(--red); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 999px; }
 
     /* Bottom nav */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: var(--surface); border-top: 1px solid var(--border);
+      background: var(--black); border-top: 2px solid var(--red);
       display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px; height: 64px;
     }
-    .nav-btn { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 4px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; gap: 2px; }
-    .nav-btn.active { color: var(--green-dark); background: var(--soft); font-weight: 700; }
-    .nav-logo { width: 22px; height: 22px; object-fit: contain; border-radius: 6px; display: block; }
+    .nav-btn { border: 0; background: transparent; color: #d1d5db; font-size: 12px; padding: 4px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; gap: 2px; }
+    .nav-btn.active { color: #fff; background: linear-gradient(135deg, var(--red) 0%, #7f1d1d 100%); font-weight: 800; }
+    .nav-logo { width: 22px; height: 22px; object-fit: contain; border-radius: 6px; display: block; background: #000; }
 
     /* Detail Modal */
-    .backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.65); overflow-y: auto; padding: 12px; }
+    .backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.72); overflow-y: auto; padding: 12px; }
     .backdrop.open { display: block; }
     .modal { max-width: 760px; margin: 12px auto; background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 12px; }
     .detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -363,11 +375,11 @@
     .detail-toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
     .gallery-stage { position: relative; border-radius: 14px; overflow: hidden; background: #111827; aspect-ratio: 16/10; }
     .gallery-main { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
-    .gallery-chip { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,0.65); color: #fff; font-size: 12px; padding: 5px 9px; border-radius: 999px; }
+    .gallery-chip { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,0.72); color: #fff; font-size: 12px; padding: 5px 9px; border-radius: 999px; }
     .zoom-btn { position: absolute; right: 10px; bottom: 10px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.92); padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .gallery-thumb { width: 76px; height: 52px; object-fit: cover; border-radius: 10px; border: 2px solid transparent; cursor: pointer; flex: 0 0 auto; }
-    .gallery-thumb.active { border-color: var(--green); }
+    .gallery-thumb.active { border-color: var(--red); }
     .info-box, .more-panel { background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; gap: 10px; }
     .info-box { display: none; }
     .info-box.open { display: grid; }
@@ -377,7 +389,7 @@
     @media (max-width: 520px) { .detail-grid { grid-template-columns: 1fr; } }
     .detail-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
     .detail-card span { display: block; font-size: 11px; color: var(--muted); }
-    .more-section-title { font-size: 12px; font-weight: 700; color: var(--green-dark); margin-top: 4px; }
+    .more-section-title { font-size: 12px; font-weight: 700; color: var(--red-dark); margin-top: 4px; }
     .desc-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.45; color: var(--text); }
     .action-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     @media (max-width: 600px) { .action-3 { grid-template-columns: 1fr; } }
@@ -396,12 +408,12 @@
         <div class="search-wrap">
           <div class="search-box">
             <span>🔎</span>
-            <input id="searchInput" type="search" placeholder="Марка (тайота, хонда, lexus, byd)..." autocomplete="off" />
+            <input id="searchInput" type="search" placeholder="Марка (ауди, мерс, toyota, byd)..." autocomplete="off" />
             <button id="clearSearch" class="clear-btn" type="button">✕</button>
           </div>
           <div id="suggestBox" class="suggest-box"></div>
         </div>
-        <button id="btnResetFilters" class="btn sm" type="button">Сброс</button>
+        <button id="btnResetFilters" class="btn danger sm" type="button">Сброс</button>
       </div>
 
       <div class="stats">
@@ -410,18 +422,26 @@
         <div class="stat"><b id="statShown">0</b><span>Показано</span></div>
       </div>
 
-      <div class="brand-bar">
-        <div class="brand-bar-head">
-          <button type="button" id="btnToggleBrands" class="brand-toggle-btn closed">
-            <span>Все марки</span>
-            <span id="brandToggleArrow">▾</span>
+      <!-- 3 катарлаш ачылып-жабылма фильтр: Все марки | Все модели | Годы -->
+      <div class="filter-trio">
+        <div class="filter-trio-row">
+          <button type="button" id="btnToggleBrands" class="trio-btn closed">
+            <span class="trio-label" id="brandBtnLabel">Все марки</span>
+            <span class="trio-arrow" id="brandToggleArrow">▾</span>
           </button>
-          <span id="selectedBrandBadge" class="brand-active-badge" style="display:none;">
-            <span id="selectedBrandText"></span>
-            <button type="button" id="btnClearBrand" title="Сбросить марку">✕</button>
-          </span>
+          <button type="button" id="btnToggleModels" class="trio-btn closed">
+            <span class="trio-label" id="modelBtnLabel">Все модели</span>
+            <span class="trio-arrow" id="modelToggleArrow">▾</span>
+          </button>
+          <button type="button" id="btnToggleYears" class="trio-btn closed">
+            <span class="trio-label" id="yearBtnLabel">Годы</span>
+            <span class="trio-arrow" id="yearToggleArrow">▾</span>
+          </button>
         </div>
-        <div id="brandPills" class="brand-drawer collapsed"></div>
+
+        <div id="brandPills" class="filter-drawer collapsed"></div>
+        <div id="modelPills" class="filter-drawer collapsed"></div>
+        <div id="yearPills" class="filter-drawer collapsed"></div>
       </div>
 
       <div class="price-bar" aria-label="Фильтр по цене">
@@ -454,7 +474,7 @@
       </div>
 
       <div id="listings" class="grid"></div>
-      <button id="btnLoadMore" class="btn" type="button">Показать ещё</button>
+      <button id="btnLoadMore" class="btn primary" type="button">Показать ещё</button>
     </section>
 
     <section id="tabFav" class="section">
@@ -558,57 +578,25 @@
             <select name="color">
               <option value="Белый" selected>Белый</option>
               <option value="Белый перламутр">Белый перламутр</option>
-              <option value="Снежно-белый">Снежно-белый</option>
-              <option value="Молочный">Молочный</option>
-              <option value="Кремовый">Кремовый</option>
-              <option value="Слоновая кость">Слоновая кость</option>
               <option value="Чёрный">Чёрный</option>
               <option value="Чёрный металлик">Чёрный металлик</option>
-              <option value="Угольный">Угольный</option>
               <option value="Серебристый">Серебристый</option>
-              <option value="Серебристый металлик">Серебристый металлик</option>
               <option value="Серый">Серый</option>
-              <option value="Тёмно-серый">Тёмно-серый</option>
-              <option value="Светло-серый">Светло-серый</option>
               <option value="Графитовый">Графитовый</option>
               <option value="Мокрый асфальт">Мокрый асфальт</option>
               <option value="Синий">Синий</option>
-              <option value="Тёмно-синий">Тёмно-синий</option>
-              <option value="Светло-синий">Светло-синий</option>
               <option value="Голубой">Голубой</option>
-              <option value="Бирюзовый">Бирюзовый</option>
-              <option value="Аквамарин">Аквамарин</option>
               <option value="Красный">Красный</option>
-              <option value="Тёмно-красный">Тёмно-красный</option>
               <option value="Бордовый">Бордовый</option>
               <option value="Вишнёвый">Вишнёвый</option>
-              <option value="Рубиновый">Рубиновый</option>
-              <option value="Коралловый">Коралловый</option>
               <option value="Коричневый">Коричневый</option>
-              <option value="Тёмно-коричневый">Тёмно-коричневый</option>
-              <option value="Шоколадный">Шоколадный</option>
-              <option value="Кофейный">Кофейный</option>
               <option value="Бежевый">Бежевый</option>
-              <option value="Песочный">Песочный</option>
               <option value="Золотистый">Золотистый</option>
               <option value="Жёлтый">Жёлтый</option>
-              <option value="Лимонный">Лимонный</option>
-              <option value="Горчичный">Горчичный</option>
               <option value="Оранжевый">Оранжевый</option>
-              <option value="Медный">Медный</option>
               <option value="Зелёный">Зелёный</option>
-              <option value="Тёмно-зелёный">Тёмно-зелёный</option>
-              <option value="Салатовый">Салатовый</option>
-              <option value="Изумрудный">Изумрудный</option>
-              <option value="Оливковый">Оливковый</option>
               <option value="Хаки">Хаки</option>
               <option value="Фиолетовый">Фиолетовый</option>
-              <option value="Сиреневый">Сиреневый</option>
-              <option value="Лиловый">Лиловый</option>
-              <option value="Розовый">Розовый</option>
-              <option value="Бронзовый">Бронзовый</option>
-              <option value="Металлик">Металлик</option>
-              <option value="Хром">Хром</option>
             </select>
           </div>
 
@@ -725,7 +713,7 @@
       <img class="nav-logo" id="navLogoImg" src="icon-192.png" alt="SKA" />
       <span>Главная</span>
     </button>
-    <button class="nav-btn" data-tab="tabFav">💚<span>Избранное</span></button>
+    <button class="nav-btn" data-tab="tabFav">❤️<span>Избранное</span></button>
     <button class="nav-btn" data-tab="tabPost">➕<span>Подать</span></button>
     <button class="nav-btn" data-tab="tabChat">💬<span>Чат</span></button>
   </nav>
@@ -763,125 +751,125 @@
       "Обмен каралабы?"
     ];
     const LOGO_FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="36" fill="#ffffff" stroke="#16a34a" stroke-width="8"/><text x="96" y="114" text-anchor="middle" fill="#111827" font-size="60" font-weight="900" font-family="sans-serif">SKA</text></svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="36" fill="#000000" stroke="#dc2626" stroke-width="10"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-size="60" font-weight="900" font-family="sans-serif">SKA</text></svg>`
     );
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-size="28" font-family="sans-serif">SKA Market</text></svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#111827"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#dc2626" font-size="34" font-weight="900" font-family="sans-serif">SKA Market</text></svg>`
     );
 
     const navLogoEl = document.getElementById("navLogoImg");
     if (navLogoEl) navLogoEl.addEventListener("error", () => { navLogoEl.src = LOGO_FALLBACK_IMG; }, { once: true });
 
-    // Кыргызстанда популярдуу маркалар (негизги тизме)
+    // Кыргызстанда популярдуу маркалар жана алардын толук моделдери
     const POPULAR_BRANDS = [
-      { id: "Toyota", label: "Toyota", models: ["Camry", "RAV4", "Prius", "Alphard", "Corolla", "Land Cruiser"] },
-      { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "Civic", "Accord", "CR-V", "Odyssey"] },
-      { id: "Lexus", label: "Lexus", models: ["RX350", "ES250", "LX570", "GX460", "NX300"] },
-      { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["E-Class", "W124", "S-Class", "Vito", "GLE", "C-Class"] },
-      { id: "BMW", label: "BMW", models: ["X5", "5 Series", "3 Series", "7 Series", "X6"] },
-      { id: "Audi", label: "Audi", models: ["A6", "A4", "Q7", "100", "Q5"] },
-      { id: "Volkswagen", label: "Volkswagen", models: ["Passat", "Golf", "Touareg", "Polo", "Tiguan"] },
-      { id: "Hyundai", label: "Hyundai", models: ["Sonata", "Elantra", "Tucson", "Santa Fe", "Avante"] },
-      { id: "Kia", label: "Kia", models: ["K5", "Morning", "Sportage", "Sorento", "Optima", "Rio"] },
-      { id: "Nissan", label: "Nissan", models: ["Serena", "X-Trail", "Note", "Teana", "Qashqai"] },
-      { id: "Mazda", label: "Mazda", models: ["Demio", "Mazda6", "CX-5", "MPV", "Premacy"] },
-      { id: "Subaru", label: "Subaru", models: ["Forester", "Outback", "Legacy", "Impreza", "XV"] },
-      { id: "Mitsubishi", label: "Mitsubishi", models: ["Pajero", "Outlander", "Lancer", "Delica", "ASX"] },
-      { id: "Suzuki", label: "Suzuki", models: ["Swift", "Jimny", "Vitara", "SX4", "Alto"] },
-      { id: "Chevrolet", label: "Chevrolet", models: ["Cobalt", "Lacetti", "Cruze", "Malibu", "Nexia"] },
-      { id: "Daewoo", label: "Daewoo", models: ["Matiz", "Nexia", "Lacetti", "Gentra", "Tico"] },
-      { id: "Ravon", label: "Ravon", models: ["R3", "R4", "R2", "Gentra"] },
-      { id: "Lada", label: "Lada (ВАЗ)", models: ["Vesta", "Granta", "Priora", "Niva", "2107"] },
-      { id: "Skoda", label: "Skoda", models: ["Octavia", "Rapid", "Superb", "Kodiaq"] },
-      { id: "Ford", label: "Ford", models: ["Focus", "Transit", "Fusion", "Explorer", "Escape"] },
-      { id: "Volvo", label: "Volvo", models: ["XC90", "XC60", "S60", "S80"] },
-      { id: "Porsche", label: "Porsche", models: ["Cayenne", "Macan", "Panamera"] },
-      { id: "Land Rover", label: "Land Rover", models: ["Range Rover", "Discovery", "Evoque"] },
-      { id: "Jeep", label: "Jeep", models: ["Grand Cherokee", "Wrangler", "Compass"] },
-      { id: "BYD", label: "BYD", models: ["Song Plus", "e2", "Han", "Qin Plus", "Yuan Plus"] },
-      { id: "Geely", label: "Geely", models: ["Monjaro", "Coolray", "Tugella", "Atlas"] },
-      { id: "Chery", label: "Chery", models: ["Tiggo 7 Pro", "Tiggo 8", "Arrizo 8"] },
-      { id: "Haval", label: "Haval", models: ["Jolion", "F7", "H6", "Dargo"] },
-      { id: "Li Auto", label: "Li Auto (Lixiang)", models: ["L7", "L8", "L9", "L6"] },
-      { id: "Zeekr", label: "Zeekr", models: ["001", "007", "X", "009"] },
-      { id: "Changan", label: "Changan", models: ["UNI-K", "UNI-V", "CS55 Plus", "Eado"] },
-      { id: "Hongqi", label: "Hongqi", models: ["E-QM5", "H5", "HS5"] },
-      { id: "Dongfeng", label: "Dongfeng", models: ["E70", "Shine", "Aeolus", "Rich"] },
-      { id: "Aion", label: "Aion", models: ["S", "Y", "V"] }
+      { id: "Toyota", label: "Toyota", models: ["Camry", "Corolla", "RAV4", "Prius", "Alphard", "Vellfire", "Land Cruiser 200", "Land Cruiser 300", "Land Cruiser Prado", "Highlander", "Estima", "Wish", "Noah", "Voxy", "Avensis", "Yaris", "Harrier", "Aqua", "C-HR", "Fortuner", "Hilux", "Sequoia", "Tundra", "Sienna", "4Runner", "Mark II", "Chaser", "Allion", "Premio", "Ist", "Vitz", "Passo", "Fielder", "Crown"] },
+      { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "Odyssey", "CR-V", "Accord", "Civic", "HR-V", "Pilot", "Insight", "Stream", "Edix", "Freed", "Elysion", "Shuttle", "Vezel", "CR-Z", "Jazz", "Legend", "Inspire", "Crossroad", "Element", "Ridgeline"] },
+      { id: "Lexus", label: "Lexus", models: ["RX350", "RX300", "RX330", "RX400h", "RX450h", "ES250", "ES300", "ES350", "LX570", "LX470", "LX600", "GX460", "GX470", "NX200t", "NX300", "IS250", "IS300", "GS300", "GS350", "LS460", "LS500", "UX250h", "CT200h"] },
+      { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["W124", "W140", "W201 (190)", "W202", "W203", "W204", "W205", "W206", "W210", "W211", "W212", "W213", "W214", "W220", "W221", "W222", "W223", "A-Class", "B-Class", "C-Class", "CLA", "CLS", "E-Class", "S-Class", "G-Class (Gelandewagen)", "GLA", "GLB", "GLC", "GLE", "GLS", "GL-Class", "ML-Class", "Vito", "Viano", "V-Class", "Sprinter", "SLK", "CLK", "AMG GT", "EQE", "EQS"] },
+      { id: "BMW", label: "BMW", models: ["1 Series", "2 Series", "3 Series (E36)", "3 Series (E46)", "3 Series (E90)", "3 Series (F30)", "3 Series (G20)", "4 Series", "5 Series (E34)", "5 Series (E39)", "5 Series (E60)", "5 Series (F10)", "5 Series (G30)", "6 Series", "7 Series (E38)", "7 Series (E65)", "7 Series (F01)", "7 Series (G11)", "8 Series", "X1", "X2", "X3", "X4", "X5 (E53)", "X5 (E70)", "X5 (F15)", "X5 (G05)", "X6", "X7", "M3", "M4", "M5", "iX", "i4", "i7", "Z4"] },
+      { id: "Audi", label: "Audi", models: ["80", "90", "100 (C3)", "100 (C4)", "A1", "A2", "A3", "A4 (B5)", "A4 (B6)", "A4 (B7)", "A4 (B8)", "A4 (B9)", "A5", "A6 (C4)", "A6 (C5)", "A6 (C6)", "A6 (C7)", "A6 (C8)", "A7", "A8 (D2)", "A8 (D3)", "A8 (D4)", "A8 (D5)", "Q2", "Q3", "Q5", "Q7", "Q8", "TT", "R8", "Allroad", "S4", "S6", "S8", "RS6", "RS7", "e-tron", "Q4 e-tron"] },
+      { id: "Volkswagen", label: "Volkswagen", models: ["Golf", "Passat B3", "Passat B4", "Passat B5", "Passat B6", "Passat B7", "Passat B8", "Jetta", "Polo", "Tiguan", "Touareg", "Sharan", "Touran", "Caddy", "Transporter T4", "Transporter T5", "Transporter T6", "Multivan", "Caravelle", "Crafter", "Arteon", "ID.4", "ID.6", "Teramont", "Taos", "Ventо", "Bora", "Scirocco"] },
+      { id: "Hyundai", label: "Hyundai", models: ["Sonata", "Elantra", "Avante", "Tucson", "Santa Fe", "Palisade", "Accent", "Solaris", "Getz", "Grandeur", "Azera", "Genesis", "i20", "i30", "i40", "ix35", "Kona", "Creta", "Venue", "Staria", "Starex", "Porter", "Ioniq 5", "Ioniq 6"] },
+      { id: "Kia", label: "Kia", models: ["K5", "K7", "K8", "K9", "Optima", "Morning", "Picanto", "Rio", "Cerato", "Forte", "Ceed", "Sportage", "Sorento", "Mohave", "Carnival", "Seltos", "Soul", "Stinger", "Niro", "EV6", "EV9", "Bongo"] },
+      { id: "Nissan", label: "Nissan", models: ["Serena", "X-Trail", "Note", "Teana", "Qashqai", "Tiida", "Juke", "Murano", "Pathfinder", "Patrol", "Maxima", "Almera", "Primera", "Sunny", "Wingroad", "AD", "Cube", "March", "Leaf", "Elgrand", "Presage", "Navara", "GT-R", "Skyline", "Cefiro"] },
+      { id: "Mazda", label: "Mazda", models: ["Demio", "Mazda2", "Mazda3", "Mazda6", "626", "323", "CX-3", "CX-5", "CX-7", "CX-9", "CX-30", "CX-50", "MPV", "Premacy", "Biante", "Tribute", "Atenza", "Axela", "MX-5", "BT-50"] },
+      { id: "Subaru", label: "Subaru", models: ["Forester", "Outback", "Legacy", "Impreza", "XV", "Crosstrek", "Exiga", "Levorg", "Tribeca", "WRX", "WRX STI", "BRZ", "Baja", "Ascent"] },
+      { id: "Mitsubishi", label: "Mitsubishi", models: ["Pajero", "Pajero Sport", "Pajero Mini", "Outlander", "Lancer", "Delica", "ASX", "Eclipse Cross", "Galant", "Colt", "Grandis", "L200", "Montero", "Montero Sport", "Carisma", "Space Star"] },
+      { id: "Suzuki", label: "Suzuki", models: ["Swift", "Jimny", "Vitara", "Grand Vitara", "SX4", "Alto", "Wagon R", "Solio", "Ignis", "Baleno", "Liana", "Escudo"] },
+      { id: "Chevrolet", label: "Chevrolet", models: ["Cobalt", "Lacetti", "Cruze", "Malibu", "Nexia", "Spark", "Aveo", "Captiva", "Tracker", "Equinox", "Tahoe", "Suburban", "Orlando", "Epica", "Niva", "Damas", "Labo", "Camaro"] },
+      { id: "Daewoo", label: "Daewoo", models: ["Matiz", "Nexia", "Lacetti", "Gentra", "Tico", "Damas", "Labo", "Lanos", "Nubira", "Leganza", "Espero", "Tosca"] },
+      { id: "Ravon", label: "Ravon", models: ["R2", "R3 (Nexia)", "R4", "Gentra"] },
+      { id: "Lada", label: "Lada (ВАЗ)", models: ["Vesta", "Granta", "Priora", "Kalina", "Niva 4x4", "Niva Travel", "Largus", "2101", "2106", "2107", "2108", "2109", "21099", "2110", "2112", "2114", "2115", "XRAY"] },
+      { id: "Skoda", label: "Skoda", models: ["Octavia", "Rapid", "Superb", "Kodiaq", "Karoq", "Fabia", "Yeti", "Kamiq", "Scala"] },
+      { id: "Ford", label: "Ford", models: ["Focus", "Transit", "Fusion", "Mondeo", "Fiesta", "Escape", "Explorer", "Edge", "Kuga", "Ranger", "F-150", "Mustang", "Expedition", "EcoSport"] },
+      { id: "Volvo", label: "Volvo", models: ["XC90", "XC60", "XC40", "S60", "S80", "S90", "V60", "V70", "V90", "850", "740", "940"] },
+      { id: "Porsche", label: "Porsche", models: ["Cayenne", "Macan", "Panamera", "911", "Taycan", "Boxster", "Cayman"] },
+      { id: "Land Rover", label: "Land Rover", models: ["Range Rover", "Range Rover Sport", "Range Rover Velar", "Range Rover Evoque", "Discovery", "Discovery Sport", "Defender", "Freelander"] },
+      { id: "Jeep", label: "Jeep", models: ["Grand Cherokee", "Cherokee", "Wrangler", "Compass", "Renegade", "Commander", "Patriot", "Gladiator"] },
+      { id: "BYD", label: "BYD", models: ["e2", "Song Plus", "Song Pro", "Han", "Tang", "Qin Plus", "Qin L", "Yuan Plus", "Yuan Up", "Dolphin", "Seal", "Destroyer 05", "Frigate 07", "Seagull", "Denza D9"] },
+      { id: "Geely", label: "Geely", models: ["Monjaro", "Coolray", "Tugella", "Atlas", "Atlas Pro", "Emgrand", "Okavango", "Preface", "Geometry C", "EX5"] },
+      { id: "Chery", label: "Chery", models: ["Tiggo 4 Pro", "Tiggo 7 Pro", "Tiggo 8 Pro", "Arrizo 8", "Arrizo 5", "Tiggo 2"] },
+      { id: "Haval", label: "Haval", models: ["Jolion", "F7", "F7x", "H6", "H9", "Dargo", "M6"] },
+      { id: "Li Auto", label: "Li Auto (Lixiang)", models: ["L6", "L7", "L8", "L9", "Mega", "ONE"] },
+      { id: "Zeekr", label: "Zeekr", models: ["001", "007", "009", "X", "7X", "Mix"] },
+      { id: "Changan", label: "Changan", models: ["UNI-K", "UNI-V", "UNI-T", "CS55 Plus", "CS75 Plus", "CS35 Plus", "Eado", "Alsvin", "Hunter"] },
+      { id: "Hongqi", label: "Hongqi", models: ["E-QM5", "H5", "H9", "HS5", "E-HS9"] },
+      { id: "Dongfeng", label: "Dongfeng", models: ["E70", "Shine", "Shine Max", "Aeolus", "Rich 6", "Huge", "Mage", "Nammi"] },
+      { id: "Aion", label: "Aion", models: ["S", "S Plus", "Y", "Y Plus", "V", "LX", "Hyper GT"] }
     ];
 
-    // «Ещё» баскычын басканда чыгуучу калган бардык маркалар
     const MORE_BRANDS = [
-      { id: "Opel", label: "Opel", models: ["Astra", "Zafira", "Vectra", "Omega"] },
-      { id: "Peugeot", label: "Peugeot", models: ["308", "408", "Partner", "3008"] },
-      { id: "Renault", label: "Renault", models: ["Logan", "Duster", "Sandero", "Kaptur"] },
-      { id: "Citroen", label: "Citroen", models: ["C4", "Berlingo", "C5"] },
-      { id: "Fiat", label: "Fiat", models: ["Ducato", "Doblo", "500"] },
-      { id: "Alfa Romeo", label: "Alfa Romeo", models: ["Giulia", "Stelvio", "159"] },
-      { id: "Seat", label: "Seat", models: ["Leon", "Ibiza", "Ateca"] },
-      { id: "Infiniti", label: "Infiniti", models: ["QX70", "FX35", "Q50", "QX80"] },
-      { id: "Acura", label: "Acura", models: ["MDX", "RDX", "TLX"] },
-      { id: "Cadillac", label: "Cadillac", models: ["Escalade", "XT5", "CTS"] },
-      { id: "Chrysler", label: "Chrysler", models: ["300C", "Town & Country", "Pacifica"] },
-      { id: "Dodge", label: "Dodge", models: ["Charger", "Durango", "RAM", "Journey"] },
-      { id: "GMC", label: "GMC", models: ["Yukon", "Sierra", "Terrain"] },
-      { id: "Buick", label: "Buick", models: ["Enclave", "Regal", "Encore"] },
-      { id: "Lincoln", label: "Lincoln", models: ["Navigator", "Aviator", "MKZ"] },
-      { id: "Tesla", label: "Tesla", models: ["Model 3", "Model Y", "Model S", "Model X"] },
+      { id: "Opel", label: "Opel", models: ["Astra", "Zafira", "Vectra", "Omega", "Corsa", "Insignia", "Frontera", "Meriva", "Mokka"] },
+      { id: "Peugeot", label: "Peugeot", models: ["206", "207", "208", "307", "308", "407", "408", "508", "Partner", "3008", "5008"] },
+      { id: "Renault", label: "Renault", models: ["Logan", "Duster", "Sandero", "Kaptur", "Megane", "Scenic", "Laguna", "Clio", "Kangoo", "Arkana"] },
+      { id: "Citroen", label: "Citroen", models: ["C3", "C4", "C5", "Berlingo", "Xsara", "Jumpy"] },
+      { id: "Fiat", label: "Fiat", models: ["Ducato", "Doblo", "500", "Punto", "Tipo", "Albea"] },
+      { id: "Alfa Romeo", label: "Alfa Romeo", models: ["Giulia", "Stelvio", "156", "159", "Giulietta"] },
+      { id: "Seat", label: "Seat", models: ["Leon", "Ibiza", "Ateca", "Altea", "Toledo"] },
+      { id: "Infiniti", label: "Infiniti", models: ["FX35", "FX37", "FX45", "QX56", "QX60", "QX70", "QX80", "EX35", "G35", "G37", "Q50", "M35"] },
+      { id: "Acura", label: "Acura", models: ["MDX", "RDX", "TLX", "TSX", "RL"] },
+      { id: "Cadillac", label: "Cadillac", models: ["Escalade", "XT5", "XT6", "CTS", "SRX", "ATS"] },
+      { id: "Chrysler", label: "Chrysler", models: ["300C", "Town & Country", "Pacifica", "Sebring", "PT Cruiser"] },
+      { id: "Dodge", label: "Dodge", models: ["Charger", "Challenger", "Durango", "RAM", "Journey", "Caravan", "Caliber"] },
+      { id: "GMC", label: "GMC", models: ["Yukon", "Sierra", "Terrain", "Acadia"] },
+      { id: "Buick", label: "Buick", models: ["Enclave", "Regal", "Encore", "LaCrosse"] },
+      { id: "Lincoln", label: "Lincoln", models: ["Navigator", "Aviator", "MKZ", "Town Car"] },
+      { id: "Tesla", label: "Tesla", models: ["Model 3", "Model Y", "Model S", "Model X", "Cybertruck"] },
       { id: "Rivian", label: "Rivian", models: ["R1T", "R1S"] },
       { id: "Lucid", label: "Lucid", models: ["Air"] },
-      { id: "Mini", label: "Mini", models: ["Cooper", "Countryman", "Clubman"] },
-      { id: "Jaguar", label: "Jaguar", models: ["XF", "F-Pace", "XE"] },
+      { id: "Mini", label: "Mini", models: ["Cooper", "Countryman", "Clubman", "One"] },
+      { id: "Jaguar", label: "Jaguar", models: ["XF", "XJ", "XE", "F-Pace", "E-Pace", "F-Type"] },
       { id: "Bentley", label: "Bentley", models: ["Bentayga", "Continental GT", "Flying Spur"] },
-      { id: "Rolls-Royce", label: "Rolls-Royce", models: ["Ghost", "Cullinan", "Phantom"] },
-      { id: "Maserati", label: "Maserati", models: ["Levante", "Ghibli", "Quattroporte"] },
-      { id: "Ferrari", label: "Ferrari", models: ["Roma", "488", "F8"] },
-      { id: "Lamborghini", label: "Lamborghini", models: ["Urus", "Huracan"] },
-      { id: "Genesis", label: "Genesis", models: ["G80", "GV80", "G70"] },
-      { id: "SsangYong", label: "SsangYong", models: ["Kyron", "Rexton", "Actyon", "Korando"] },
-      { id: "Isuzu", label: "Isuzu", models: ["D-Max", "Trooper", "Elf"] },
-      { id: "Daihatsu", label: "Daihatsu", models: ["Mira", "Terios", "Move"] },
-      { id: "UAZ", label: "УАЗ", models: ["Patriot", "Hunter", "Буханка"] },
-      { id: "GAZ", label: "ГАЗ", models: ["Газель", "Волга", "Соболь"] },
-      { id: "ZAZ", label: "ЗАЗ", models: ["Sens", "Chance", "Lanos"] },
-      { id: "Moskvich", label: "Москвич", models: ["3", "6", "412"] },
-      { id: "Exeed", label: "Exeed", models: ["TXL", "VX", "LX"] },
-      { id: "Jetour", label: "Jetour", models: ["X70", "Dashing", "T2"] },
-      { id: "Tank", label: "Tank", models: ["300", "500"] },
-      { id: "Omoda", label: "Omoda", models: ["C5", "S5"] },
+      { id: "Rolls-Royce", label: "Rolls-Royce", models: ["Ghost", "Cullinan", "Phantom", "Wraith"] },
+      { id: "Maserati", label: "Maserati", models: ["Levante", "Ghibli", "Quattroporte", "Grecale"] },
+      { id: "Ferrari", label: "Ferrari", models: ["Roma", "488", "F8", "SF90", "Purosangue"] },
+      { id: "Lamborghini", label: "Lamborghini", models: ["Urus", "Huracan", "Revuelto"] },
+      { id: "Genesis", label: "Genesis", models: ["G70", "G80", "G90", "GV70", "GV80"] },
+      { id: "SsangYong", label: "SsangYong", models: ["Kyron", "Rexton", "Actyon", "Korando", "Musso", "Tivoli"] },
+      { id: "Isuzu", label: "Isuzu", models: ["D-Max", "Trooper", "Bighorn", "Elf", "Rodeo"] },
+      { id: "Daihatsu", label: "Daihatsu", models: ["Mira", "Terios", "Move", "Tanto", "Sirion"] },
+      { id: "UAZ", label: "УАЗ", models: ["Patriot", "Hunter", "Буханка", "469", "Profi"] },
+      { id: "GAZ", label: "ГАЗ", models: ["Газель", "Газель Next", "Соболь", "Волга 3110", "Волга 24"] },
+      { id: "ZAZ", label: "ЗАЗ", models: ["Sens", "Chance", "Lanos", "Tavria"] },
+      { id: "Moskvich", label: "Москвич", models: ["3", "6", "412", "2141"] },
+      { id: "Exeed", label: "Exeed", models: ["TXL", "VX", "LX", "RX"] },
+      { id: "Jetour", label: "Jetour", models: ["X70", "X90", "Dashing", "T2"] },
+      { id: "Tank", label: "Tank", models: ["300", "400", "500", "700"] },
+      { id: "Omoda", label: "Omoda", models: ["C5", "S5", "E5"] },
       { id: "Jaecoo", label: "Jaecoo", models: ["J7", "J8"] },
-      { id: "GAC", label: "GAC", models: ["GS8", "M8", "Aion"] },
-      { id: "BAIC", label: "BAIC", models: ["EU5", "X55", "BJ40"] },
-      { id: "FAW", label: "FAW", models: ["Bestune T77", "B70"] },
-      { id: "JAC", label: "JAC", models: ["J7", "S3", "T8"] },
-      { id: "Lifan", label: "Lifan", models: ["X60", "Solano"] },
-      { id: "Great Wall", label: "Great Wall", models: ["Hover H3", "Hover H5", "Poer"] },
-      { id: "Roewe", label: "Roewe", models: ["Ei5", "i5", "RX5"] },
-      { id: "MG", label: "MG", models: ["ZS", "HS", "5", "4 EV"] },
+      { id: "GAC", label: "GAC", models: ["GS8", "M8", "GS4", "Aion"] },
+      { id: "BAIC", label: "BAIC", models: ["EU5", "X55", "BJ40", "U5 Plus"] },
+      { id: "FAW", label: "FAW", models: ["Bestune T77", "B70", "T99"] },
+      { id: "JAC", label: "JAC", models: ["J7", "S3", "S4", "T8", "Sunray"] },
+      { id: "Lifan", label: "Lifan", models: ["X60", "X50", "Solano", "Breez"] },
+      { id: "Great Wall", label: "Great Wall", models: ["Hover H3", "Hover H5", "Poer", "Wingle"] },
+      { id: "Roewe", label: "Roewe", models: ["Ei5", "i5", "RX5", "D7"] },
+      { id: "MG", label: "MG", models: ["ZS", "HS", "5", "6", "4 EV"] },
       { id: "Smart", label: "Smart", models: ["Fortwo", "Forfour", "#1"] },
-      { id: "Saab", label: "Saab", models: ["9-3", "9-5"] },
-      { id: "Hummer", label: "Hummer", models: ["H2", "H3"] },
-      { id: "Pontiac", label: "Pontiac", models: ["Vibe", "G6"] },
-      { id: "Scion", label: "Scion", models: ["tC", "xB", "xD"] },
-      { id: "Dacia", label: "Dacia", models: ["Logan", "Duster", "Sandero"] },
-      { id: "Lancia", label: "Lancia", models: ["Ypsilon", "Delta"] },
-      { id: "Rover", label: "Rover", models: ["75", "45"] },
-      { id: "Tata", label: "Tata", models: ["Nexon", "Harrier"] },
-      { id: "Mahindra", label: "Mahindra", models: ["Scorpio", "XUV700"] },
-      { id: "Proton", label: "Proton", models: ["Saga", "X70"] },
-      { id: "Perodua", label: "Perodua", models: ["Myvi", "Axia"] },
-      { id: "Nio", label: "Nio", models: ["ES6", "ET5", "ES8"] },
-      { id: "Xpeng", label: "Xpeng", models: ["P7", "G6", "G9"] },
-      { id: "Leapmotor", label: "Leapmotor", models: ["C11", "T03", "C01"] },
-      { id: "Voyah", label: "Voyah", models: ["Free", "Dream"] },
-      { id: "Avatr", label: "Avatr", models: ["11", "12"] },
-      { id: "Denza", label: "Denza", models: ["D9", "N7"] },
-      { id: "Lynk & Co", label: "Lynk & Co", models: ["01", "03", "09"] },
+      { id: "Saab", label: "Saab", models: ["9-3", "9-5", "9000"] },
+      { id: "Hummer", label: "Hummer", models: ["H1", "H2", "H3"] },
+      { id: "Pontiac", label: "Pontiac", models: ["Vibe", "G6", "Grand Prix"] },
+      { id: "Scion", label: "Scion", models: ["tC", "xB", "xD", "FR-S"] },
+      { id: "Dacia", label: "Dacia", models: ["Logan", "Duster", "Sandero", "Lodgy"] },
+      { id: "Lancia", label: "Lancia", models: ["Ypsilon", "Delta", "Thema"] },
+      { id: "Rover", label: "Rover", models: ["75", "45", "25"] },
+      { id: "Tata", label: "Tata", models: ["Nexon", "Harrier", "Safari"] },
+      { id: "Mahindra", label: "Mahindra", models: ["Scorpio", "XUV700", "Thar"] },
+      { id: "Proton", label: "Proton", models: ["Saga", "X70", "Persona"] },
+      { id: "Perodua", label: "Perodua", models: ["Myvi", "Axia", "Bezza"] },
+      { id: "Nio", label: "Nio", models: ["ES6", "ET5", "ES8", "ET7"] },
+      { id: "Xpeng", label: "Xpeng", models: ["P7", "G6", "G9", "P5"] },
+      { id: "Leapmotor", label: "Leapmotor", models: ["C11", "T03", "C01", "C10"] },
+      { id: "Voyah", label: "Voyah", models: ["Free", "Dream", "Passion"] },
+      { id: "Avatr", label: "Avatr", models: ["11", "12", "07"] },
+      { id: "Denza", label: "Denza", models: ["D9", "N7", "N8"] },
+      { id: "Lynk & Co", label: "Lynk & Co", models: ["01", "03", "05", "09"] },
       { id: "Polestar", label: "Polestar", models: ["2", "3", "4"] },
-      { id: "Cupra", label: "Cupra", models: ["Formentor", "Born"] }
+      { id: "Cupra", label: "Cupra", models: ["Formentor", "Born", "Leon"] }
     ];
 
     const ALL_BRANDS = [...POPULAR_BRANDS, ...MORE_BRANDS];
+    const YEARS_LIST = Array.from({ length: 2026 - 1985 + 1 }, (_, i) => 2026 - i);
 
     const SEARCH_ALIASES = [
       [/тайота|тойота|tayota|тоёта|toyta/g, "toyota"],
@@ -939,16 +927,16 @@
       "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=900&q=80"
     ];
 
-    const seedAds = Array.from({ length: 68 }, (_, i) => {
+    const seedAds = Array.from({ length: 84 }, (_, i) => {
       const bObj = ALL_BRANDS[i % POPULAR_BRANDS.length];
       const b = bObj.id;
       const model = bObj.models[i % bObj.models.length];
       const city = CITIES[i % CITIES.length];
       const modes = ["cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"];
       const mode = modes[i % modes.length];
-      const year = 1994 + (i * 3) % 32;
+      const year = 1985 + (i * 5) % 42;
       const hasLpg = mode === "lpg-gas" || i % 3 === 0;
-      const priceUsd = 4200 + i * 520;
+      const priceUsd = 3800 + i * 480;
       return {
         id: 1001 + i, brand: b, model, title: `${b} ${model} ${year}`,
         price: priceUsd, priceUsd, priceKgs: Math.round(priceUsd * USD_TO_KGS),
@@ -957,7 +945,7 @@
         gearbox: i % 2 === 0 ? "Автомат" : "Механика",
         fuel: mode === "ev-hybrid" ? "Гибрид/EV" : (mode === "lpg-gas" ? "Газ-бензин" : "Бензин"),
         customs: i % 5 === 0 ? "Не растаможен" : "Растаможен",
-        city: city.name, lat: city.lat, lng: city.lng, mileage: 45000 + i * 6800,
+        city: city.name, lat: city.lat, lng: city.lng, mileage: 45000 + i * 6200,
         engine: (1.6 + (i % 5) * 0.4).toFixed(1), condition: i % 4 === 0 ? "Отличное" : "Хорошее",
         bodyType: BODY_TYPES[i % BODY_TYPES.length], color: COLORS[i % COLORS.length],
         owners: 1 + (i % 4), lpg: hasLpg ? "Установлен (метан/пропан)" : "Нет",
@@ -973,11 +961,7 @@
     function fillYearSelect() {
       const sel = document.getElementById("postYearSelect");
       if (!sel) return;
-      const list = [];
-      for (let y = 2026; y >= 1985; y--) {
-        list.push(`<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`);
-      }
-      sel.innerHTML = list.join("");
+      sel.innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
     }
     fillYearSelect();
 
@@ -999,7 +983,9 @@
     let draftPhotos = [];
 
     let selectedBrand = "all";
-    let brandsOpen = false;
+    let selectedModel = "all";
+    let selectedYear = "all";
+    let openDrawer = null; // 'brands' | 'models' | 'years' | null
     let showMoreBrands = false;
     let feedMode = "all", searchQuery = "";
     let filterCurrency = "USD", minPriceUsd = null, maxPriceUsd = null, shownLimit = 18, currentPool = [];
@@ -1083,40 +1069,68 @@
       });
     }
 
-    function updateBrandHeader() {
-      const toggleBtn = document.getElementById("btnToggleBrands");
-      const arrow = document.getElementById("brandToggleArrow");
-      const drawer = document.getElementById("brandPills");
-      const badge = document.getElementById("selectedBrandBadge");
-      const badgeText = document.getElementById("selectedBrandText");
-      toggleBtn.classList.toggle("closed", !brandsOpen);
-      arrow.textContent = brandsOpen ? "▴" : "▾";
-      drawer.classList.toggle("collapsed", !brandsOpen);
+    function getModelsForSelectedBrand() {
       if (selectedBrand !== "all") {
         const found = ALL_BRANDS.find(b => b.id === selectedBrand);
-        badge.style.display = "inline-flex";
-        badgeText.textContent = found ? found.label : selectedBrand;
-      } else {
-        badge.style.display = "none";
+        return found ? found.models : [];
       }
+      // Марка тандалбаса популярдуу моделдердин топтолгон тизмеси
+      const set = new Set();
+      POPULAR_BRANDS.slice(0, 12).forEach(b => b.models.slice(0, 6).forEach(m => set.add(m)));
+      return Array.from(set);
+    }
+
+    function updateFilterTrioUI() {
+      const bBtn = document.getElementById("btnToggleBrands");
+      const mBtn = document.getElementById("btnToggleModels");
+      const yBtn = document.getElementById("btnToggleYears");
+
+      const bOpen = openDrawer === "brands";
+      const mOpen = openDrawer === "models";
+      const yOpen = openDrawer === "years";
+
+      bBtn.classList.toggle("closed", !bOpen);
+      mBtn.classList.toggle("closed", !mOpen);
+      yBtn.classList.toggle("closed", !yOpen);
+
+      bBtn.classList.toggle("has-value", selectedBrand !== "all");
+      mBtn.classList.toggle("has-value", selectedModel !== "all");
+      yBtn.classList.toggle("has-value", selectedYear !== "all");
+
+      document.getElementById("brandToggleArrow").textContent = bOpen ? "▴" : "▾";
+      document.getElementById("modelToggleArrow").textContent = mOpen ? "▴" : "▾";
+      document.getElementById("yearToggleArrow").textContent = yOpen ? "▴" : "▾";
+
+      const foundBrand = ALL_BRANDS.find(b => b.id === selectedBrand);
+      document.getElementById("brandBtnLabel").textContent = foundBrand ? foundBrand.label : "Все марки";
+      document.getElementById("modelBtnLabel").textContent = selectedModel !== "all" ? selectedModel : "Все модели";
+      document.getElementById("yearBtnLabel").textContent = selectedYear !== "all" ? `${selectedYear} г.` : "Годы";
+
+      document.getElementById("brandPills").classList.toggle("collapsed", !bOpen);
+      document.getElementById("modelPills").classList.toggle("collapsed", !mOpen);
+      document.getElementById("yearPills").classList.toggle("collapsed", !yOpen);
     }
 
     function renderBrandPills() {
       const box = document.getElementById("brandPills");
       const list = showMoreBrands ? ALL_BRANDS : POPULAR_BRANDS;
+      const allBtn = `<button class="pill ${selectedBrand === "all" ? "active" : ""}" data-brand="all">Все марки</button>`;
       const itemsHtml = list.map(b =>
         `<button class="pill ${selectedBrand === b.id ? "active" : ""}" data-brand="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`
       ).join("");
       const moreBtnHtml = `<button class="pill pill-more" id="btnMoreBrands" type="button">${showMoreBrands ? "Скрыть ▴" : "Ещё ▾"}</button>`;
-      box.innerHTML = itemsHtml + moreBtnHtml;
+      box.innerHTML = allBtn + itemsHtml + moreBtnHtml;
 
       box.querySelectorAll("[data-brand]").forEach(btn => {
         btn.onclick = () => {
           const clicked = btn.dataset.brand;
-          selectedBrand = (selectedBrand === clicked) ? "all" : clicked;
+          selectedBrand = clicked;
+          selectedModel = "all"; // марка өзгөргөндө моделин тазалап, жаңы тизмени берет
           shownLimit = 18;
+          openDrawer = null;
           renderBrandPills();
-          updateBrandHeader();
+          renderModelPills();
+          updateFilterTrioUI();
           renderFeed();
         };
       });
@@ -1128,23 +1142,68 @@
           renderBrandPills();
         };
       }
-      updateBrandHeader();
+      updateFilterTrioUI();
+    }
+
+    function renderModelPills() {
+      const box = document.getElementById("modelPills");
+      const models = getModelsForSelectedBrand();
+      const allBtn = `<button class="pill ${selectedModel === "all" ? "active" : ""}" data-model="all">Все модели</button>`;
+      const itemsHtml = models.map(m =>
+        `<button class="pill ${selectedModel === m ? "active" : ""}" data-model="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+      ).join("");
+      box.innerHTML = allBtn + itemsHtml;
+
+      box.querySelectorAll("[data-model]").forEach(btn => {
+        btn.onclick = () => {
+          selectedModel = btn.dataset.model;
+          shownLimit = 18;
+          openDrawer = null;
+          renderModelPills();
+          updateFilterTrioUI();
+          renderFeed();
+        };
+      });
+    }
+
+    function renderYearPills() {
+      const box = document.getElementById("yearPills");
+      const allBtn = `<button class="pill ${selectedYear === "all" ? "active" : ""}" data-year="all">Все годы</button>`;
+      const itemsHtml = YEARS_LIST.map(y =>
+        `<button class="pill ${String(selectedYear) === String(y) ? "active" : ""}" data-year="${y}">${y}</button>`
+      ).join("");
+      box.innerHTML = allBtn + itemsHtml;
+
+      box.querySelectorAll("[data-year]").forEach(btn => {
+        btn.onclick = () => {
+          selectedYear = btn.dataset.year === "all" ? "all" : Number(btn.dataset.year);
+          shownLimit = 18;
+          openDrawer = null;
+          renderYearPills();
+          updateFilterTrioUI();
+          renderFeed();
+        };
+      });
     }
 
     document.getElementById("btnToggleBrands").onclick = () => {
-      brandsOpen = !brandsOpen;
-      updateBrandHeader();
+      openDrawer = openDrawer === "brands" ? null : "brands";
+      updateFilterTrioUI();
     };
-    document.getElementById("btnClearBrand").onclick = () => {
-      selectedBrand = "all";
-      shownLimit = 18;
-      renderBrandPills();
-      renderFeed();
+    document.getElementById("btnToggleModels").onclick = () => {
+      openDrawer = openDrawer === "models" ? null : "models";
+      renderModelPills();
+      updateFilterTrioUI();
+    };
+    document.getElementById("btnToggleYears").onclick = () => {
+      openDrawer = openDrawer === "years" ? null : "years";
+      renderYearPills();
+      updateFilterTrioUI();
     };
 
     function cardHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
-      const favMark = favs.has(Number(a.id)) ? "💚" : "🤍";
+      const favMark = favs.has(Number(a.id)) ? "❤️" : "🤍";
       const { usdText, kgsText, primaryIsKgs } = formatPricePair(a, true);
       const actions = a.mine
         ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button><button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`
@@ -1174,7 +1233,7 @@
         <div class="fav-tile" data-open="${a.id}">
           <div class="fav-thumb">
             <img src="${escapeHtml(photo)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
-            <button class="fav-remove" data-fav="${a.id}" type="button" title="Алып салуу">💚</button>
+            <button class="fav-remove" data-fav="${a.id}" type="button" title="Алып салуу">❤️</button>
           </div>
           <div class="fav-body">
             <div class="fav-title">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
@@ -1188,6 +1247,8 @@
       const qNorm = normalizeSearchText(searchQuery);
       currentPool = allItems().filter(a => {
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
+        if (selectedModel !== "all" && !String(a.model || "").toLowerCase().includes(String(selectedModel).toLowerCase())) return false;
+        if (selectedYear !== "all" && Number(a.year) !== Number(selectedYear)) return false;
         if (feedMode === "mine" && !a.mine) return false;
         const price = Number(a.priceUsd ?? a.price ?? 0);
         if (minPriceUsd !== null && price < minPriceUsd) return false;
@@ -1495,11 +1556,12 @@
     });
     clearBtn.onclick = () => { searchInput.value = ""; searchQuery = ""; clearBtn.classList.remove("show"); suggestBox.classList.remove("open"); renderFeed(); };
     document.getElementById("btnResetFilters").onclick = () => {
-      selectedBrand = "all"; brandsOpen = false; showMoreBrands = false; feedMode = "all"; searchQuery = ""; searchInput.value = "";
+      selectedBrand = "all"; selectedModel = "all"; selectedYear = "all";
+      openDrawer = null; showMoreBrands = false; feedMode = "all"; searchQuery = ""; searchInput.value = "";
       filterCurrency = "USD"; minPriceUsd = null; maxPriceUsd = null; priceMinInput.value = ""; priceMaxInput.value = "";
       updateCurrencyLabels(); clearBtn.classList.remove("show"); shownLimit = 18;
       document.querySelectorAll("[data-feed]").forEach((x, i) => x.classList.toggle("active", i === 0));
-      renderBrandPills(); renderFeed();
+      renderBrandPills(); renderModelPills(); renderYearPills(); updateFilterTrioUI(); renderFeed();
     };
     document.getElementById("btnLoadMore").onclick = () => { shownLimit += 18; renderFeed(); };
 
@@ -1553,7 +1615,7 @@
     document.getElementById("lbZoomOut").onclick = () => { lbScale = Math.max(1, lbScale - 0.5); updateLightbox(); };
     document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
 
-    updateCurrencyLabels(); renderBrandPills(); renderPostPhotoPreview(); renderFeed(); renderChat();
+    updateCurrencyLabels(); renderBrandPills(); renderModelPills(); renderYearPills(); renderPostPhotoPreview(); renderFeed(); renderChat();
   </script>
 </body>
 </html>

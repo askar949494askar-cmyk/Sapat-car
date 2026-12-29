@@ -127,6 +127,8 @@
       width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px;
       font-size: 14px; background: #fff; color: var(--text);
     }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
 
     /* Bottom nav */
     .bottom-nav {
@@ -172,7 +174,7 @@
     }
     .gallery-thumb.active { border-color: var(--green); }
     .info-box, .more-panel {
-      background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; gap: 8px;
+      background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; gap: 10px;
     }
     .info-box { display: none; }
     .info-box.open { display: grid; }
@@ -181,6 +183,7 @@
     .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .detail-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
     .detail-card span { display: block; font-size: 11px; color: var(--muted); }
+    .more-section-title { font-size: 12px; font-weight: 700; color: var(--green-dark); margin-top: 2px; }
     .action-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     @media (max-width: 600px) {
       .action-3 { grid-template-columns: 1fr; }
@@ -248,12 +251,23 @@
 
     <section id="tabPost" class="section">
       <form id="postForm" class="panel">
-        <strong>Добавить объявление</strong>
-        <div class="field"><label>Заголовок</label><input name="title" required placeholder="Toyota Camry 70" /></div>
-        <div class="field"><label>Цена ($)</label><input name="price" type="number" required value="18500" /></div>
-        <div class="field"><label>Город</label><input name="city" required value="Бишкек" /></div>
-        <div class="field"><label>Телефон (без +)</label><input name="sellerPhone" value="996555000111" /></div>
-        <div class="field"><label>Описание</label><textarea name="desc" rows="3" placeholder="Состояние, документы..."></textarea></div>
+        <strong>Добавить объявление (толук паспорт)</strong>
+        <div class="form-grid-2">
+          <div class="field"><label>Заголовок</label><input name="title" required placeholder="Toyota Camry 70" /></div>
+          <div class="field"><label>Цена ($)</label><input name="price" type="number" required value="18500" /></div>
+          <div class="field"><label>Год</label><input name="year" type="number" value="2022" /></div>
+          <div class="field"><label>Город / Район</label><input name="city" required value="Бишкек" /></div>
+          <div class="field"><label>Кузов</label><input name="bodyType" value="Седан" /></div>
+          <div class="field"><label>Цвет</label><input name="color" value="Белый перламутр" /></div>
+          <div class="field"><label>Пробег (км)</label><input name="mileage" type="number" value="30000" /></div>
+          <div class="field"><label>Объём (л)</label><input name="engine" value="2.5" /></div>
+          <div class="field"><label>Ээлеринин саны</label><input name="owners" value="1" /></div>
+          <div class="field"><label>Шарт (сатуу / выкуп / обмен)</label><input name="dealType" value="Наличные / Обмен" /></div>
+          <div class="field"><label>ГБО / Газ</label><input name="lpg" value="Жок" /></div>
+          <div class="field"><label>Телефон (без +)</label><input name="sellerPhone" value="996555000111" /></div>
+        </div>
+        <div class="field"><label>Комплектация жана жабдуулар</label><input name="features" value="Камера 360, климат-контроль, парктроник" /></div>
+        <div class="field"><label>Описание</label><textarea name="desc" rows="3" placeholder="Состояние, документы, кемчиликтери..."></textarea></div>
         <button class="btn primary" type="submit">Опубликовать</button>
       </form>
     </section>
@@ -325,6 +339,10 @@
       { name: "Жалал-Абад", lat: 40.9333, lng: 73.0 }
     ];
 
+    const COLORS = ["Белый", "Чёрный", "Серебристый", "Серый", "Синий", "Красный"];
+    const BODY_TYPES = ["Седан", "Кроссовер", "Универсал", "Хэтчбек", "Минивэн"];
+    const DEAL_TYPES = ["Наличные", "Под выкуп", "Обмен / Наличные", "Рассрочка"];
+
     const PHOTO_POOL = [
       "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=900&q=80",
       "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=900&q=80",
@@ -338,6 +356,7 @@
       const modes = ["cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"];
       const mode = modes[i % modes.length];
       const year = 1994 + (i * 3) % 32;
+      const hasLpg = mode === "lpg-gas" || i % 3 === 0;
       return {
         id: 1001 + i,
         brand: b,
@@ -350,13 +369,22 @@
         drive: i % 3 === 0 ? "4WD" : "FWD",
         gearbox: i % 2 === 0 ? "Автомат" : "Механика",
         fuel: mode === "ev-hybrid" ? "Гибрид/EV" : (mode === "lpg-gas" ? "Газ-бензин" : "Бензин"),
-        customs: "Растаможен",
+        customs: i % 5 === 0 ? "Не растаможен" : "Растаможен",
         city: city.name,
         lat: city.lat,
         lng: city.lng,
         mileage: 45000 + i * 7300,
         engine: (1.6 + (i % 5) * 0.4).toFixed(1),
-        condition: "Хорошее",
+        condition: i % 4 === 0 ? "Отличное" : "Хорошее",
+        bodyType: BODY_TYPES[i % BODY_TYPES.length],
+        color: COLORS[i % COLORS.length],
+        owners: 1 + (i % 4),
+        lpg: hasLpg ? "Установлен (метан/пропан)" : "Нет",
+        dealType: mode === "buyout" ? "Под выкуп" : DEAL_TYPES[i % DEAL_TYPES.length],
+        vinMask: `VIN-${String(100000 + i * 731)}**`,
+        registration: i % 6 === 0 ? "Сары номер" : "Кыргыз учёт",
+        inspection: "Действителен",
+        features: "Кондиционер, ABS, подушки безопасности, мультимедиа",
         mode,
         sellerPhone: "996555123456",
         mine: false,
@@ -447,7 +475,7 @@
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
         if (feedMode === "mine" && !a.mine) return false;
         if (!q) return true;
-        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year}`.toLowerCase().includes(q);
+        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""}`.toLowerCase().includes(q);
       });
       if (feedMode === "new") currentPool = [...currentPool].sort((a, b) => b.id - a.id);
 
@@ -551,9 +579,34 @@
         </div>
 
         <div class="more-panel ${moreOpen ? "open" : ""}" id="morePanel">
-          <strong>Ещё</strong>
+          <strong>Ещё — толук паспорт</strong>
           <div class="meta">${escapeHtml(a.desc || "Кошумча маалымат жок.")}</div>
-          <div class="meta">Пробег: <b>${Number(a.mileage || 0).toLocaleString("ru-RU")} км</b> • Объём: <b>${escapeHtml(a.engine || 0)} л</b> • Состояние: <b>${escapeHtml(a.condition || "-")}</b></div>
+
+          <div class="more-section-title">Техникалык жана сырткы маалымат</div>
+          <div class="detail-grid">
+            <div class="detail-card"><span>Пробег</span><b>${Number(a.mileage || 0).toLocaleString("ru-RU")} км</b></div>
+            <div class="detail-card"><span>Объём</span><b>${escapeHtml(a.engine || 0)} л</b></div>
+            <div class="detail-card"><span>Кузов</span><b>${escapeHtml(a.bodyType || "-")}</b></div>
+            <div class="detail-card"><span>Цвет</span><b>${escapeHtml(a.color || "-")}</b></div>
+            <div class="detail-card"><span>Состояние</span><b>${escapeHtml(a.condition || "-")}</b></div>
+            <div class="detail-card"><span>ГБО / Газ</span><b>${escapeHtml(a.lpg || "Жок")}</b></div>
+          </div>
+
+          <div class="more-section-title">Документтер жана бүтүм шарты</div>
+          <div class="detail-grid">
+            <div class="detail-card"><span>Каттоо</span><b>${escapeHtml(a.registration || "-")}</b></div>
+            <div class="detail-card"><span>Бажы</span><b>${escapeHtml(a.customs || "-")}</b></div>
+            <div class="detail-card"><span>Ээлеринин саны</span><b>${escapeHtml(a.owners || "-")}</b></div>
+            <div class="detail-card"><span>Шарт</span><b>${escapeHtml(a.dealType || "-")}</b></div>
+            <div class="detail-card"><span>Техосмотр</span><b>${escapeHtml(a.inspection || "-")}</b></div>
+            <div class="detail-card"><span>VIN / Код</span><b>${escapeHtml(a.vinMask || "-")}</b></div>
+          </div>
+
+          <div class="more-section-title">Комплектация жана байланыш</div>
+          <div class="detail-grid">
+            <div class="detail-card"><span>Жабдуулар</span><b>${escapeHtml(a.features || "-")}</b></div>
+            <div class="detail-card"><span>Координаттар</span><b>${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}</b></div>
+          </div>
         </div>
 
         <div class="action-3">
@@ -695,7 +748,7 @@
         title: fd.get("title"),
         price: Number(fd.get("price") || 0),
         currency: "$",
-        year: 2022,
+        year: Number(fd.get("year") || 2022),
         steering: "Левый",
         drive: "FWD",
         gearbox: "Автомат",
@@ -703,7 +756,19 @@
         customs: "Растаможен",
         city: fd.get("city") || "Бишкек",
         lat: 42.8746, lng: 74.5698,
-        mileage: 30000, engine: "2.0", condition: "Отличное", mode: "cars",
+        mileage: Number(fd.get("mileage") || 0),
+        engine: fd.get("engine") || "2.0",
+        condition: "Отличное",
+        bodyType: fd.get("bodyType") || "Седан",
+        color: fd.get("color") || "Белый",
+        owners: fd.get("owners") || "1",
+        lpg: fd.get("lpg") || "Нет",
+        dealType: fd.get("dealType") || "Наличные",
+        registration: "Кыргыз учёт",
+        inspection: "Действителен",
+        vinMask: "USER-POST",
+        features: fd.get("features") || "-",
+        mode: "cars",
         sellerPhone: fd.get("sellerPhone") || "996555000111",
         mine: true,
         desc: fd.get("desc"),

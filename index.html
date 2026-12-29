@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>SKA Market — Главная</title>
   <meta name="theme-color" content="#111827" />
   <link rel="manifest" href="manifest.json" />
@@ -16,28 +16,39 @@
       --text: #111827;
       --muted: #6b7280;
       --black: #111827;
-      --black-soft: #1f2937;
       --red: #dc2626;
       --red-dark: #b91c1c;
       --red-soft: #fef2f2;
       --pink: #f43f5e;
-      --pink-soft: #ffe4e6;
       --green: #16a34a;
       --blue: #2563eb;
       --border: #e5e7eb;
       --shadow: 0 6px 20px rgba(17, 24, 39, 0.07);
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      touch-action: pan-y;
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
     }
+    body { padding-bottom: 84px; }
     body.auth-locked { overflow: hidden; }
     body.chat-only { padding-bottom: 64px; }
-    .app { max-width: 980px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+      overflow-x: clip;
+    }
     body.chat-only .app {
       padding: 0; gap: 0; max-width: 100%; height: calc(100dvh - 64px);
     }
@@ -53,11 +64,7 @@
       width: 100%; max-width: 420px;
       background: var(--surface); border-radius: 20px; padding: 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      border: 1px solid transparent;
-      background-image:
-        linear-gradient(var(--surface), var(--surface)),
-        linear-gradient(135deg, var(--black), var(--pink));
-      background-origin: border-box; background-clip: padding-box, border-box;
+      border: 1.5px solid var(--border);
       display: grid; gap: 14px;
     }
     .auth-brand { display: flex; align-items: center; gap: 12px; }
@@ -83,198 +90,150 @@
     .auth-error.show { display: block; }
     .auth-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
 
-    /* Topbar & Search */
+    /* Topbar */
     .topbar {
       position: sticky; top: 0; z-index: 25;
       background: rgba(243, 244, 246, 0.96); backdrop-filter: blur(8px);
-      padding: 8px 0; display: grid; gap: 8px;
+      padding: 6px 0; display: grid; gap: 8px; width: 100%;
     }
     body.chat-only .topbar,
     body.fav-only .topbar,
     body.post-only .topbar { display: none; }
 
-    .search-row { display: flex; gap: 8px; align-items: center; }
-    .search-wrap { position: relative; flex: 1; }
+    .search-row { display: flex; gap: 8px; align-items: center; width: 100%; }
+    .search-wrap { position: relative; flex: 1; min-width: 0; }
     .search-box {
       display: flex; align-items: center; gap: 8px;
       background: var(--surface); border: 1.5px solid #d1d5db;
-      border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow);
+      border-radius: 14px; padding: 0 12px; height: 44px; box-shadow: var(--shadow);
     }
     .search-box input {
-      border: 0; outline: none; background: transparent; width: 100%;
+      border: 0; outline: none; background: transparent; width: 100%; min-width: 0;
       font-size: 15px; color: var(--text); padding: 0;
     }
-    .clear-btn {
-      border: 0; background: #e5e7eb; color: var(--text); border-radius: 999px;
-      width: 24px; height: 24px; font-size: 12px; cursor: pointer; display: none;
-    }
-    .clear-btn.show { display: inline-grid; place-items: center; }
-    .suggest-box {
-      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px);
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.14); max-height: 260px; overflow-y: auto; z-index: 40;
-    }
-    .suggest-box.open { display: block; }
-    .suggest-item {
-      padding: 10px 12px; display: flex; justify-content: space-between; gap: 8px;
-      cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 14px;
-    }
-    .suggest-item:last-child { border-bottom: 0; }
-    .suggest-item:hover { background: var(--red-soft); }
 
-    /* Round Profile/Settings Button in place of Reset */
+    /* Round Profile Button */
     .profile-gear-btn {
-      width: 44px; height: 44px; flex: 0 0 auto;
+      width: 44px; height: 44px; flex: 0 0 44px;
       border-radius: 999px;
-      border: 1.5px solid transparent;
-      background:
-        linear-gradient(135deg, var(--black) 0%, #262626 65%, var(--red-dark) 100%) padding-box,
-        linear-gradient(135deg, var(--pink), var(--black)) border-box;
-      color: #fff;
-      font-size: 20px;
-      cursor: pointer;
+      border: 1.5px solid var(--red);
+      background: linear-gradient(135deg, var(--black) 0%, var(--red-dark) 100%);
+      color: #fff; font-size: 20px; cursor: pointer;
       display: grid; place-items: center;
       box-shadow: 0 6px 16px rgba(17, 24, 39, 0.22);
-      transition: transform 0.1s ease;
     }
-    .profile-gear-btn:active { transform: scale(0.94); }
 
-    /* 3-in-a-row Filter Accordion (Марка | Модель | Год) */
-    .filter-trio { display: grid; gap: 8px; }
-    .filter-trio-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    /* 3-in-a-row Filter Accordion */
+    .filter-trio { display: grid; gap: 8px; width: 100%; }
+    .filter-trio-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .trio-btn {
-      border: 1px solid transparent;
-      background:
-        linear-gradient(135deg, var(--black) 0%, #262626 65%, var(--red-dark) 100%) padding-box,
-        linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: #fff; border-radius: 13px; min-height: 44px; padding: 7px 9px;
-      font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex;
-      align-items: center; justify-content: space-between; gap: 4px;
-      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.16);
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--black) 0%, #262626 70%, var(--red-dark) 100%);
+      color: #fff; border-radius: 13px; height: 42px; padding: 0 9px;
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      min-width: 0;
     }
-    .trio-btn.closed {
-      background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: var(--black); box-shadow: var(--shadow);
-    }
-    .trio-btn.has-value {
-      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box;
-      color: #fff;
-    }
-    .trio-btn .trio-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .trio-btn .trio-arrow { flex: 0 0 auto; font-size: 11px; opacity: 0.9; }
+    .trio-btn.closed { background: var(--surface); color: var(--black); box-shadow: var(--shadow); }
+    .trio-btn.has-value { background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%); color: #fff; border-color: var(--red); }
+    .trio-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .filter-drawer {
       display: flex; flex-wrap: wrap; gap: 7px; background: var(--surface);
-      border: 1px solid transparent;
-      background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(135deg, var(--black), var(--pink));
-      background-origin: border-box; background-clip: padding-box, border-box;
-      border-radius: 14px; padding: 10px; box-shadow: var(--shadow); max-height: 240px; overflow-y: auto;
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      box-shadow: var(--shadow); max-height: 220px; overflow-y: auto;
     }
     .filter-drawer.collapsed { display: none; }
 
     /* Pills */
-    .scroll-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+    .scroll-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; max-width: 100%; }
     .scroll-row::-webkit-scrollbar { display: none; }
     .pill {
-      border: 1px solid transparent;
-      background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: var(--text); border-radius: 999px; min-height: 36px; padding: 6px 13px; font-size: 13px;
-      font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; height: 34px; padding: 0 13px; font-size: 13px; font-weight: 600;
+      white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; flex: 0 0 auto;
     }
-    .pill.active {
-      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box;
-      color: #fff; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25); font-weight: 700;
-    }
-    .pill-more {
-      color: var(--red-dark);
-      background: var(--red-soft) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      font-weight: 700;
+    .pill.active { background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%); color: #fff; border-color: var(--red); font-weight: 700; }
+
+    /* Home Strip */
+    .home-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .home-strip-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .home-strip-title { font-size: 14px; font-weight: 800; color: var(--black); }
+    .user-chip {
+      font-size: 12px; color: var(--muted); background: var(--surface);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
-    /* Compact Home Strip */
-    .home-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 2px 2px; }
-    .home-strip-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .home-strip-title { font-size: 14px; font-weight: 800; color: var(--black); letter-spacing: 0.01em; }
-    .user-chip { font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px; }
-
-    /* Price Range Filter */
+    /* Price Bar */
     .price-bar {
-      display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 6px; align-items: center;
       background: var(--surface); border: 1.5px solid #d1d5db; border-radius: 14px; padding: 7px 9px; box-shadow: var(--shadow);
     }
-    .price-field { display: flex; align-items: center; gap: 5px; background: var(--soft); border-radius: 10px; padding: 6px 8px; border: 1px solid var(--border); }
-    .price-field span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .price-field { display: flex; align-items: center; gap: 5px; background: var(--soft); border-radius: 10px; padding: 6px 8px; border: 1px solid var(--border); min-width: 0; }
+    .price-field span { font-size: 12px; color: var(--muted); }
     .price-field input { width: 100%; border: 0; outline: none; background: transparent; font-size: 13px; color: var(--text); min-width: 0; }
-    .curr-toggle { display: inline-flex; border: 1px solid transparent; background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; border-radius: 10px; overflow: hidden; }
-    .curr-btn { border: 0; background: transparent; color: var(--black); padding: 6px 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .curr-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+    .curr-btn { border: 0; background: transparent; color: var(--black); padding: 6px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .curr-btn.active { background: var(--red); color: #fff; }
 
     /* Cards */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; }
     .thumb-wrap { position: relative; aspect-ratio: 16/10; background: #e5e7eb; cursor: pointer; }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fav-btn { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px; border: 1px solid transparent; background: rgba(255,255,255,0.92) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; font-size: 17px; cursor: pointer; }
+    .fav-btn { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.92); font-size: 17px; cursor: pointer; }
     .card-body { padding: 12px; display: grid; gap: 6px; flex: 1; }
     .title { font-weight: 700; font-size: 15px; }
-    .price-block { display: grid; gap: 1px; }
     .price { font-weight: 800; color: var(--red-dark); font-size: 16px; }
     .price-kgs { font-size: 12px; font-weight: 600; color: var(--muted); }
     .meta { font-size: 12px; color: var(--muted); }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 4px; }
 
-    /* Compact Favorites Grid */
-    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
-    @media (min-width: 640px) { .fav-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } }
-    .fav-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; cursor: pointer; }
-    .fav-thumb { position: relative; aspect-ratio: 4/3; background: #e5e7eb; }
-    .fav-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fav-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; cursor: pointer; display: grid; place-items: center; }
-    .fav-body { padding: 6px 7px; display: grid; gap: 2px; }
-    .fav-title { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fav-price { font-size: 11px; font-weight: 800; color: var(--red-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Favorites Grid */
+    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    .fav-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 36px 14px; }
 
     /* Buttons */
     .btn {
-      border: 1px solid transparent; background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box;
-      color: var(--black); border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 700;
-      cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--black);
+      border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-align: center; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn.sm { padding: 6px 10px; font-size: 12px; }
-    .btn.primary { background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box; color: #fff; }
-    .btn.blue { background: var(--black) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; color: #fff; }
-    .btn.danger { background: var(--red) padding-box, linear-gradient(135deg, var(--pink), var(--black)) border-box; color: #fff; }
-    .btn.success { background: linear-gradient(135deg, var(--green) 0%, #14532d 100%) padding-box, linear-gradient(135deg, #86efac, var(--black)) border-box; color: #fff; }
+    .btn.primary { background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%); color: #fff; border-color: var(--red); }
+    .btn.blue { background: var(--black); color: #fff; border-color: var(--black); }
+    .btn.danger { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn.success { background: var(--green); color: #fff; border-color: var(--green); }
 
-    /* Sections & Tabs */
+    /* Sections */
     .section { display: none; gap: 12px; }
     .section.active { display: grid; }
     #tabChat.active { height: 100%; grid-template-rows: 1fr; gap: 0; }
-    .fav-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 36px 14px; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); display: grid; gap: 10px; }
-    .chat-panel { border-radius: 0; border-left: 0; border-right: 0; border-top: 0; box-shadow: none; height: 100%; grid-template-rows: auto auto 1fr auto auto; padding: 10px 12px; gap: 8px; min-height: 0; }
+    .chat-panel { border-radius: 0; border: 0; box-shadow: none; height: 100%; grid-template-rows: auto auto 1fr auto auto; padding: 10px 12px; gap: 8px; min-height: 0; }
 
-    .field { display: grid; gap: 4px; }
+    .field { display: grid; gap: 4px; min-width: 0; }
     .field label { font-size: 12px; color: var(--muted); }
     .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 14px; background: #fff; color: var(--text); }
     .price-input-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
-    .price-input-row select { width: auto; min-width: 112px; font-weight: 700; }
-    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
 
     /* Chat */
-    .chat-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-    .chat-car-banner { display: flex; align-items: center; gap: 10px; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 7px 9px; cursor: pointer; }
-    .chat-car-banner img { width: 68px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); flex: 0 0 auto; background: #e5e7eb; }
+    .chat-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .chat-car-banner { display: flex; align-items: center; gap: 10px; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 7px 9px; }
+    .chat-car-banner img { width: 68px; height: 48px; object-fit: cover; border-radius: 8px; background: #e5e7eb; flex: 0 0 auto; }
     .chat-car-info { min-width: 0; flex: 1; display: grid; gap: 2px; }
     .chat-car-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-car-prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .chat-car-usd { font-size: 13px; font-weight: 800; color: var(--red-dark); }
     .chat-car-kgs { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .role-switch { display: inline-flex; border: 1px solid transparent; background: var(--surface) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; border-radius: 10px; overflow: hidden; }
+    .role-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
     .role-btn { border: 0; background: transparent; color: var(--black); padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .role-btn.active { background: var(--black); color: #fff; }
     .chat-log { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 4px 2px; min-height: 0; }
-    .msg-row { display: flex; align-items: flex-start; gap: 6px; }
+    .msg-row { display: flex; }
     .msg-row.buyer { justify-content: flex-end; }
     .msg-row.seller { justify-content: flex-start; }
     .msg-bubble { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; word-break: break-word; }
@@ -283,9 +242,9 @@
     .msg-role { font-size: 10px; opacity: 0.72; margin-bottom: 2px; font-weight: 700; }
     .quick-texts { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .quick-texts::-webkit-scrollbar { display: none; }
-    .quick-btn { border: 1px solid transparent; background: var(--soft) padding-box, linear-gradient(135deg, var(--black), var(--pink)) border-box; color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+    .quick-btn { border: 1px solid var(--border); background: var(--soft); color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 12px; white-space: nowrap; cursor: pointer; flex: 0 0 auto; }
     .chat-form { display: flex; gap: 8px; }
-    .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 15px; outline: none; background: #fff; }
+    .chat-form input { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 15px; outline: none; background: #fff; }
 
     /* Photo uploader */
     .photo-box { border: 1px dashed var(--pink); border-radius: 14px; padding: 12px; background: var(--soft); display: grid; gap: 10px; }
@@ -298,59 +257,41 @@
     .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--black); border-top: 2px solid var(--red); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px; height: 64px; }
     .nav-btn { border: 0; background: transparent; color: #d1d5db; font-size: 12px; padding: 4px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; gap: 2px; }
     .nav-btn.active { color: #fff; background: linear-gradient(135deg, var(--red) 0%, #7f1d1d 100%); font-weight: 800; }
-    .nav-logo { width: 22px; height: 22px; object-fit: contain; border-radius: 6px; display: block; background: #000; }
+    .nav-logo { width: 22px; height: 22px; object-fit: contain; border-radius: 6px; background: #000; }
 
     /* Modals */
     .backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.72); overflow-y: auto; padding: 12px; }
     .backdrop.open { display: block; }
-    .modal { max-width: 760px; margin: 12px auto; background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 12px; }
-    .detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .detail-top h3 { margin: 0; font-size: 19px; }
+    .modal { width: 100%; max-width: 560px; margin: 12px auto; background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 12px; }
+    .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .detail-top h3 { margin: 0; font-size: 18px; }
     .gallery-stage { position: relative; border-radius: 14px; overflow: hidden; background: #111827; aspect-ratio: 16/10; }
     .gallery-main { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .info-box { display: grid; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; gap: 10px; }
-    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (max-width: 520px) { .detail-grid { grid-template-columns: 1fr; } }
-    .detail-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .detail-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
     .detail-card span { display: block; font-size: 11px; color: var(--muted); }
-    .desc-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.45; }
-    .action-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .desc-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.45; }
+    .action-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 600px) { .action-3 { grid-template-columns: 1fr; } }
 
-    /* Profile Modal Specifics */
-    .profile-head {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-    }
-    .profile-avatar-round {
-      width: 52px; height: 52px; border-radius: 999px;
-      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
-      color: #fff; font-size: 22px; font-weight: 900; display: grid; place-items: center; flex: 0 0 auto;
-    }
-    .balance-box {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      background: #0f172a; color: #fff; border-radius: 14px; padding: 12px 14px;
-    }
+    /* Profile Modal */
+    .profile-head { display: flex; align-items: center; gap: 12px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .profile-avatar-round { width: 50px; height: 50px; border-radius: 999px; background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%); color: #fff; font-size: 20px; font-weight: 900; display: grid; place-items: center; flex: 0 0 auto; }
+    .balance-box { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #0f172a; color: #fff; border-radius: 14px; padding: 12px 14px; }
     .balance-val { font-size: 18px; font-weight: 900; color: #4ade80; }
-    .pay-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+    .pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
     @media (max-width: 540px) { .pay-row { grid-template-columns: 1fr; } }
     .status-msg { font-size: 12.5px; font-weight: 700; color: var(--green); min-height: 18px; }
-
-    /* Lightbox */
-    .lightbox { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.92); align-items: center; justify-content: center; padding: 14px; }
-    .lightbox.open { display: flex; }
-    .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; }
-    .lb-controls { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; }
   </style>
 </head>
 <body>
-  <!-- Auth Gate (Login / Email + Password) -->
-  <div id="authGate" class="auth-gate open" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <!-- Auth Gate -->
+  <div id="authGate" class="auth-gate open" role="dialog" aria-modal="true">
     <div class="auth-card">
       <div class="auth-brand">
         <img id="authLogoImg" src="icon-192.png" alt="SKA" />
         <div>
-          <h2 id="authTitle">SKA Market</h2>
+          <h2>SKA Market</h2>
           <p>Кирүү үчүн логин/email жана сырсөз жазыңыз</p>
         </div>
       </div>
@@ -383,20 +324,17 @@
       </form>
 
       <div class="auth-note">
-        Катталууда электрондук почта жана телефонго туташкан номер сакталат. Чыныгы запускта бул текшерүү сервердик API аркылуу жүрөт.
+        Катталууда электрондук почта жана телефонго туташкан номер сакталат.
       </div>
     </div>
   </div>
 
-  <!-- Profile / Settings Modal (replaces Reset button on topbar) -->
+  <!-- Profile / Settings Modal -->
   <div id="profileBackdrop" class="backdrop" aria-hidden="true">
-    <div class="modal" style="max-width:560px;">
+    <div class="modal">
       <div class="detail-top">
         <h3>⚙️ Профиль жана настройкалар</h3>
-        <div style="display:flex;gap:6px;">
-          <button class="btn danger sm" id="btnProfileResetFilters" type="button">Сброс</button>
-          <button class="btn sm" id="btnCloseProfile" type="button">✕</button>
-        </div>
+        <button class="btn sm" id="btnCloseProfile" type="button">✕</button>
       </div>
 
       <div class="profile-head">
@@ -437,13 +375,12 @@
       </form>
 
       <div class="panel" style="padding:12px;">
-        <strong>Сайтка акча салуу (Пополнение)</strong>
+        <strong>Сайтка акча салуу</strong>
         <div class="pay-row">
           <input id="topupAmountInput" type="number" min="100" step="100" value="1000" placeholder="Сумма (сом)" style="border:1px solid var(--border);border-radius:12px;padding:10px;font-size:14px;" />
           <a id="topupDynamicLink" class="btn blue" href="https://pay.ska-market.example/topup?amount=1000" target="_blank" rel="noopener noreferrer">🔗 Шилтемени ачуу</a>
           <button id="btnConfirmTopup" class="btn success" type="button">Төлөмдү ырастоо</button>
         </div>
-        <div class="meta">Шилтеме аркылуу төлөм шлюзуна өтүп, андан соң балансты ырастасаңыз болот.</div>
       </div>
 
       <div style="display:flex;gap:8px;justify-content:space-between;">
@@ -460,9 +397,7 @@
           <div class="search-box">
             <span>🔎</span>
             <input id="searchInput" type="search" placeholder="Марка (ауди, мерс, toyota, byd)..." autocomplete="off" />
-            <button id="clearSearch" class="clear-btn" type="button">✕</button>
           </div>
-          <div id="suggestBox" class="suggest-box"></div>
         </div>
         <button id="btnOpenProfile" class="profile-gear-btn" type="button" title="Профиль жана настройкалар" aria-label="Профиль жана настройкалар">⚙️</button>
       </div>
@@ -470,40 +405,36 @@
       <div class="filter-trio">
         <div class="filter-trio-row">
           <button type="button" id="btnToggleBrands" class="trio-btn closed">
-            <span class="trio-label" id="brandBtnLabel">Все марки</span>
-            <span class="trio-arrow" id="brandToggleArrow">▾</span>
+            <span class="trio-label" id="brandBtnLabel">Все марки</span><span>▾</span>
           </button>
           <button type="button" id="btnToggleModels" class="trio-btn closed">
-            <span class="trio-label" id="modelBtnLabel">Все модели</span>
-            <span class="trio-arrow" id="modelToggleArrow">▾</span>
+            <span class="trio-label" id="modelBtnLabel">Все модели</span><span>▾</span>
           </button>
           <button type="button" id="btnToggleYears" class="trio-btn closed">
-            <span class="trio-label" id="yearBtnLabel">Годы</span>
-            <span class="trio-arrow" id="yearToggleArrow">▾</span>
+            <span class="trio-label" id="yearBtnLabel">Годы</span><span>▾</span>
           </button>
         </div>
-
         <div id="brandPills" class="filter-drawer collapsed"></div>
         <div id="modelPills" class="filter-drawer collapsed"></div>
         <div id="yearPills" class="filter-drawer collapsed"></div>
       </div>
 
-      <div class="price-bar" aria-label="Фильтр по цене">
+      <div class="price-bar">
         <label class="price-field">
           <span>от</span>
           <input id="priceMinInput" type="number" min="0" step="100" placeholder="0" inputmode="numeric" />
-          <span class="curr-unit">$</span>
+          <span>$</span>
         </label>
         <label class="price-field">
           <span>до</span>
           <input id="priceMaxInput" type="number" min="0" step="100" placeholder="∞" inputmode="numeric" />
-          <span class="curr-unit">$</span>
+          <span>$</span>
         </label>
-        <div class="curr-toggle" role="group" aria-label="Валюта">
+        <div class="curr-toggle">
           <button type="button" class="curr-btn active" data-curr="USD">$</button>
           <button type="button" class="curr-btn" data-curr="KGS">сом</button>
         </div>
-        <button id="btnClearPrice" class="btn sm" type="button" title="Тазалоо">✕</button>
+        <button id="btnClearPrice" class="btn sm" type="button">✕</button>
       </div>
     </header>
 
@@ -513,7 +444,7 @@
           <span class="home-strip-title">Главная</span>
           <span id="userChip" class="user-chip"></span>
         </div>
-        <div class="scroll-row" style="padding-bottom:0;">
+        <div class="scroll-row">
           <button class="pill active" data-feed="all">Все объявления</button>
           <button class="pill" data-feed="new">Сначала новые</button>
           <button class="pill" data-feed="mine">Мои</button>
@@ -530,36 +461,34 @@
 
     <section id="tabPost" class="section">
       <form id="postForm" class="panel">
-        <strong>Добавить объявление (толук паспорт)</strong>
+        <strong>Добавить объявление</strong>
         <div class="photo-box">
           <div class="photo-top">
             <div>
               <strong>Добавить фото</strong>
-              <div class="meta">Максимум 8 сүрөт • биринчиси башкы сүрөт болот</div>
+              <div class="meta">Максимум 8 сүрөт</div>
             </div>
             <button type="button" class="btn primary sm" id="btnPickPhotos">📷 Сүрөт кошуу</button>
             <input id="postPhotosInput" type="file" accept="image/*" multiple style="display:none;" />
           </div>
           <div id="postPhotoPreview" class="photo-grid"></div>
         </div>
-
         <div class="form-grid-2">
           <div class="field"><label>Марка</label><input name="brand" required value="Toyota" /></div>
           <div class="field"><label>Модель</label><input name="model" required value="Camry" /></div>
           <div class="field">
-            <label id="postPriceLabel">Цена ($)</label>
+            <label>Цена</label>
             <div class="price-input-row">
-              <input name="price" id="postPriceInput" type="number" min="0" required value="18500" />
-              <select name="priceCurrency" id="postPriceCurrency">
+              <input name="price" type="number" min="0" required value="18500" />
+              <select name="priceCurrency">
                 <option value="USD" selected>$ (USD)</option>
                 <option value="KGS">сом (KGS)</option>
               </select>
             </div>
           </div>
           <div class="field"><label>Год</label><select name="year" id="postYearSelect"></select></div>
-          <div class="field"><label>Город / Район</label><input name="city" required value="Бишкек" /></div>
-          <div class="field"><label>КПП</label><select name="gearbox"><option value="Автомат" selected>Автомат</option><option value="Механика">Механика</option></select></div>
-          <div class="field"><label>Телефон (без +)</label><input name="sellerPhone" value="996555000111" /></div>
+          <div class="field"><label>Город</label><input name="city" required value="Бишкек" /></div>
+          <div class="field"><label>Телефон</label><input name="sellerPhone" value="996555000111" /></div>
         </div>
         <div class="field"><label>Описание</label><textarea name="desc" rows="3"></textarea></div>
         <button class="btn primary" type="submit">Опубликовать</button>
@@ -588,8 +517,7 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="tabHome">
-      <img class="nav-logo" id="navLogoImg" src="icon-192.png" alt="SKA" />
-      <span>Главная</span>
+      <img class="nav-logo" id="navLogoImg" src="icon-192.png" alt="SKA" /><span>Главная</span>
     </button>
     <button class="nav-btn" data-tab="tabFav">❤️<span>Избранное</span></button>
     <button class="nav-btn" data-tab="tabPost">➕<span>Подать</span></button>
@@ -606,69 +534,35 @@
       <div id="sheetBody" style="display:grid;gap:8px;"></div>
     </div>
   </div>
-  <div id="lightbox" class="lightbox">
-    <div class="lb-controls">
-      <button class="btn sm" id="lbClose" type="button">✕</button>
-    </div>
-    <img id="lbImg" src="" alt="" />
-  </div>
 
   <script>
-    const MAX_POST_PHOTOS = 8;
-    const USD_TO_KGS = 87.5;
-    const CHAT_STORAGE_KEY = "ska_chat_history";
-    const CHAT_CAR_KEY = "ska_chat_car";
-    const AUTH_USERS_KEY = "ska_auth_users";
-    const AUTH_SESSION_KEY = "ska_auth_session";
+    const MAX_POST_PHOTOS = 8, USD_TO_KGS = 87.5;
+    const CHAT_STORAGE_KEY = "ska_chat_history", CHAT_CAR_KEY = "ska_chat_car";
+    const AUTH_USERS_KEY = "ska_auth_users", AUTH_SESSION_KEY = "ska_auth_session";
     const TOPUP_BASE_URL = "https://pay.ska-market.example/topup";
-
-    const QUICK_TEXTS = [
-      "Ассалому алейкум ва рахматулляхи уа баракатух !",
-      "Баасы акыркысыбы?",
-      "Бүгүн көрсөм болобу?",
-      "Документтери тазабы?",
-      "Обмен каралабы?"
-    ];
-    const LOGO_FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="36" fill="#000000" stroke="#dc2626" stroke-width="10"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-size="60" font-weight="900" font-family="sans-serif">SKA</text></svg>`
-    );
-    const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#111827"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#dc2626" font-size="34" font-weight="900" font-family="sans-serif">SKA Market</text></svg>`
-    );
+    const QUICK_TEXTS = ["Ассалому алейкум!", "Баасы акыркысыбы?", "Бүгүн көрсөм болобу?", "Документтери тазабы?"];
+    const LOGO_FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="36" fill="#000" stroke="#dc2626" stroke-width="10"/><text x="96" y="114" text-anchor="middle" fill="#fff" font-size="60" font-weight="900" font-family="sans-serif">SKA</text></svg>`);
+    const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#111827"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#dc2626" font-size="34" font-weight="900" font-family="sans-serif">SKA Market</text></svg>`);
 
     ["navLogoImg", "authLogoImg"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
     });
 
-    /* Auth & Profile helpers */
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
-    function loadUsers() {
-      try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]"); } catch (_) { return []; }
-    }
-    function saveUsers(list) {
-      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(list));
-    }
-    function getSession() {
-      try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (_) { return null; }
-    }
-    function setSession(sess) {
-      if (sess) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sess));
-      else localStorage.removeItem(AUTH_SESSION_KEY);
-    }
+    const loadUsers = () => { try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]"); } catch (_) { return []; } };
+    const saveUsers = list => localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(list));
+    const getSession = () => { try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (_) { return null; } };
+    const setSession = s => s ? localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(AUTH_SESSION_KEY);
 
     let authMode = "login";
-    const authGate = document.getElementById("authGate");
-    const authForm = document.getElementById("authForm");
-    const authError = document.getElementById("authError");
-    const authNameField = document.getElementById("authNameField");
-    const authPhoneField = document.getElementById("authPhoneField");
-    const authIdLabel = document.getElementById("authIdLabel");
-    const authIdInput = document.getElementById("authIdInput");
-    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authGate = document.getElementById("authGate"), authForm = document.getElementById("authForm");
+    const authError = document.getElementById("authError"), authNameField = document.getElementById("authNameField");
+    const authPhoneField = document.getElementById("authPhoneField"), authIdLabel = document.getElementById("authIdLabel");
+    const authIdInput = document.getElementById("authIdInput"), authSubmitBtn = document.getElementById("authSubmitBtn");
 
     function showAuthError(msg) { authError.textContent = msg; authError.classList.add("show"); }
     function clearAuthError() { authError.textContent = ""; authError.classList.remove("show"); }
@@ -679,33 +573,16 @@
       authPhoneField.style.display = isReg ? "grid" : "none";
       authIdLabel.textContent = isReg ? "Өздүк электрондук почта (Email)" : "Электрондук почта (Email) же Логин";
       authIdInput.type = isReg ? "email" : "text";
-      authIdInput.placeholder = isReg ? "name@example.com" : "name@example.com же логин";
       authSubmitBtn.textContent = isReg ? "Регистрацияны бүтүрүү" : "Кирүү";
       clearAuthError();
     }
     function getCurrentUserRecord() {
-      const sess = getSession();
-      if (!sess) return null;
-      return loadUsers().find(u => u.email === sess.email) || sess;
+      const s = getSession();
+      return s ? (loadUsers().find(u => u.email === s.email) || s) : null;
     }
     function updateUserChip() {
       const u = getCurrentUserRecord();
-      const chip = document.getElementById("userChip");
-      if (!chip) return;
-      chip.textContent = u ? `👤 ${u.login || u.email}${u.phone ? ` • ${u.phone}` : ""}` : "";
-    }
-    function syncProfileModal() {
-      const u = getCurrentUserRecord();
-      if (!u) return;
-      document.getElementById("profileAvatar").textContent = (u.login || u.email || "S")[0].toUpperCase();
-      document.getElementById("profileDisplayName").textContent = u.login || "Колдонуучу";
-      document.getElementById("profileDisplayMeta").textContent = `${u.email} • ${u.phone || "номер кошулган эмес"}`;
-      document.getElementById("profLogin").value = u.login || "";
-      document.getElementById("profEmail").value = u.email || "";
-      document.getElementById("profPhone").value = u.phone || "";
-      const bal = Number(u.balanceKgs || 0);
-      document.getElementById("profileBalanceVal").textContent = `${bal.toLocaleString("ru-RU")} сом`;
-      syncTopupLink();
+      document.getElementById("userChip").textContent = u ? `👤 ${u.login || u.email}${u.phone ? ` • ${u.phone}` : ""}` : "";
     }
     function syncTopupLink() {
       const u = getCurrentUserRecord();
@@ -714,184 +591,101 @@
       document.getElementById("topupDynamicLink").href = url;
       document.getElementById("payLinkAnchor").href = url;
     }
+    function syncProfileModal() {
+      const u = getCurrentUserRecord(); if (!u) return;
+      document.getElementById("profileAvatar").textContent = (u.login || u.email || "S")[0].toUpperCase();
+      document.getElementById("profileDisplayName").textContent = u.login || "Колдонуучу";
+      document.getElementById("profileDisplayMeta").textContent = `${u.email} • ${u.phone || "номер кошулган эмес"}`;
+      document.getElementById("profLogin").value = u.login || "";
+      document.getElementById("profEmail").value = u.email || "";
+      document.getElementById("profPhone").value = u.phone || "";
+      document.getElementById("profileBalanceVal").textContent = `${Number(u.balanceKgs || 0).toLocaleString("ru-RU")} сом`;
+      syncTopupLink();
+    }
     function applyAuthState() {
-      const sess = getSession();
-      const locked = !sess;
+      const locked = !getSession();
       authGate.classList.toggle("open", locked);
       document.body.classList.toggle("auth-locked", locked);
       updateUserChip();
       if (!locked) syncProfileModal();
     }
 
-    document.querySelectorAll(".auth-tab").forEach(btn => {
-      btn.onclick = () => { authMode = btn.dataset.authMode; syncAuthUI(); };
-    });
-
-    authForm.onsubmit = async (e) => {
-      e.preventDefault();
-      clearAuthError();
+    document.querySelectorAll(".auth-tab").forEach(btn => btn.onclick = () => { authMode = btn.dataset.authMode; syncAuthUI(); });
+    authForm.onsubmit = async e => {
+      e.preventDefault(); clearAuthError();
       const identifier = authIdInput.value.trim().toLowerCase();
       const password = document.getElementById("authPassInput").value;
       const loginCustom = document.getElementById("authLoginInput").value.trim();
       const phoneCustom = document.getElementById("authPhoneInput").value.trim();
-
-      if (!identifier || password.length < 6) {
-        showAuthError("Email/логин жана кеминде 6 символдук сырсөз жазыңыз.");
-        return;
-      }
-      const passHash = await sha256Hex(password);
-      const users = loadUsers();
-
+      if (!identifier || password.length < 6) return showAuthError("Email/логин жана кеминде 6 символдук сырсөз жазыңыз.");
+      const passHash = await sha256Hex(password), users = loadUsers();
       if (authMode === "register") {
-        if (!identifier.includes("@")) {
-          showAuthError("Регистрация үчүн туура электрондук почта (Email) жазыңыз.");
-          return;
-        }
-        if (users.some(u => u.email === identifier)) {
-          showAuthError("Бул email менен аккаунт мурунтан бар. «Кирүү» өтмөгүнө өтүңүз.");
-          return;
-        }
-        const newUser = {
-          email: identifier,
-          login: (loginCustom || identifier.split("@")[0]).toLowerCase(),
-          phone: phoneCustom,
-          balanceKgs: 0,
-          passHash,
-          createdAt: Date.now()
-        };
-        users.push(newUser);
-        saveUsers(users);
-        setSession({ email: newUser.email, login: newUser.login, phone: newUser.phone, balanceKgs: 0 });
-        applyAuthState();
-        return;
+        if (!identifier.includes("@")) return showAuthError("Туура электрондук почта жазыңыз.");
+        if (users.some(u => u.email === identifier)) return showAuthError("Бул email менен аккаунт бар.");
+        const newUser = { email: identifier, login: (loginCustom || identifier.split("@")[0]).toLowerCase(), phone: phoneCustom, balanceKgs: 0, passHash };
+        users.push(newUser); saveUsers(users); setSession(newUser); applyAuthState(); return;
       }
-
       const found = users.find(u => u.email === identifier || u.login === identifier);
-      if (!found || found.passHash !== passHash) {
-        showAuthError("Email/логин же сырсөз туура эмес.");
-        return;
-      }
-      setSession({ email: found.email, login: found.login, phone: found.phone || "", balanceKgs: Number(found.balanceKgs || 0) });
-      applyAuthState();
+      if (!found || found.passHash !== passHash) return showAuthError("Email/логин же сырсөз туура эмес.");
+      setSession(found); applyAuthState();
     };
 
-    /* Profile Modal Events */
     const profileBackdrop = document.getElementById("profileBackdrop");
-    document.getElementById("btnOpenProfile").onclick = () => {
-      syncProfileModal();
-      document.getElementById("profileStatus").textContent = "";
-      profileBackdrop.classList.add("open");
-    };
-    document.getElementById("btnCloseProfile").onclick = () => profileBackdrop.classList.remove("open");
-    document.getElementById("btnProfileDone").onclick = () => profileBackdrop.classList.remove("open");
+    document.getElementById("btnOpenProfile").onclick = () => { syncProfileModal(); document.getElementById("profileStatus").textContent = ""; profileBackdrop.classList.add("open"); };
+    ["btnCloseProfile", "btnProfileDone"].forEach(id => document.getElementById(id).onclick = () => profileBackdrop.classList.remove("open"));
     profileBackdrop.onclick = e => { if (e.target.id === "profileBackdrop") profileBackdrop.classList.remove("open"); };
-
-    document.getElementById("btnOpenRegisterFromProfile").onclick = () => {
-      profileBackdrop.classList.remove("open");
-      setSession(null);
-      authMode = "register";
-      syncAuthUI();
-      applyAuthState();
-    };
-
+    document.getElementById("btnOpenRegisterFromProfile").onclick = () => { profileBackdrop.classList.remove("open"); setSession(null); authMode = "register"; syncAuthUI(); applyAuthState(); };
     document.getElementById("profileForm").onsubmit = e => {
-      e.preventDefault();
-      const sess = getSession();
-      if (!sess) return;
-      const users = loadUsers();
-      const idx = users.findIndex(u => u.email === sess.email);
-      const nextLogin = document.getElementById("profLogin").value.trim().toLowerCase();
-      const nextEmail = document.getElementById("profEmail").value.trim().toLowerCase();
-      const nextPhone = document.getElementById("profPhone").value.trim();
-      if (idx >= 0) {
-        users[idx].login = nextLogin;
-        users[idx].email = nextEmail;
-        users[idx].phone = nextPhone;
-        saveUsers(users);
-      }
-      setSession({ ...sess, login: nextLogin, email: nextEmail, phone: nextPhone });
-      updateUserChip();
-      syncProfileModal();
+      e.preventDefault(); const s = getSession(); if (!s) return;
+      const users = loadUsers(), idx = users.findIndex(u => u.email === s.email);
+      const next = { login: document.getElementById("profLogin").value.trim().toLowerCase(), email: document.getElementById("profEmail").value.trim().toLowerCase(), phone: document.getElementById("profPhone").value.trim() };
+      if (idx >= 0) Object.assign(users[idx], next);
+      saveUsers(users); setSession({ ...s, ...next }); updateUserChip(); syncProfileModal();
       document.getElementById("profileStatus").textContent = "Личный маалыматтар сакталды.";
     };
-
     document.getElementById("topupAmountInput").addEventListener("input", syncTopupLink);
     document.getElementById("btnConfirmTopup").onclick = () => {
-      const sess = getSession();
-      if (!sess) return;
+      const s = getSession(); if (!s) return;
       const amt = Math.max(100, Number(document.getElementById("topupAmountInput").value || 0));
-      const users = loadUsers();
-      const idx = users.findIndex(u => u.email === sess.email);
-      const nextBal = (idx >= 0 ? Number(users[idx].balanceKgs || 0) : Number(sess.balanceKgs || 0)) + amt;
-      if (idx >= 0) { users[idx].balanceKgs = nextBal; saveUsers(users); }
-      setSession({ ...sess, balanceKgs: nextBal });
-      syncProfileModal();
-      document.getElementById("profileStatus").textContent = `+${amt.toLocaleString("ru-RU")} сом баланс кошулду.`;
+      const users = loadUsers(), idx = users.findIndex(u => u.email === s.email);
+      const nextBal = (idx >= 0 ? Number(users[idx].balanceKgs || 0) : Number(s.balanceKgs || 0)) + amt;
+      if (idx >= 0) users[idx].balanceKgs = nextBal;
+      saveUsers(users); setSession({ ...s, balanceKgs: nextBal }); syncProfileModal();
+      document.getElementById("profileStatus").textContent = `+${amt.toLocaleString("ru-RU")} сом кошулду.`;
     };
+    document.getElementById("btnProfileLogout").onclick = () => { profileBackdrop.classList.remove("open"); setSession(null); authMode = "login"; syncAuthUI(); applyAuthState(); };
 
-    function logoutUser() {
-      profileBackdrop.classList.remove("open");
-      setSession(null);
-      authMode = "login";
-      syncAuthUI();
-      applyAuthState();
-    }
-    document.getElementById("btnProfileLogout").onclick = logoutUser;
-
-    /* Catalog data */
+    /* Catalog */
     const POPULAR_BRANDS = [
-      { id: "Toyota", label: "Toyota", models: ["Camry", "Corolla", "RAV4", "Prius", "Alphard", "Aqua"] },
-      { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "CR-V", "Accord"] },
+      { id: "Toyota", label: "Toyota", models: ["Camry", "Corolla", "RAV4", "Prius", "Aqua"] },
+      { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "CR-V"] },
       { id: "Lexus", label: "Lexus", models: ["RX350", "ES350", "LX570"] },
-      { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["W124", "W211", "E-Class", "Sprinter"] },
+      { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["W124", "W211", "Sprinter"] },
       { id: "BMW", label: "BMW", models: ["3 Series", "5 Series", "X5"] },
       { id: "Audi", label: "Audi", models: ["A4", "A6", "Q7"] },
-      { id: "BYD", label: "BYD", models: ["e2", "Song Plus", "Han"] }
+      { id: "BYD", label: "BYD", models: ["e2", "Song Plus"] }
     ];
-    const ALL_BRANDS = POPULAR_BRANDS;
     const YEARS_LIST = Array.from({ length: 2026 - 1985 + 1 }, (_, i) => 2026 - i);
     const PHOTO_POOL = [
       "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=900&q=80",
       "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=900&q=80"
     ];
     const seedAds = Array.from({ length: 24 }, (_, i) => {
-      const bObj = POPULAR_BRANDS[i % POPULAR_BRANDS.length];
-      const model = bObj.models[i % bObj.models.length];
-      const year = 1990 + (i * 3) % 36;
-      const priceUsd = 4500 + i * 700;
-      return {
-        id: 1001 + i, brand: bObj.id, model, title: `${bObj.id} ${model} ${year}`,
-        priceUsd, priceKgs: Math.round(priceUsd * USD_TO_KGS), currency: "$",
-        year, city: i % 2 === 0 ? "Бишкек" : "Ош", gearbox: "Автомат",
-        sellerPhone: "996555123456", mine: false, desc: "Проверенное авто в каталоге SKA Market.",
-        photos: [PHOTO_POOL[i % PHOTO_POOL.length]]
-      };
+      const b = POPULAR_BRANDS[i % POPULAR_BRANDS.length], m = b.models[i % b.models.length], y = 1990 + (i * 3) % 36, usd = 4500 + i * 700;
+      return { id: 1001 + i, brand: b.id, model: m, title: `${b.id} ${m} ${y}`, priceUsd: usd, priceKgs: Math.round(usd * USD_TO_KGS), year: y, city: i % 2 ? "Ош" : "Бишкек", gearbox: "Автомат", sellerPhone: "996555123456", mine: false, desc: "Проверенное авто в каталоге SKA Market.", photos: [PHOTO_POOL[i % PHOTO_POOL.length]] };
     });
-
-    function fillYearSelect() {
-      const sel = document.getElementById("postYearSelect");
-      if (sel) sel.innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
-    }
-    fillYearSelect();
+    document.getElementById("postYearSelect").innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
 
     let userAds = JSON.parse(localStorage.getItem("ska_user_ads") || "[]");
     let favs = new Set(JSON.parse(localStorage.getItem("ska_favs") || "[]").map(Number));
     let chatHistory = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
     let chatCar = JSON.parse(localStorage.getItem(CHAT_CAR_KEY) || "null");
-    let chatRole = "buyer", currentTab = "tabHome", draftPhotos = [];
-    let selectedBrand = "all", selectedModel = "all", selectedYear = "all", openDrawer = null;
-    let feedMode = "all", searchQuery = "", filterCurrency = "USD", minPriceUsd = null, maxPriceUsd = null, shownLimit = 18;
+    let chatRole = "buyer", draftPhotos = [], selectedBrand = "all", selectedModel = "all", selectedYear = "all", openDrawer = null, feedMode = "all", searchQuery = "", shownLimit = 18;
 
-    function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-    function cleanPhone(p) { return String(p || "996555000000").replace(/\D/g, ""); }
-    function usdToKgs(usd) { return Math.round(Number(usd || 0) * USD_TO_KGS); }
-    function formatPricePair(a) {
-      const usd = Number(a.priceUsd ?? a.price ?? 0);
-      const kgs = Number(a.priceKgs ?? usdToKgs(usd));
-      return { usdText: `${usd.toLocaleString("ru-RU")} $`, kgsText: `≈ ${kgs.toLocaleString("ru-RU")} сом` };
-    }
-    function allItems() { return [...userAds, ...seedAds]; }
-    function findItem(id) { return allItems().find(x => Number(x.id) === Number(id)); }
+    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const cleanPhone = p => String(p || "996555000000").replace(/\D/g, "");
+    const allItems = () => [...userAds, ...seedAds];
+    const findItem = id => allItems().find(x => Number(x.id) === Number(id));
     function saveState() {
       localStorage.setItem("ska_user_ads", JSON.stringify(userAds));
       localStorage.setItem("ska_favs", JSON.stringify([...favs]));
@@ -900,107 +694,63 @@
     }
 
     function updateFilterTrioUI() {
-      const bOpen = openDrawer === "brands", mOpen = openDrawer === "models", yOpen = openDrawer === "years";
-      document.getElementById("btnToggleBrands").classList.toggle("closed", !bOpen);
-      document.getElementById("btnToggleModels").classList.toggle("closed", !mOpen);
-      document.getElementById("btnToggleYears").classList.toggle("closed", !yOpen);
-      document.getElementById("btnToggleBrands").classList.toggle("has-value", selectedBrand !== "all");
-      document.getElementById("btnToggleModels").classList.toggle("has-value", selectedModel !== "all");
-      document.getElementById("btnToggleYears").classList.toggle("has-value", selectedYear !== "all");
-      document.getElementById("brandBtnLabel").textContent = selectedBrand !== "all" ? selectedBrand : "Все марки";
-      document.getElementById("modelBtnLabel").textContent = selectedModel !== "all" ? selectedModel : "Все модели";
-      document.getElementById("yearBtnLabel").textContent = selectedYear !== "all" ? `${selectedYear} г.` : "Годы";
-      document.getElementById("brandPills").classList.toggle("collapsed", !bOpen);
-      document.getElementById("modelPills").classList.toggle("collapsed", !mOpen);
-      document.getElementById("yearPills").classList.toggle("collapsed", !yOpen);
-    }
-    function renderBrandPills() {
-      const box = document.getElementById("brandPills");
-      box.innerHTML = `<button class="pill ${selectedBrand === "all" ? "active" : ""}" data-brand="all">Все марки</button>` +
-        ALL_BRANDS.map(b => `<button class="pill ${selectedBrand === b.id ? "active" : ""}" data-brand="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`).join("");
-      box.querySelectorAll("[data-brand]").forEach(btn => btn.onclick = () => {
-        selectedBrand = btn.dataset.brand; selectedModel = "all"; openDrawer = null;
-        renderBrandPills(); renderModelPills(); updateFilterTrioUI(); renderFeed();
+      [["btnToggleBrands","brands","brandBtnLabel",selectedBrand,"Все марки"],["btnToggleModels","models","modelBtnLabel",selectedModel,"Все модели"],["btnToggleYears","years","yearBtnLabel",selectedYear,"Годы"]].forEach(([btnId,key,lblId,val,def]) => {
+        const open = openDrawer === key;
+        document.getElementById(btnId).classList.toggle("closed", !open);
+        document.getElementById(btnId).classList.toggle("has-value", val !== "all");
+        document.getElementById(lblId).textContent = val === "all" ? def : (key === "years" ? `${val} г.` : val);
       });
+      ["brandPills","modelPills","yearPills"].forEach((id, idx) => document.getElementById(id).classList.toggle("collapsed", openDrawer !== ["brands","models","years"][idx]));
+    }
+    function renderFilters() {
+      document.getElementById("brandPills").innerHTML = `<button class="pill ${selectedBrand==="all"?"active":""}" data-b="all">Все марки</button>` + POPULAR_BRANDS.map(b => `<button class="pill ${selectedBrand===b.id?"active":""}" data-b="${b.id}">${b.label}</button>`).join("");
+      const found = POPULAR_BRANDS.find(b => b.id === selectedBrand);
+      const models = found ? found.models : POPULAR_BRANDS.flatMap(b => b.models.slice(0, 2));
+      document.getElementById("modelPills").innerHTML = `<button class="pill ${selectedModel==="all"?"active":""}" data-m="all">Все модели</button>` + models.map(m => `<button class="pill ${selectedModel===m?"active":""}" data-m="${m}">${m}</button>`).join("");
+      document.getElementById("yearPills").innerHTML = `<button class="pill ${selectedYear==="all"?"active":""}" data-y="all">Все годы</button>` + YEARS_LIST.map(y => `<button class="pill ${String(selectedYear)===String(y)?"active":""}" data-y="${y}">${y}</button>`).join("");
+      document.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { selectedBrand = b.dataset.b; selectedModel = "all"; openDrawer = null; renderFilters(); renderFeed(); });
+      document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { selectedModel = b.dataset.m; openDrawer = null; renderFilters(); renderFeed(); });
+      document.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { selectedYear = b.dataset.y==="all"?"all":Number(b.dataset.y); openDrawer = null; renderFilters(); renderFeed(); });
       updateFilterTrioUI();
     }
-    function renderModelPills() {
-      const box = document.getElementById("modelPills");
-      const found = ALL_BRANDS.find(b => b.id === selectedBrand);
-      const models = found ? found.models : ALL_BRANDS.flatMap(b => b.models.slice(0, 2));
-      box.innerHTML = `<button class="pill ${selectedModel === "all" ? "active" : ""}" data-model="all">Все модели</button>` +
-        models.map(m => `<button class="pill ${selectedModel === m ? "active" : ""}" data-model="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("");
-      box.querySelectorAll("[data-model]").forEach(btn => btn.onclick = () => {
-        selectedModel = btn.dataset.model; openDrawer = null; renderModelPills(); updateFilterTrioUI(); renderFeed();
-      });
-    }
-    function renderYearPills() {
-      const box = document.getElementById("yearPills");
-      box.innerHTML = `<button class="pill ${selectedYear === "all" ? "active" : ""}" data-year="all">Все годы</button>` +
-        YEARS_LIST.map(y => `<button class="pill ${String(selectedYear) === String(y) ? "active" : ""}" data-year="${y}">${y}</button>`).join("");
-      box.querySelectorAll("[data-year]").forEach(btn => btn.onclick = () => {
-        selectedYear = btn.dataset.year === "all" ? "all" : Number(btn.dataset.year); openDrawer = null;
-        renderYearPills(); updateFilterTrioUI(); renderFeed();
-      });
-    }
-    document.getElementById("btnToggleBrands").onclick = () => { openDrawer = openDrawer === "brands" ? null : "brands"; updateFilterTrioUI(); };
-    document.getElementById("btnToggleModels").onclick = () => { openDrawer = openDrawer === "models" ? null : "models"; renderModelPills(); updateFilterTrioUI(); };
-    document.getElementById("btnToggleYears").onclick = () => { openDrawer = openDrawer === "years" ? null : "years"; renderYearPills(); updateFilterTrioUI(); };
+    document.getElementById("btnToggleBrands").onclick = () => { openDrawer = openDrawer==="brands"?null:"brands"; updateFilterTrioUI(); };
+    document.getElementById("btnToggleModels").onclick = () => { openDrawer = openDrawer==="models"?null:"models"; updateFilterTrioUI(); };
+    document.getElementById("btnToggleYears").onclick = () => { openDrawer = openDrawer==="years"?null:"years"; updateFilterTrioUI(); };
 
     function cardHTML(a) {
-      const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
-      const favMark = favs.has(Number(a.id)) ? "❤️" : "🤍";
-      const { usdText, kgsText } = formatPricePair(a);
-      const actions = a.mine
-        ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button><button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`
-        : `<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button><button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`;
-      return `<article class="card"><div class="thumb-wrap" data-open="${a.id}"><img src="${escapeHtml(photo)}" alt="" /><button class="fav-btn" data-fav="${a.id}" type="button">${favMark}</button></div><div class="card-body"><div class="title" data-open="${a.id}" style="cursor:pointer;">${escapeHtml(a.title)}</div><div class="price-block"><div class="price">${usdText}</div><div class="price-kgs">${kgsText}</div></div><div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.city)}</div><div class="card-actions">${actions}</div></div></article>`;
+      const usd = Number(a.priceUsd || 0), kgs = Number(a.priceKgs || Math.round(usd * USD_TO_KGS));
+      return `<article class="card"><div class="thumb-wrap" data-open="${a.id}"><img src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="" /><button class="fav-btn" data-fav="${a.id}" type="button">${favs.has(Number(a.id))?"❤️":"🤍"}</button></div><div class="card-body"><div class="title">${escapeHtml(a.title)}</div><div class="price">${usd.toLocaleString("ru-RU")} $</div><div class="price-kgs">≈ ${kgs.toLocaleString("ru-RU")} сом</div><div class="meta">${a.year} г. • ${escapeHtml(a.city)}</div><div class="card-actions">${a.mine?`<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>`:`<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>`}<button class="btn sm" data-sheet="${a.id}" type="button">Связь</button></div></div></article>`;
     }
     function renderFeed() {
       const q = searchQuery.trim().toLowerCase();
+      const minV = Number(document.getElementById("priceMinInput").value || 0), maxV = Number(document.getElementById("priceMaxInput").value || 0);
       const pool = allItems().filter(a => {
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
-        if (selectedModel !== "all" && !String(a.model || "").toLowerCase().includes(selectedModel.toLowerCase())) return false;
+        if (selectedModel !== "all" && !String(a.model).toLowerCase().includes(selectedModel.toLowerCase())) return false;
         if (selectedYear !== "all" && Number(a.year) !== Number(selectedYear)) return false;
         if (feedMode === "mine" && !a.mine) return false;
-        const price = Number(a.priceUsd ?? a.price ?? 0);
-        if (minPriceUsd !== null && price < minPriceUsd) return false;
-        if (maxPriceUsd !== null && price > maxPriceUsd) return false;
-        return !q || `${a.title} ${a.city} ${a.year}`.toLowerCase().includes(q);
+        if (minV && Number(a.priceUsd) < minV) return false;
+        if (maxV && Number(a.priceUsd) > maxV) return false;
+        return !q || `${a.title} ${a.city}`.toLowerCase().includes(q);
       });
       if (feedMode === "new") pool.sort((a, b) => b.id - a.id);
       const box = document.getElementById("listings");
       box.innerHTML = pool.slice(0, shownLimit).map(cardHTML).join("") || `<div class="panel">Ничего не найдено.</div>`;
       document.getElementById("btnLoadMore").style.display = pool.length > shownLimit ? "inline-flex" : "none";
-      bindCardEvents(box);
-      const favBox = document.getElementById("favListings");
       const favList = allItems().filter(a => favs.has(Number(a.id)));
-      favBox.innerHTML = favList.length ? favList.map(cardHTML).join("") : `<div class="fav-empty">Тандалгандар бош.</div>`;
-      bindCardEvents(favBox);
-    }
-    function bindCardEvents(container) {
-      container.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openDetail(el.dataset.open));
-      container.querySelectorAll("[data-fav]").forEach(btn => btn.onclick = e => {
-        e.stopPropagation(); const id = Number(btn.dataset.fav);
-        if (favs.has(id)) favs.delete(id); else favs.add(id);
-        saveState(); renderFeed();
-      });
-      container.querySelectorAll("[data-sheet]").forEach(btn => btn.onclick = e => { e.stopPropagation(); openSheet(btn.dataset.sheet); });
-      container.querySelectorAll("[data-chat]").forEach(btn => btn.onclick = e => { e.stopPropagation(); openChat(btn.dataset.chat); });
-      container.querySelectorAll("[data-del]").forEach(btn => btn.onclick = e => {
-        e.stopPropagation(); if (confirm("Өчүрөсүзбү?")) { userAds = userAds.filter(x => Number(x.id) !== Number(btn.dataset.del)); saveState(); renderFeed(); }
+      document.getElementById("favListings").innerHTML = favList.length ? favList.map(cardHTML).join("") : `<div class="fav-empty">Тандалгандар бош.</div>`;
+      [box, document.getElementById("favListings")].forEach(c => {
+        c.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openDetail(el.dataset.open));
+        c.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => { e.stopPropagation(); const id = Number(b.dataset.fav); favs.has(id)?favs.delete(id):favs.add(id); saveState(); renderFeed(); });
+        c.querySelectorAll("[data-sheet]").forEach(b => b.onclick = e => { e.stopPropagation(); openSheet(b.dataset.sheet); });
+        c.querySelectorAll("[data-chat]").forEach(b => b.onclick = e => { e.stopPropagation(); openChat(b.dataset.chat); });
+        c.querySelectorAll("[data-del]").forEach(b => b.onclick = e => { e.stopPropagation(); userAds = userAds.filter(x => Number(x.id)!==Number(b.dataset.del)); saveState(); renderFeed(); });
       });
     }
     function openDetail(id) {
       const a = findItem(id); if (!a) return;
       const phone = cleanPhone(a.sellerPhone);
-      const { usdText, kgsText } = formatPricePair(a);
-      document.getElementById("detailModal").innerHTML = `
-        <div class="detail-top"><div><h3>${escapeHtml(a.title)}</h3><div class="price">${usdText} <span class="price-kgs">${kgsText}</span></div></div><button class="btn sm" id="btnCloseDetail" type="button">✕</button></div>
-        <div class="gallery-stage"><img class="gallery-main" src="${escapeHtml(a.photos?.[0] || PLACEHOLDER_IMG)}" alt="" /></div>
-        <div class="info-box"><div class="detail-grid"><div class="detail-card"><span>Шаар</span><b>${escapeHtml(a.city)}</b></div><div class="detail-card"><span>КПП</span><b>${escapeHtml(a.gearbox)}</b></div></div><div class="desc-card">${escapeHtml(a.desc || "")}</div></div>
-        <div class="action-3"><button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button><a class="btn" href="tel:+${phone}">📞 Чалуу</a><a class="btn blue" href="https://www.google.com/maps?q=42.8746,74.5698" target="_blank" rel="noopener noreferrer">📍 Карта</a></div>
-      `;
+      document.getElementById("detailModal").innerHTML = `<div class="detail-top"><h3>${escapeHtml(a.title)}</h3><button class="btn sm" id="btnCloseDetail" type="button">✕</button></div><div class="gallery-stage"><img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="" /></div><div class="detail-grid"><div class="detail-card"><span>Шаар</span><b>${escapeHtml(a.city)}</b></div><div class="detail-card"><span>Баасы</span><b>${Number(a.priceUsd).toLocaleString("ru-RU")} $</b></div></div><div class="desc-card">${escapeHtml(a.desc||"")}</div><div class="action-3"><button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button><a class="btn" href="tel:+${phone}">📞 Чалуу</a><a class="btn blue" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a></div>`;
       document.getElementById("btnCloseDetail").onclick = () => document.getElementById("detailBackdrop").classList.remove("open");
       document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); openChat(a.id); };
       document.getElementById("detailBackdrop").classList.add("open");
@@ -1013,7 +763,6 @@
       document.getElementById("sheetBackdrop").classList.add("open");
     }
     function switchTab(tabId) {
-      currentTab = tabId;
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.body.classList.toggle("chat-only", tabId === "tabChat");
@@ -1021,68 +770,48 @@
       document.body.classList.toggle("post-only", tabId === "tabPost");
       if (tabId === "tabChat") renderChat();
     }
-    function openChat(carId) {
-      const a = findItem(carId);
-      if (a) chatCar = { id: a.id, title: a.title, priceUsd: a.priceUsd, photo: a.photos?.[0] || PLACEHOLDER_IMG };
-      switchTab("tabChat");
-    }
+    function openChat(id) { const a = findItem(id); if (a) chatCar = a; switchTab("tabChat"); }
     function renderChat() {
-      const banner = document.getElementById("chatCarBanner");
-      if (!chatCar && allItems()[0]) chatCar = allItems()[0];
-      if (chatCar) {
-        const { usdText, kgsText } = formatPricePair(chatCar);
-        banner.innerHTML = `<img src="${escapeHtml(chatCar.photo || PLACEHOLDER_IMG)}" alt="" /><div class="chat-car-info"><div class="chat-car-title">${escapeHtml(chatCar.title)}</div><div class="chat-car-prices"><span class="chat-car-usd">${usdText}</span><span class="chat-car-kgs">${kgsText}</span></div></div>`;
-      }
+      const c = chatCar || allItems()[0];
+      if (c) document.getElementById("chatCarBanner").innerHTML = `<img src="${escapeHtml(c.photos?.[0]||c.photo||PLACEHOLDER_IMG)}" alt="" /><div class="chat-car-info"><div class="chat-car-title">${escapeHtml(c.title)}</div><div class="chat-car-prices"><span class="chat-car-usd">${Number(c.priceUsd||0).toLocaleString("ru-RU")} $</span></div></div>`;
       document.getElementById("quickTexts").innerHTML = QUICK_TEXTS.map(t => `<button type="button" class="quick-btn">${escapeHtml(t)}</button>`).join("");
-      document.querySelectorAll(".quick-btn").forEach((b, i) => b.onclick = () => sendChatMessage(QUICK_TEXTS[i]));
+      document.querySelectorAll(".quick-btn").forEach((b, i) => b.onclick = () => sendChat(QUICK_TEXTS[i]));
       renderChatLog();
     }
-    function sendChatMessage(text) {
-      const clean = String(text || "").trim(); if (!clean) return;
-      chatHistory.push({ id: Date.now() + Math.random(), role: chatRole, text: clean, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+    function sendChat(text) {
+      const clean = String(text||"").trim(); if (!clean) return;
+      chatHistory.push({ role: chatRole, text: clean, time: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) });
       saveState(); renderChatLog();
     }
     function renderChatLog() {
       const log = document.getElementById("chatLog");
-      log.innerHTML = chatHistory.length ? chatHistory.map(m => `<div class="msg-row ${m.role}"><div class="msg-bubble"><div class="msg-role">${m.role === "buyer" ? "Алуучу" : "Сатуучу"} • ${escapeHtml(m.time)}</div><div>${escapeHtml(m.text)}</div></div></div>`).join("") : `<div class="meta" style="text-align:center;padding:18px;">SMS тарыхы бош.</div>`;
+      log.innerHTML = chatHistory.length ? chatHistory.map(m => `<div class="msg-row ${m.role}"><div class="msg-bubble"><div class="msg-role">${m.role==="buyer"?"Алуучу":"Сатуучу"} • ${escapeHtml(m.time)}</div><div>${escapeHtml(m.text)}</div></div></div>`).join("") : `<div class="meta" style="text-align:center;padding:18px;">SMS тарыхы бош.</div>`;
       log.scrollTop = log.scrollHeight;
     }
 
-    function resetAllFilters() {
-      selectedBrand = selectedModel = selectedYear = "all"; openDrawer = null; feedMode = "all";
-      searchQuery = ""; document.getElementById("searchInput").value = "";
-      minPriceUsd = maxPriceUsd = null; document.getElementById("priceMinInput").value = document.getElementById("priceMaxInput").value = "";
-      renderBrandPills(); renderModelPills(); renderYearPills(); renderFeed();
-    }
-    document.getElementById("btnProfileResetFilters").onclick = () => { resetAllFilters(); profileBackdrop.classList.remove("open"); };
-
     document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-    document.querySelectorAll(".role-btn").forEach(b => b.onclick = () => { chatRole = b.dataset.role; document.querySelectorAll(".role-btn").forEach(x => x.classList.toggle("active", x === b)); });
+    document.querySelectorAll(".role-btn").forEach(b => b.onclick = () => { chatRole = b.dataset.role; document.querySelectorAll(".role-btn").forEach(x => x.classList.toggle("active", x===b)); });
     document.getElementById("btnClearChat").onclick = () => { chatHistory = []; saveState(); renderChatLog(); };
-    document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const inp = document.getElementById("chatInput"); sendChatMessage(inp.value); inp.value = ""; };
-    document.querySelectorAll("[data-feed]").forEach(p => p.onclick = () => { feedMode = p.dataset.feed; document.querySelectorAll("[data-feed]").forEach(x => x.classList.toggle("active", x === p)); renderFeed(); });
-    document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderFeed(); });
+    document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const i = document.getElementById("chatInput"); sendChat(i.value); i.value = ""; };
+    document.querySelectorAll("[data-feed]").forEach(p => p.onclick = () => { feedMode = p.dataset.feed; document.querySelectorAll("[data-feed]").forEach(x => x.classList.toggle("active", x===p)); renderFeed(); });
+    ["searchInput","priceMinInput","priceMaxInput"].forEach(id => document.getElementById(id).addEventListener("input", () => { searchQuery = document.getElementById("searchInput").value; renderFeed(); }));
+    document.getElementById("btnClearPrice").onclick = () => { document.getElementById("priceMinInput").value = document.getElementById("priceMaxInput").value = ""; renderFeed(); };
     document.getElementById("btnLoadMore").onclick = () => { shownLimit += 18; renderFeed(); };
     document.getElementById("btnPickPhotos").onclick = () => document.getElementById("postPhotosInput").click();
     document.getElementById("postPhotosInput").onchange = async e => {
-      for (const f of Array.from(e.target.files || []).slice(0, MAX_POST_PHOTOS - draftPhotos.length)) {
-        const reader = new FileReader();
-        await new Promise(res => { reader.onload = () => { draftPhotos.push(reader.result); res(); }; reader.readAsDataURL(f); });
+      for (const f of Array.from(e.target.files||[]).slice(0, MAX_POST_PHOTOS - draftPhotos.length)) {
+        const r = new FileReader(); await new Promise(res => { r.onload = () => { draftPhotos.push(r.result); res(); }; r.readAsDataURL(f); });
       }
       document.getElementById("postPhotoPreview").innerHTML = draftPhotos.map(src => `<div class="photo-item"><img src="${src}" alt="" /></div>`).join("");
     };
     document.getElementById("postForm").onsubmit = e => {
-      e.preventDefault(); const fd = new FormData(e.target);
-      const brand = fd.get("brand") || "Toyota", model = fd.get("model") || "Camry", year = Number(fd.get("year") || 2022);
-      const price = Math.max(0, Number(fd.get("price") || 0));
-      const isKgs = fd.get("priceCurrency") === "KGS";
-      userAds.unshift({ id: Date.now(), brand, model, title: `${brand} ${model} ${year}`, priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price, priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS), currency: isKgs ? "сом" : "$", year, city: fd.get("city") || "Бишкек", gearbox: fd.get("gearbox"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true, photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]] });
-      draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); fillYearSelect(); switchTab("tabHome"); renderFeed();
+      e.preventDefault(); const fd = new FormData(e.target), price = Math.max(0, Number(fd.get("price")||0)), isKgs = fd.get("priceCurrency")==="KGS";
+      userAds.unshift({ id: Date.now(), brand: fd.get("brand"), model: fd.get("model"), title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`, priceUsd: isKgs?Math.round(price/USD_TO_KGS):price, priceKgs: isKgs?price:Math.round(price*USD_TO_KGS), year: Number(fd.get("year")), city: fd.get("city"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true, photos: draftPhotos.length?[...draftPhotos]:[PHOTO_POOL[0]] });
+      draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); switchTab("tabHome"); renderFeed();
     };
     document.getElementById("btnCloseSheet").onclick = () => document.getElementById("sheetBackdrop").classList.remove("open");
-    document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
 
-    syncAuthUI(); applyAuthState(); renderBrandPills(); renderModelPills(); renderYearPills(); renderFeed(); renderChat();
+    syncAuthUI(); applyAuthState(); renderFilters(); renderFeed(); renderChat();
   </script>
 </body>
 </html>

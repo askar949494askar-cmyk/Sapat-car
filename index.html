@@ -18,6 +18,7 @@
       --green: #16a34a;
       --green-dark: #15803d;
       --blue: #2563eb;
+      --amber: #d97706;
       --danger: #dc2626;
       --border: #e5e7eb;
       --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
@@ -34,20 +35,41 @@
 
     /* Top search & filter bar */
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(244, 247, 245, 0.94); backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(244, 247, 245, 0.96); backdrop-filter: blur(8px);
       padding: 8px 0; display: grid; gap: 8px;
     }
     .search-row { display: flex; gap: 10px; align-items: center; }
+    .search-wrap { position: relative; flex: 1; }
     .search-box {
-      flex: 1; display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 8px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow);
     }
     .search-box input {
       border: 0; outline: none; background: transparent; width: 100%;
-      font-size: 15px; color: var(--text);
+      font-size: 15px; color: var(--text); padding: 0;
     }
+    .clear-btn {
+      border: 0; background: #eef2f0; color: var(--muted); border-radius: 999px;
+      width: 24px; height: 24px; font-size: 12px; cursor: pointer; display: none;
+    }
+    .clear-btn.show { display: inline-grid; place-items: center; }
+    .suggest-box {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12); max-height: 260px; overflow-y: auto; z-index: 40;
+    }
+    .suggest-box.open { display: block; }
+    .suggest-item {
+      width: 100%; border: 0; border-bottom: 1px solid #f1f5f9; background: transparent;
+      text-align: left; padding: 10px 14px; font-size: 14px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; color: var(--text);
+    }
+    .suggest-item:last-child { border-bottom: 0; }
+    .suggest-item:hover { background: var(--soft); }
+    .suggest-tag { font-size: 11px; color: var(--green-dark); font-weight: 700; }
+
     .filter-toggle {
       border: 0; background: transparent; color: var(--green);
       font-weight: 700; font-size: 15px; cursor: pointer; padding: 8px 6px;
@@ -63,6 +85,28 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 14px;
     }
 
+    /* Live search ads strip */
+    .live-ads {
+      display: none; background: var(--surface); border: 1px solid #bbf7d0;
+      border-radius: 16px; padding: 12px; gap: 10px; box-shadow: var(--shadow);
+    }
+    .live-ads.open { display: grid; }
+    .live-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live-head strong { font-size: 14px; color: #14532d; }
+    .live-strip {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
+    }
+    .promo-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      background: #f9fafb; display: grid; gap: 6px; cursor: pointer;
+    }
+    .promo-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .promo-tag {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: #fef3c7; color: #92400e;
+    }
+    .promo-price { font-weight: 800; color: var(--green-dark); font-size: 15px; }
+
     /* Section cards */
     .section {
       background: var(--surface); border: 1px solid var(--border);
@@ -76,9 +120,7 @@
     .sec-link { font-size: 13px; color: var(--muted); cursor: pointer; border: 0; background: none; }
 
     /* Categories rail */
-    .cat-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .cat-card {
       border: 1px solid var(--border); border-radius: 16px; padding: 10px;
       background: #fafafa; text-align: center; cursor: pointer; transition: .15s;
@@ -195,12 +237,18 @@
   <div class="app">
     <div class="topbar">
       <div class="search-row">
-        <div class="search-box">
-          <span>🔍</span>
-          <input id="searchInput" type="text" placeholder="Мен транспорт издейм..." />
+        <div class="search-wrap">
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="searchInput" type="text" list="allBrandsList" autocomplete="off" placeholder="Мен транспорт издейм... (марка, модель)" />
+            <button class="clear-btn" id="clearSearchBtn" type="button" aria-label="Тазалоо">✕</button>
+          </div>
+          <div class="suggest-box" id="suggestBox"></div>
         </div>
         <button class="filter-toggle" id="filterToggle" type="button">Фильтр</button>
       </div>
+      <datalist id="allBrandsList"></datalist>
+
       <div class="filter-panel" id="filterPanel">
         <select id="dealFilter">
           <option value="all">Келишим: Баары</option>
@@ -222,6 +270,14 @@
           <option value="Оңдоону талап кылат">Оңдоону талап кылат</option>
         </select>
         <input id="maxPrice" type="number" placeholder="Макс баа ($ / сом)" />
+      </div>
+
+      <div class="live-ads" id="liveAdsBox">
+        <div class="live-head">
+          <strong id="liveAdsTitle">Табылган реклама / жарыялар</strong>
+          <button class="sec-link" id="resetSearchBtn" type="button">Баарын көрсөтүү</button>
+        </div>
+        <div class="live-strip" id="liveAdsStrip"></div>
       </div>
     </div>
 
@@ -268,7 +324,7 @@
       <div class="banner">
         <div>
           <strong>SKA Market — Транспорт</strong>
-          <span>Түз чалуу, жазышуу, растаможка жана под выкуп жарыялар</span>
+          <span>Дүйнөлүк маркалар, түз чалуу, жазышуу жана под выкуп</span>
         </div>
         <button class="btn primary sm" id="bannerPostBtn" type="button">+ Кошуу</button>
       </div>
@@ -296,7 +352,7 @@
         <button class="sec-link" id="resetAdsBtn" type="button">Үлгүнү кайтар</button>
       </div>
       <form id="adForm" class="form-grid">
-        <input name="title" required placeholder="Марка жана модель (мис. Ravon R3)" />
+        <input name="title" list="allBrandsList" required placeholder="Марка жана модель (мис. Toyota Camry)" />
         <select name="cat">
           <option value="cars">Жеңил унаа</option>
           <option value="ev-hybrid">Электро / Гибрид</option>
@@ -383,6 +439,20 @@
   </nav>
 
   <script>
+    const CAR_BRANDS = [
+      "Acura","Alfa Romeo","Alpina","Aston Martin","Audi","BAIC","Bentley","BMW","Brilliance","Bugatti",
+      "Buick","BYD","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","Cupra","Dacia",
+      "Daewoo","Daihatsu","Deepal","Dodge","Dongfeng","DS","FAW","Ferrari","Fiat","Fisker",
+      "Ford","Foton","GAC","Geely","Genesis","GMC","Great Wall","Haval","Honda","Hongqi",
+      "Hummer","Hyundai","Infiniti","Isuzu","JAC","Jaguar","Jeep","Jetour","JMC","Kia",
+      "Koenigsegg","Lada","Lamborghini","Lancia","Land Rover","Leapmotor","Lexus","Li Auto","Lincoln","Lotus",
+      "Lynk & Co","Mahindra","Maserati","Maybach","Mazda","McLaren","Mercedes-Benz","MG","Mini","Mitsubishi",
+      "Neta","NIO","Nissan","Opel","Ora","Pagani","Peugeot","Polestar","Pontiac","Porsche",
+      "RAM","Ravon","Renault","Rivian","Roewe","Rolls-Royce","Rover","Saab","Saipa","Seat",
+      "Seres","Skoda","Smart","SsangYong","Subaru","Suzuki","Tata","Tesla","Toyota","UAZ",
+      "Vauxhall","VinFast","Volkswagen","Volvo","Voyah","Wuling","Xpeng","Zeekr","Zotye"
+    ];
+
     const FALLBACK_WA = "996000000000";
     const ADS_KEY = "ska_transport_ads_v1";
     const FAV_KEY = "ska_transport_favs_v1";
@@ -406,6 +476,12 @@
         year: 1989, color: "Кара", engine: "2.0L", condition: "Жакшы", customs: "Растаможен",
         deal: "Обмен", sellerPhone: "996700000000", city: "Чүй / Бишкек",
         photo: "icon-192.png", video: "", desc: "Узак жолго чыдамдуу."
+      },
+      {
+        id: 4, title: "Toyota Camry 70", cat: "cars", price: 21500, currency: "$",
+        year: 2020, color: "Кара", engine: "2.5L", condition: "Идеал", customs: "Растаможен",
+        deal: "Накталай", sellerPhone: "996700000000", city: "Бишкек",
+        photo: "icon-192.png", video: "", desc: "Таза салон, жүрүшү жумшак."
       }
     ];
 
@@ -432,6 +508,10 @@
       });
     }
 
+    // Fill datalist with all world brands
+    const datalist = document.getElementById("allBrandsList");
+    datalist.innerHTML = CAR_BRANDS.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
+
     let ads = loadJson(ADS_KEY, [...DEFAULT_ADS]);
     let favs = new Set(loadJson(FAV_KEY, []));
     let activeCat = "all";
@@ -441,6 +521,11 @@
     const listingsEl = document.getElementById("listings");
     const favListingsEl = document.getElementById("favListings");
     const searchEl = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const suggestBox = document.getElementById("suggestBox");
+    const liveAdsBox = document.getElementById("liveAdsBox");
+    const liveAdsTitle = document.getElementById("liveAdsTitle");
+    const liveAdsStrip = document.getElementById("liveAdsStrip");
     const dealEl = document.getElementById("dealFilter");
     const customsEl = document.getElementById("customsFilter");
     const condEl = document.getElementById("conditionFilter");
@@ -455,13 +540,61 @@
       });
     }
 
+    function renderSuggestions(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) { suggestBox.classList.remove("open"); return; }
+      const matches = CAR_BRANDS.filter(b => b.toLowerCase().includes(q)).slice(0, 12);
+      if (!matches.length) { suggestBox.classList.remove("open"); return; }
+      suggestBox.innerHTML = matches.map(brand => {
+        const count = ads.filter(a => `${a.title} ${a.desc}`.toLowerCase().includes(brand.toLowerCase())).length;
+        return `
+          <button class="suggest-item" type="button" data-brand="${escapeHtml(brand)}">
+            <span>${escapeHtml(brand)}</span>
+            <span class="suggest-tag">${count ? `${count} жарыя` : "Марка"}</span>
+          </button>
+        `;
+      }).join("");
+      suggestBox.classList.add("open");
+      suggestBox.querySelectorAll("[data-brand]").forEach(btn => btn.addEventListener("click", () => {
+        searchEl.value = btn.dataset.brand;
+        suggestBox.classList.remove("open");
+        clearSearchBtn.classList.add("show");
+        render();
+      }));
+    }
+
+    function renderLiveAds(q, matchedList) {
+      if (!q) { liveAdsBox.classList.remove("open"); return; }
+      const isFallback = matchedList.length === 0;
+      const promos = (isFallback ? ads.slice(0, 3) : matchedList.slice(0, 4));
+      liveAdsTitle.textContent = isFallback
+        ? `"${q}" боюнча азырынча жарыя жок — сайттагы башка рекламалар:`
+        : `"${q}" боюнча сайттагы реклама / жарыялар (${matchedList.length}):`;
+      liveAdsStrip.innerHTML = promos.map(a => `
+        <div class="promo-card" data-jump="${a.id}">
+          <div class="promo-top">
+            <span class="promo-tag">РЕКЛАМА</span>
+            <span class="promo-price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</span>
+          </div>
+          <strong>${escapeHtml(a.title)}</strong>
+          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.customs)} • ${escapeHtml(a.city || "Бишкек")}</div>
+        </div>
+      `).join("");
+      liveAdsBox.classList.add("open");
+      liveAdsStrip.querySelectorAll("[data-jump]").forEach(el => el.addEventListener("click", () => {
+        showView("viewHome");
+        const target = document.getElementById(`ad-card-${el.dataset.jump}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }));
+    }
+
     function cardHtml(a) {
       const phone = cleanPhone(a.sellerPhone);
       const isFav = favs.has(a.id);
       const isOpen = openChats.has(a.id);
       const videoBtn = a.video ? `<a class="btn sm" href="${escapeHtml(a.video)}" target="_blank" rel="noopener">Видео</a>` : "";
       return `
-        <article class="item">
+        <article class="item" id="ad-card-${a.id}">
           <div class="thumb-wrap">
             <img class="thumb" src="${escapeHtml(a.photo || PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" onerror="this.src='${PLACEHOLDER_IMG}'" />
             <button class="fav-btn" type="button" data-fav="${a.id}" title="Тандалгандар">${isFav ? "💚" : "🤍"}</button>
@@ -551,8 +684,13 @@
     function render() {
       updateCounts();
       const q = searchEl.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle("show", Boolean(q));
+
       const deal = dealEl.value, customs = customsEl.value, cond = condEl.value;
       const maxP = Number(maxPriceEl.value) || Infinity;
+
+      const qMatches = ads.filter(a => !q || `${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase().includes(q));
+      renderLiveAds(q, qMatches);
 
       let list = ads.filter(a =>
         (activeCat === "all" || a.cat === activeCat) &&
@@ -580,6 +718,25 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    searchEl.addEventListener("input", () => {
+      renderSuggestions(searchEl.value);
+      render();
+    });
+    searchEl.addEventListener("focus", () => renderSuggestions(searchEl.value));
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".search-wrap")) suggestBox.classList.remove("open");
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchEl.value = "";
+      suggestBox.classList.remove("open");
+      render();
+    });
+    document.getElementById("resetSearchBtn").addEventListener("click", () => {
+      searchEl.value = "";
+      suggestBox.classList.remove("open");
+      render();
+    });
+
     document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => showView(el.dataset.go)));
     document.getElementById("bannerPostBtn").addEventListener("click", () => showView("viewPost"));
     document.getElementById("filterToggle").addEventListener("click", () => document.getElementById("filterPanel").classList.toggle("open"));
@@ -601,7 +758,7 @@
       feedMode = t.dataset.feed;
       render();
     }));
-    [searchEl, dealEl, customsEl, condEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
+    [dealEl, customsEl, condEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
 
     document.getElementById("adForm").addEventListener("submit", async e => {
       e.preventDefault();
@@ -651,4 +808,3 @@
   </script>
 </body>
 </html>
-

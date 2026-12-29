@@ -1,37 +1,176 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ky">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sapat-car</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#111827" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKA — Унаа кызматы</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: #f6f7f9; color: #111827; }
-    .box { max-width: 720px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 12px; }
-    button { padding: 8px 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111318;
+      color: #f3f4f6;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #1b1f27;
+      border: 1px solid #2b313d;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+    }
+    .btn-sec {
+      background: #2d3340;
+      color: #f3f4f6;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .box {
+      background: #13161c;
+      border: 1px solid #262c37;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .form-wrap {
+      margin-top: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 760px;
+      border: 0;
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <button id="langBtn" type="button">Русский</button>
-    <h1 id="title">Sapat-car — Унаа кызматы</h1>
-    <p id="desc">Сайт иштеп баштады. Эми толук дизайн жана бөлүмдөрдү кошсоңуз болот.</p>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1 style="margin:0;">SKA</h1>
+          <p id="sub" style="margin:4px 0 0;color:#b5b5bd;">Унаа кызматы жана онлайн жазылуу</p>
+        </div>
+        <button class="btn btn-sec" id="langBtn" type="button">Русский</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="srvTitle" style="margin-top:0;">Кызматтар</h2>
+      <div class="grid">
+        <div class="box">
+          <strong id="s1">Диагностика</strong>
+          <p id="s1d" style="margin:4px 0 0;color:#c7c7cf;">Кыймылдаткыч жана электроника</p>
+        </div>
+        <div class="box">
+          <strong id="s2">Май жана чыпка</strong>
+          <p id="s2d" style="margin:4px 0 0;color:#c7c7cf;">Мотор, КПП, ГБО текшерүү</p>
+        </div>
+        <div class="box">
+          <strong id="s3">Жүрүш бөлүгү</strong>
+          <p id="s3d" style="margin:4px 0 0;color:#c7c7cf;">Кароо жана оңдоого жазылуу</p>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://wa.me/996995854525" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-sec" href="tel:+996502364355">Чалуу</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle" style="margin-top:0;">Онлайн арыз</h2>
+      <div class="form-wrap" data-form="Askar854525">
+        <iframe
+          src="https://docs.google.com/forms/d/e/1FAIpQLSdcqMXj5_a76OolHl1lVL6BUGISWBTFzXKZN_U7dUaM0ZMtzQ/viewform?embedded=true"
+          data-form-label="Askar854525"
+          width="100%"
+          height="760"
+          frameborder="0"
+          marginheight="0"
+          marginwidth="0">Жүктөлүүдө…</iframe>
+      </div>
+    </div>
   </div>
+
   <script>
-    const btn = document.getElementById('langBtn');
-    const title = document.getElementById('title');
-    const desc = document.getElementById('desc');
-    let ky = true;
-    btn.onclick = () => {
-      ky = !ky;
-      document.documentElement.lang = ky ? 'ky' : 'ru';
-      btn.textContent = ky ? 'Русский' : 'Кыргызча';
-      title.textContent = ky ? 'Sapat-car — Унаа кызматы' : 'Sapat-car — Автосервис';
-      desc.textContent = ky
-        ? 'Сайт иштеп баштады. Эми толук дизайн жана бөлүмдөрдү кошсоңуз болот.'
-        : 'Сайт запущен. Теперь можно добавить полный дизайн и разделы.';
+    const ts = {
+      ky: {
+        btn: "Русский",
+        sub: "Унаа кызматы жана онлайн жазылуу",
+        srvTitle: "Кызматтар",
+        s1: "Диагностика",
+        s1d: "Кыймылдаткыч жана электроника",
+        s2: "Май жана чыпка",
+        s2d: "Мотор, КПП, ГБО текшерүү",
+        s3: "Жүрүш бөлүгү",
+        s3d: "Кароо жана оңдоого жазылуу",
+        formTitle: "Онлайн арыз"
+      },
+      ru: {
+        btn: "Кыргызча",
+        sub: "Автосервис и онлайн-запись",
+        srvTitle: "Услуги",
+        s1: "Диагностика",
+        s1d: "Двигатель и электроника",
+        s2: "Масла и фильтры",
+        s2d: "Проверка ДВС, КПП, ГБО",
+        s3: "Ходовая часть",
+        s3d: "Осмотр и запись на ремонт",
+        formTitle: "Онлайн-заявка"
+      }
     };
+
+    let lang = "ky";
+    const langBtn = document.getElementById("langBtn");
+
+    function applyLang() {
+      const t = ts[lang];
+      document.documentElement.lang = lang;
+      langBtn.textContent = t.btn;
+      document.getElementById("sub").textContent = t.sub;
+      document.getElementById("srvTitle").textContent = t.srvTitle;
+      document.getElementById("s1").textContent = t.s1;
+      document.getElementById("s1d").textContent = t.s1d;
+      document.getElementById("s2").textContent = t.s2;
+      document.getElementById("s2d").textContent = t.s2d;
+      document.getElementById("s3").textContent = t.s3;
+      document.getElementById("s3d").textContent = t.s3d;
+      document.getElementById("formTitle").textContent = t.formTitle;
+    }
+
+    langBtn.addEventListener("click", () => {
+      lang = lang === "ky" ? "ru" : "ky";
+      applyLang();
+    });
   </script>
 </body>
 </html>

@@ -92,7 +92,7 @@
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .year-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
-    .extra-filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .extra-filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .filter-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     input, select, textarea {
@@ -251,9 +251,13 @@
       border: 2px solid transparent; cursor: pointer; flex: 0 0 auto; opacity: 0.72;
     }
     .gallery-thumb.active { border-color: var(--green); opacity: 1; }
+
+    .main-specs-stack { display: grid; gap: 8px; }
+    .year-trim-pair { display: grid; gap: 8px; }
     .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .detail-card { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
     .detail-card span { display: block; font-size: 11px; color: var(--muted); }
+
     .more-panel {
       display: none; border: 1px dashed var(--green); background: var(--soft);
       border-radius: 14px; padding: 12px; gap: 10px;
@@ -266,13 +270,21 @@
 
     .lightbox {
       display: none; position: fixed; inset: 0; z-index: 90;
-      background: rgba(0, 0, 0, 0.95); padding: 14px;
+      background: rgba(0, 0, 0, 0.96); padding: 14px;
       flex-direction: column; justify-content: space-between; align-items: center;
+      user-select: none;
     }
     .lightbox.open { display: flex; }
-    .lightbox-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; color: #fff; }
-    .lightbox-img { max-width: 100%; max-height: 76vh; object-fit: contain; transition: transform 0.2s ease; }
-    .lightbox-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .lightbox-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; color: #fff; gap: 8px; }
+    .lightbox-stage {
+      position: relative; width: 100%; flex: 1; overflow: hidden;
+      display: grid; place-items: center; touch-action: none;
+    }
+    .lightbox-img {
+      max-width: 100%; max-height: 82vh; object-fit: contain;
+      transform-origin: center center; will-change: transform;
+    }
+    .lightbox-controls { display: flex; gap: 10px; justify-content: center; }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .full { grid-column: 1 / -1; }
@@ -376,6 +388,9 @@
             <option value="Среднее">Среднее</option>
             <option value="Требует ремонта">Требует ремонта</option>
           </select>
+          <select id="colorFilter">
+            <option value="all">Цвет: Все</option>
+          </select>
           <input id="maxPrice" type="number" placeholder="Макс. цена ($ / сом)" />
         </div>
 
@@ -465,34 +480,56 @@
         </select>
 
         <input name="year" type="number" min="1950" max="2027" required placeholder="Год выпуска (1950–2027)" />
-        <input name="trim" placeholder="Комплектация (напр. Prestige / Elegance)" />
+        <select name="trim">
+          <option value="Standard / Базовая">Комплектация: Standard / Базовая</option>
+          <option value="Comfort">Комплектация: Comfort</option>
+          <option value="Prestige">Комплектация: Prestige</option>
+          <option value="Luxury">Комплектация: Luxury</option>
+          <option value="Elegance / Avantgarde">Комплектация: Elegance / Avantgarde</option>
+          <option value="Sport / AMG / M-Pack / S-Line">Комплектация: Sport / AMG / M-Pack / S-Line</option>
+          <option value="TX / TX-L / VX / Limited">Комплектация: TX / TX-L / VX / Limited</option>
+        </select>
 
         <select name="drive">
-          <option value="4WD / Полный привод">Привод: 4WD / Полный</option>
+          <option value="4WD / Полный привод">Привод: 4WD / Полный привод</option>
+          <option value="AWD / Постоянный полный">Привод: AWD / Постоянный полный</option>
+          <option value="4x4 Part-Time + Блокировка">Привод: 4x4 Part-Time + Блокировка</option>
           <option value="Передний (FWD)">Привод: Передний (FWD)</option>
           <option value="Задний (RWD)">Привод: Задний (RWD)</option>
         </select>
         <select name="steering">
           <option value="Левый руль">Руль: Левый</option>
           <option value="Правый руль">Руль: Правый</option>
+          <option value="Перекидка (левый)">Руль: Перекидка (левый)</option>
         </select>
 
         <select name="monitor">
-          <option value="Есть (Android/CarPlay)">Монитор: Есть</option>
+          <option value="Есть (Android/CarPlay)">Монитор: Android / CarPlay</option>
           <option value="Штатный монитор">Монитор: Штатный</option>
+          <option value="Монитор + Камера 360°">Монитор + Камера 360°</option>
           <option value="Нет">Монитор: Нет</option>
         </select>
         <select name="gearbox">
-          <option value="Автомат">КПП: Автомат</option>
-          <option value="Механика">КПП: Механика</option>
-          <option value="Вариатор">КПП: Вариатор</option>
-          <option value="Робот">КПП: Робот</option>
+          <option value="Автомат (AT)">КПП: Автомат (AT)</option>
+          <option value="Механика (MT)">КПП: Механика (MT)</option>
+          <option value="Вариатор (CVT)">КПП: Вариатор (CVT)</option>
+          <option value="Робот (DSG/DCT)">КПП: Робот (DSG/DCT)</option>
         </select>
 
-        <input name="bodyType" placeholder="Кузов (напр. Седан, Кроссовер)" />
+        <select name="bodyType">
+          <option value="Седан">Кузов: Седан</option>
+          <option value="Кроссовер">Кузов: Кроссовер</option>
+          <option value="Внедорожник (SUV)">Кузов: Внедорожник (SUV)</option>
+          <option value="Хэтчбек">Кузов: Хэтчбек</option>
+          <option value="Универсал">Кузов: Универсал</option>
+          <option value="Минивэн / Автобус">Кузов: Минивэн / Автобус</option>
+          <option value="Пикап / Фургон">Кузов: Пикап / Фургон</option>
+        </select>
         <input name="mileage" placeholder="Пробег (напр. 85 000 км)" />
-        <input name="color" required placeholder="Цвет (напр. Чёрный)" />
-        <input name="engine" required placeholder="Объём двигателя (напр. 2.5L)" />
+
+        <select name="color" id="formColorSelect"></select>
+        <input name="engine" required placeholder="Мотор / объём (напр. 2.5L, 2.0L M102, EV, ГБО)" />
+        <input class="full hidden-view" name="customColor" id="customColorInput" placeholder="Укажите свой цвет (напр. Тёмно-изумрудный металлик)" />
 
         <select name="condition">
           <option value="Идеальное">Состояние: Идеальное</option>
@@ -524,7 +561,7 @@
         <div><input name="photoUrl" type="url" placeholder="Главное фото (https://...)" /></div>
         <div><input name="videoUrl" type="url" placeholder="Ссылка на видео (YouTube / .mp4)" /></div>
 
-        <textarea class="full" name="desc" rows="3" placeholder="Состояние кузова, салона, документы..."></textarea>
+        <textarea class="full" name="desc" rows="3" placeholder="Состояние передней/задней/левой/правой стороны, салон, документы..."></textarea>
         <div class="full actions"><button class="btn primary" type="submit">Опубликовать в ленте</button></div>
         <div class="full status" id="formStatus"></div>
       </form>
@@ -565,14 +602,14 @@
   <div class="lightbox" id="lightbox">
     <div class="lightbox-bar">
       <span id="lightboxCounter">1 / 1</span>
+      <span id="lightboxScaleLabel">1.0x • Два пальца для зума</span>
       <button class="btn sm" id="lightboxClose" type="button">Закрыть ✕</button>
     </div>
-    <img class="lightbox-img" id="lightboxImg" src="" alt="Фото" />
+    <div class="lightbox-stage" id="lightboxStage">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="Фото" />
+    </div>
     <div class="lightbox-controls">
       <button class="btn sm" id="lightboxPrev" type="button">← Пред.</button>
-      <button class="btn sm" id="lightboxZoomOut" type="button">−</button>
-      <button class="btn sm" id="lightboxZoomReset" type="button">100%</button>
-      <button class="btn sm" id="lightboxZoomIn" type="button">+</button>
       <button class="btn sm" id="lightboxNext" type="button">След. →</button>
     </div>
   </div>
@@ -596,6 +633,20 @@
       { id: "moto", label: "Мотоцикл / Скутер" },
       { id: "special", label: "Спецтехника" },
       { id: "parts", label: "Запчасти / Аксессуары" }
+    ];
+
+    const COLOR_OPTIONS = [
+      "Чёрный", "Чёрный металлик", "Чёрный матовый",
+      "Белый", "Белый перламутр",
+      "Серебро / Серебристый", "Серый", "Мокрый асфальт / Графит", "Тёмно-серый",
+      "Синий", "Тёмно-синий", "Голубой / Небесный", "Бирюзовый / Аквамарин",
+      "Красный", "Тёмно-красный / Бордовый", "Вишнёвый",
+      "Зелёный", "Тёмно-зелёный / Изумрудный", "Салатовый / Оливковый",
+      "Жёлтый", "Золотистый", "Оранжевый",
+      "Коричневый", "Тёмно-коричневый / Шоколад", "Кофейный / Бронзовый",
+      "Бежевый / Шампань", "Песочный",
+      "Фиолетовый / Баклажан", "Сиреневый / Лавандовый", "Розовый",
+      "Хамелеон"
     ];
 
     const VEHICLE_CATALOG = {
@@ -626,21 +677,21 @@
         id: 4, brand: "Toyota", model: "Camry", generation: "XV70 (2017–2024)",
         title: "Toyota Camry 70", cat: "cars", price: 21500, currency: "$",
         year: 2020, trim: "Prestige", drive: "Передний (FWD)", steering: "Левый руль",
-        monitor: "Есть (Android/CarPlay)", gearbox: "Автомат", bodyType: "Седан", mileage: "68 000 км",
+        monitor: "Есть (Android/CarPlay)", gearbox: "Автомат (AT)", bodyType: "Седан", mileage: "68 000 км",
         color: "Чёрный", engine: "2.5L", condition: "Идеальное", customs: "Растаможен",
         deal: "Наличные", sellerPhone: "996700000000", city: "Бишкек", geoCoords: "42.8746, 74.5698",
         photos: ["icon-192.png", "icon-192.png", "icon-192.png"], video: "",
-        desc: "Чистый салон, мягкий ход. Все стороны ровные."
+        desc: "Чистый салон, мягкий ход. Перед, зад, левый и правый борт целые."
       },
       {
-        id: 1, brand: "Ravon", model: "R3", generation: "1-е поколение (2016–2020)",
-        title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$",
-        year: 2019, trim: "Comfort", drive: "Передний (FWD)", steering: "Левый руль",
-        monitor: "Штатный монитор", gearbox: "Механика", bodyType: "Седан", mileage: "112 000 км",
-        color: "Белый", engine: "1.5L", condition: "Хорошее", customs: "На учёте в Кыргызстане",
-        deal: "Наличные", sellerPhone: "996700000000", city: "Бишкек", geoCoords: "42.8520, 74.6050",
-        photos: ["icon-192.png", "icon-192.png"], video: "",
-        desc: "Экономичное состояние, документы в порядке."
+        id: 3, brand: "Toyota", model: "Land Cruiser Prado", generation: "1987–2027",
+        title: "Toyota Land Cruiser Prado 150", cat: "cars", price: 38500, currency: "$",
+        year: 2018, trim: "TX / TX-L / VX / Limited", drive: "4WD / Полный привод", steering: "Левый руль",
+        monitor: "Монитор + Камера 360°", gearbox: "Автомат (AT)", bodyType: "Внедорожник (SUV)", mileage: "89 000 км",
+        color: "Чёрный", engine: "2.7L", condition: "Идеальное", customs: "Растаможен",
+        deal: "Обмен", sellerPhone: "996700000000", city: "Бишкек", geoCoords: "42.8800, 74.5850",
+        photos: ["icon-192.png", "icon-192.png", "icon-192.png", "icon-192.png"], video: "",
+        desc: "Все стороны ровные, рамный кузов без ржавчины."
       }
     ];
 
@@ -666,6 +717,25 @@
     document.getElementById("allBrandsList").innerHTML = ALL_BRAND_NAMES.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
     document.getElementById("allModelsList").innerHTML = ALL_MODEL_NAMES.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
     document.getElementById("formCatSelect").innerHTML = TRANSPORT_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
+
+    const formColorSelect = document.getElementById("formColorSelect");
+    const customColorInput = document.getElementById("customColorInput");
+    const colorFilterEl = document.getElementById("colorFilter");
+
+    formColorSelect.innerHTML =
+      COLOR_OPTIONS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("") +
+      `<option value="Другой цвет">Другой цвет (ввести вручную)</option>`;
+    colorFilterEl.innerHTML =
+      `<option value="all">Цвет: Все</option>` +
+      COLOR_OPTIONS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+    function syncCustomColorField() {
+      const isCustom = formColorSelect.value === "Другой цвет";
+      customColorInput.classList.toggle("hidden-view", !isCustom);
+      customColorInput.required = isCustom;
+    }
+    formColorSelect.addEventListener("change", syncCustomColorField);
+    syncCustomColorField();
 
     const catSearchEl = document.getElementById("catSearchFilter");
     const catSelEl = document.getElementById("catFilter");
@@ -695,8 +765,10 @@
     const detailBackdrop = document.getElementById("detailBackdrop");
     const detailModal = document.getElementById("detailModal");
     const lightbox = document.getElementById("lightbox");
+    const lightboxStage = document.getElementById("lightboxStage");
     const lightboxImg = document.getElementById("lightboxImg");
     const lightboxCounter = document.getElementById("lightboxCounter");
+    const lightboxScaleLabel = document.getElementById("lightboxScaleLabel");
 
     function syncCurrency(curr) {
       formCurrencyEl.value = curr;
@@ -717,10 +789,18 @@
     let activeDetailId = null;
     let activePhotoIdx = 0;
     let moreExpanded = false;
+
     let lightboxPhotos = [];
     let lightboxIdx = 0;
-    let lightboxScale = 1;
+    let scale = 1, posX = 0, posY = 0;
+    let pinchStartDist = 0, pinchStartScale = 1;
+    let dragStartX = 0, dragStartY = 0, isDragging = false, lastTapTime = 0;
 
+    function applyTransform() {
+      lightboxImg.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+      lightboxScaleLabel.textContent = `${scale.toFixed(1)}x • Два пальца для зума`;
+    }
+    function resetTransform() { scale = 1; posX = 0; posY = 0; applyTransform(); }
     function getPhotos(ad) {
       const list = Array.isArray(ad.photos) && ad.photos.length ? ad.photos : [ad.photo || PLACEHOLDER_IMG];
       return list.filter(Boolean);
@@ -751,17 +831,13 @@
       const specificGens = (brand !== "all" && model !== "all" && VEHICLE_CATALOG[brand]?.models?.[model]) ? VEHICLE_CATALOG[brand].models[model] : [];
       genSelEl.innerHTML = `<option value="Поколение">Поколение</option>` + specificGens.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
       genSelEl.value = [...genSelEl.options].some(o => o.value === keepGen) ? keepGen : "Поколение";
-
       yearSelEl.innerHTML = `<option value="Год">Год</option>` + YEARS_1950_2027.map(y => `<option value="${y}">${y}</option>`).join("");
       yearSelEl.value = [...yearSelEl.options].some(o => o.value === keepYear) ? keepYear : "Год";
-
       yearStripEl.innerHTML =
         `<button type="button" class="year-pill ${yearSelEl.value === "Год" ? "active" : ""}" data-y="Год">Все</button>` +
         YEARS_1950_2027.map(y => `<button type="button" class="year-pill ${String(yearSelEl.value) === String(y) ? "active" : ""}" data-y="${y}">${y}</button>`).join("");
       yearStripEl.querySelectorAll("[data-y]").forEach(btn => btn.addEventListener("click", () => {
-        yearSelEl.value = btn.dataset.y;
-        syncCascade("year");
-        render();
+        yearSelEl.value = btn.dataset.y; syncCascade("year"); render();
       }));
     }
     function syncCascade(stage = "all") {
@@ -798,7 +874,7 @@
         <div class="promo-card" data-open-detail="${a.id}">
           <div class="promo-top"><span class="promo-tag">РЕКЛАМА</span><span class="promo-price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</span></div>
           <strong>${escapeHtml(a.title)}</strong>
-          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.drive || "4WD")} • ${escapeHtml(a.steering || "Левый руль")}</div>
+          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.trim || "Standard")} • ${escapeHtml(a.drive || "4WD")}</div>
         </div>
       `).join("");
       liveAdsBox.classList.add("open");
@@ -806,7 +882,7 @@
     }
 
     async function shareAd(ad) {
-      const text = `${ad.title} (${ad.year}) — ${Number(ad.price).toLocaleString()} ${ad.currency}, ${ad.city || "Кыргызстан"}, +${cleanPhone(ad.sellerPhone)}`;
+      const text = `${ad.title} (${ad.year}, ${ad.trim || "Standard"}) — ${Number(ad.price).toLocaleString()} ${ad.currency}, ${ad.city || "Кыргызстан"}, +${cleanPhone(ad.sellerPhone)}`;
       const url = `${location.origin}${location.pathname}#ad-${ad.id}`;
       if (navigator.share) { try { await navigator.share({ title: ad.title, text, url }); return; } catch {} }
       try { await navigator.clipboard.writeText(`${text}\n${url}`); alert("Ссылка скопирована."); } catch { prompt("Скопируйте ссылку:", url); }
@@ -820,20 +896,45 @@
     }
 
     function openLightbox(photos, idx = 0) {
-      lightboxPhotos = photos; lightboxIdx = idx; lightboxScale = 1; updateLightbox(); lightbox.classList.add("open");
-    }
-    function updateLightbox() {
+      lightboxPhotos = photos; lightboxIdx = idx;
       lightboxImg.src = lightboxPhotos[lightboxIdx] || PLACEHOLDER_IMG;
-      lightboxImg.style.transform = `scale(${lightboxScale})`;
       lightboxCounter.textContent = `${lightboxIdx + 1} / ${lightboxPhotos.length}`;
+      resetTransform(); lightbox.classList.add("open");
     }
+    function touchDist(t1, t2) { return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); }
+    lightboxStage.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) {
+        isDragging = false; pinchStartDist = touchDist(e.touches[0], e.touches[1]); pinchStartScale = scale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          if (scale > 1) resetTransform(); else { scale = 2.5; posX = 0; posY = 0; applyTransform(); }
+          lastTapTime = 0; return;
+        }
+        lastTapTime = now;
+        if (scale > 1) { isDragging = true; dragStartX = e.touches[0].clientX - posX; dragStartY = e.touches[0].clientY - posY; }
+      }
+    }, { passive: true });
+    lightboxStage.addEventListener("touchmove", e => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        scale = Math.min(5, Math.max(1, pinchStartScale * (touchDist(e.touches[0], e.touches[1]) / pinchStartDist)));
+        if (scale === 1) { posX = 0; posY = 0; }
+        applyTransform();
+      } else if (e.touches.length === 1 && isDragging && scale > 1) {
+        e.preventDefault();
+        posX = e.touches[0].clientX - dragStartX; posY = e.touches[0].clientY - dragStartY; applyTransform();
+      }
+    }, { passive: false });
+    lightboxStage.addEventListener("touchend", e => {
+      if (e.touches.length < 2) pinchStartDist = 0;
+      if (e.touches.length === 0) isDragging = false;
+    });
 
     function openDetail(id) {
       activeDetailId = Number(id); activePhotoIdx = 0; moreExpanded = false; renderDetail(); detailBackdrop.classList.add("open");
     }
-    function closeDetail() {
-      activeDetailId = null; detailBackdrop.classList.remove("open");
-    }
+    function closeDetail() { activeDetailId = null; detailBackdrop.classList.remove("open"); }
 
     function renderDetail() {
       const ad = ads.find(x => Number(x.id) === Number(activeDetailId));
@@ -866,12 +967,18 @@
           ${photos.map((p, i) => `<img class="gallery-thumb ${i === activePhotoIdx ? "active" : ""}" src="${escapeHtml(p)}" data-thumb-idx="${i}" alt="Фото ${i + 1}" onerror="this.src='${PLACEHOLDER_IMG}'" />`).join("")}
         </div>
 
-        <div class="detail-grid">
-          <div class="detail-card"><span>Год выпуска</span><b>${escapeHtml(ad.year)}</b></div>
-          <div class="detail-card"><span>Комплектация</span><b>${escapeHtml(ad.trim || "Стандарт")}</b></div>
-          <div class="detail-card"><span>Привод (4WD)</span><b>${escapeHtml(ad.drive || "4WD / Полный привод")}</b></div>
-          <div class="detail-card"><span>Руль</span><b>${escapeHtml(ad.steering || "Левый руль")}</b></div>
-          <div class="detail-card"><span>Монитор</span><b>${escapeHtml(ad.monitor || "Есть")}</b></div>
+        <div class="main-specs-stack">
+          <div class="year-trim-pair">
+            <div class="detail-card"><span>Год выпуска</span><b>${escapeHtml(ad.year)}</b></div>
+            <div class="detail-card"><span>Комплектация</span><b>${escapeHtml(ad.trim || "Standard / Базовая")}</b></div>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-card"><span>Мотор / объём</span><b>${escapeHtml(ad.engine || "—")}</b></div>
+            <div class="detail-card"><span>Цвет</span><b>${escapeHtml(ad.color || "—")}</b></div>
+            <div class="detail-card"><span>Привод (перед / зад / 4WD)</span><b>${escapeHtml(ad.drive || "4WD / Полный привод")}</b></div>
+            <div class="detail-card"><span>Руль</span><b>${escapeHtml(ad.steering || "Левый руль")}</b></div>
+            <div class="detail-card"><span>Монитор</span><b>${escapeHtml(ad.monitor || "Есть")}</b></div>
+          </div>
         </div>
 
         <div class="actions">
@@ -884,14 +991,12 @@
             <div class="detail-card"><span>Поколение</span><b>${escapeHtml(ad.generation || "—")}</b></div>
             <div class="detail-card"><span>Кузов</span><b>${escapeHtml(ad.bodyType || "—")}</b></div>
             <div class="detail-card"><span>КПП</span><b>${escapeHtml(ad.gearbox || "—")}</b></div>
-            <div class="detail-card"><span>Объём двигателя</span><b>${escapeHtml(ad.engine || "—")}</b></div>
             <div class="detail-card"><span>Пробег</span><b>${escapeHtml(ad.mileage || "—")}</b></div>
-            <div class="detail-card"><span>Цвет</span><b>${escapeHtml(ad.color || "—")}</b></div>
             <div class="detail-card"><span>Состояние</span><b>${escapeHtml(ad.condition || "—")}</b></div>
             <div class="detail-card"><span>Растаможка</span><b>${escapeHtml(ad.customs || "—")}</b></div>
             <div class="detail-card"><span>Сделка</span><b>${escapeHtml(ad.deal || "—")}</b></div>
           </div>
-          <div class="meta"><b>Описание:</b> ${escapeHtml(ad.desc || "—")}</div>
+          <div class="meta"><b>Описание / стороны авто:</b> ${escapeHtml(ad.desc || "—")}</div>
         </div>
 
         <div class="seller-box">
@@ -946,10 +1051,10 @@
             <div class="specs">
               <div class="spec">Год: <b>${escapeHtml(a.year)}</b></div>
               <div class="spec">Цвет: <b>${escapeHtml(a.color)}</b></div>
-              <div class="spec">Объём: <b>${escapeHtml(a.engine)}</b></div>
-              <div class="spec">Состояние: <b>${escapeHtml(a.condition)}</b></div>
+              <div class="spec">Мотор: <b>${escapeHtml(a.engine)}</b></div>
+              <div class="spec">Привод: <b>${escapeHtml(a.drive || "4WD")}</b></div>
             </div>
-            <div class="meta">${escapeHtml(a.generation || "")} • ${escapeHtml(a.city || "Кыргызстан")} • +${phone}</div>
+            <div class="meta">${escapeHtml(a.trim || "")} • ${escapeHtml(a.city || "Кыргызстан")} • +${phone}</div>
             <div class="meta">${escapeHtml(a.desc || "")}</div>
             <div class="contact-row">
               <a class="btn" href="tel:+${phone}" data-call-log="${a.id}" data-phone="${phone}">Позвонить</a>
@@ -1021,7 +1126,7 @@
       const q = searchEl.value.trim().toLowerCase();
       clearSearchBtn.classList.toggle("show", Boolean(q));
       const cat = catSelEl.value, brand = brandSelEl.value, model = modelSelEl.value, gen = genSelEl.value, year = yearSelEl.value;
-      const deal = dealEl.value, customs = customsEl.value, cond = condEl.value, maxP = Number(maxPriceEl.value) || Infinity;
+      const deal = dealEl.value, customs = customsEl.value, cond = condEl.value, color = colorFilterEl.value, maxP = Number(maxPriceEl.value) || Infinity;
 
       const qMatches = ads.filter(a => !q || `${a.brand || ""} ${a.model || ""} ${a.title} ${a.city} ${a.desc}`.toLowerCase().includes(q));
       renderLiveAds(q, qMatches);
@@ -1036,6 +1141,7 @@
           (deal === "all" || a.deal === deal) &&
           (customs === "all" || a.customs === customs) &&
           (cond === "all" || a.condition === cond) &&
+          (color === "all" || (a.color || "").toLowerCase() === color.toLowerCase()) &&
           Number(a.price) <= maxP && (!q || hay.includes(q));
       });
       if (feedMode === "new") list = [...list].sort((a, b) => b.id - a.id);
@@ -1072,7 +1178,7 @@
 
     document.getElementById("clearCascadeBtn").addEventListener("click", () => {
       catSearchEl.value = brandSearchEl.value = modelSearchEl.value = searchEl.value = maxPriceEl.value = "";
-      dealEl.value = customsEl.value = condEl.value = "all";
+      dealEl.value = customsEl.value = condEl.value = colorFilterEl.value = "all";
       populateCategories("all"); populateBrands("all"); populateModels("all"); populateGenerationsAndYears("Поколение", "Год"); syncCascade("all"); render();
     });
     searchEl.addEventListener("input", () => { renderSuggestions(searchEl.value); render(); });
@@ -1091,15 +1197,20 @@
       document.querySelectorAll(".tabs .tab").forEach(x => x.classList.remove("active"));
       t.classList.add("active"); feedMode = t.dataset.feed; render();
     }));
-    [dealEl, customsEl, condEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
+    [dealEl, customsEl, condEl, colorFilterEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
 
     detailBackdrop.addEventListener("click", e => { if (e.target === detailBackdrop) closeDetail(); });
-    document.getElementById("lightboxClose").onclick = () => lightbox.classList.remove("open");
-    document.getElementById("lightboxPrev").onclick = () => { lightboxIdx = (lightboxIdx - 1 + lightboxPhotos.length) % lightboxPhotos.length; lightboxScale = 1; updateLightbox(); };
-    document.getElementById("lightboxNext").onclick = () => { lightboxIdx = (lightboxIdx + 1) % lightboxPhotos.length; lightboxScale = 1; updateLightbox(); };
-    document.getElementById("lightboxZoomIn").onclick = () => { lightboxScale = Math.min(4, lightboxScale + 0.4); updateLightbox(); };
-    document.getElementById("lightboxZoomOut").onclick = () => { lightboxScale = Math.max(1, lightboxScale - 0.4); updateLightbox(); };
-    document.getElementById("lightboxZoomReset").onclick = () => { lightboxScale = 1; updateLightbox(); };
+    document.getElementById("lightboxClose").onclick = () => { resetTransform(); lightbox.classList.remove("open"); };
+    document.getElementById("lightboxPrev").onclick = () => {
+      lightboxIdx = (lightboxIdx - 1 + lightboxPhotos.length) % lightboxPhotos.length;
+      lightboxImg.src = lightboxPhotos[lightboxIdx] || PLACEHOLDER_IMG;
+      lightboxCounter.textContent = `${lightboxIdx + 1} / ${lightboxPhotos.length}`; resetTransform();
+    };
+    document.getElementById("lightboxNext").onclick = () => {
+      lightboxIdx = (lightboxIdx + 1) % lightboxPhotos.length;
+      lightboxImg.src = lightboxPhotos[lightboxIdx] || PLACEHOLDER_IMG;
+      lightboxCounter.textContent = `${lightboxIdx + 1} / ${lightboxPhotos.length}`; resetTransform();
+    };
 
     document.getElementById("adForm").addEventListener("submit", async e => {
       e.preventDefault();
@@ -1115,22 +1226,27 @@
       }
       if (!photos.length) photos.push(PLACEHOLDER_IMG);
 
+      const selectedColor = String(fd.get("color") || "Чёрный");
+      const finalColor = selectedColor === "Другой цвет"
+        ? (String(fd.get("customColor") || "").trim() || "Чёрный")
+        : selectedColor;
+
       ads.unshift({
         id: Date.now(), brand, model,
         generation: String(fd.get("generation") || "").trim() || "1950–2027",
         title: `${brand} ${model}`.trim(), cat: String(fd.get("cat")),
         price: Number(fd.get("price")), currency: String(fd.get("currency")),
-        year: Number(fd.get("year")), trim: String(fd.get("trim") || "").trim() || "Стандарт",
+        year: Number(fd.get("year")), trim: String(fd.get("trim") || "Standard / Базовая"),
         drive: String(fd.get("drive") || "4WD / Полный привод"), steering: String(fd.get("steering") || "Левый руль"),
-        monitor: String(fd.get("monitor") || "Есть"), gearbox: String(fd.get("gearbox") || "Автомат"),
-        bodyType: String(fd.get("bodyType") || "").trim() || "Легковой", mileage: String(fd.get("mileage") || "").trim() || "—",
-        color: String(fd.get("color")).trim(), engine: String(fd.get("engine")).trim(),
+        monitor: String(fd.get("monitor") || "Есть"), gearbox: String(fd.get("gearbox") || "Автомат (AT)"),
+        bodyType: String(fd.get("bodyType") || "Седан"), mileage: String(fd.get("mileage") || "").trim() || "—",
+        color: finalColor, engine: String(fd.get("engine")).trim(),
         condition: String(fd.get("condition")), customs: String(fd.get("customs")), deal: String(fd.get("deal")),
         sellerPhone: cleanPhone(fd.get("sellerPhone")), city: String(fd.get("city")).trim() || "Бишкек",
         geoCoords: String(fd.get("geoCoords") || "").trim(), photo: photos[0], photos,
         video: String(fd.get("videoUrl") || "").trim(), desc: String(fd.get("desc")).trim()
       });
-      saveJson(ADS_KEY, ads); e.target.reset(); syncCurrency("$"); statusEl.textContent = "Объявление добавлено!"; render(); showView("viewHome");
+      saveJson(ADS_KEY, ads); e.target.reset(); syncCustomColorField(); syncCurrency("$"); statusEl.textContent = "Объявление добавлено!"; render(); showView("viewHome");
     });
 
     function resetSamples() {

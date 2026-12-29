@@ -255,7 +255,7 @@
         <div class="search-wrap">
           <div class="search-box">
             <span>🔎</span>
-            <input id="searchInput" type="search" placeholder="Марка, модель, город, год..." autocomplete="off" />
+            <input id="searchInput" type="search" placeholder="Марка (тайота, хонда, toyota)..." autocomplete="off" />
             <button id="clearSearch" class="clear-btn" type="button">✕</button>
           </div>
           <div id="suggestBox" class="suggest-box"></div>
@@ -430,6 +430,45 @@
       { id: "BYD", label: "🇨🇳 BYD", models: ["Song Plus", "Han", "Denze D9", "Qin Plus"] }
     ];
 
+    const SEARCH_ALIASES = [
+      [/тайота|тойота|tayota|тоёта|toyta/g, "toyota"],
+      [/хонда|hnda/g, "honda"],
+      [/ниссан|nisan/g, "nissan"],
+      [/лексус|lexs/g, "lexus"],
+      [/мазда|mazd/g, "mazda"],
+      [/субару|subar/g, "subaru"],
+      [/мерседес|мерс|mers|mercedes/g, "mercedes-benz"],
+      [/бмв|биммер|bmv/g, "bmw"],
+      [/бид|буд|byd/g, "byd"],
+      [/камри|camry/g, "camry"],
+      [/приус|prius/g, "prius"],
+      [/рав4|rav4/g, "rav4"],
+      [/бишкек|биш|bishkek/g, "бишкек"],
+      [/минивен|minivan/g, "минивен"],
+      [/седан|sedan/g, "седан"]
+    ];
+
+    const CYR_TO_LAT = {
+      а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
+      и: "i", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
+      с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch",
+      ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya"
+    };
+
+    function normalizeSearchText(raw) {
+      let s = String(raw || "").toLowerCase().replace(/ё/g, "е").trim();
+      if (!s) return "";
+      for (const [rx, repl] of SEARCH_ALIASES) {
+        s = s.replace(rx, repl);
+      }
+      const cyrTranslit = s.replace(/[а-яүө]/g, ch => {
+        if (ch === "ү") return "u";
+        if (ch === "ө") return "o";
+        return CYR_TO_LAT[ch] ?? ch;
+      });
+      return `${s} ${cyrTranslit}`;
+    }
+
     const CITIES = [
       { name: "Бишкек", lat: 42.8746, lng: 74.5698 },
       { name: "Ош", lat: 40.514, lng: 72.8161 },
@@ -541,6 +580,14 @@
     function findItem(id) {
       return allItems().find(x => Number(x.id) === Number(id));
     }
+    function matchesSearch(a, qNorm) {
+      if (!qNorm) return true;
+      const haystack = normalizeSearchText(
+        `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""} ${a.drive || ""}`
+      );
+      const tokens = qNorm.split(/\s+/).filter(Boolean);
+      return tokens.every(tok => haystack.includes(tok));
+    }
     function saveState() {
       try {
         localStorage.setItem("ska_user_ads", JSON.stringify(userAds));
@@ -651,7 +698,7 @@
     }
 
     function renderFeed() {
-      const q = searchQuery.trim().toLowerCase();
+      const qNorm = normalizeSearchText(searchQuery);
       currentPool = allItems().filter(a => {
         if (selectedMode !== "all" && a.mode !== selectedMode) return false;
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
@@ -659,8 +706,7 @@
         const price = Number(a.price || 0);
         if (minPriceUsd !== null && price < minPriceUsd) return false;
         if (maxPriceUsd !== null && price > maxPriceUsd) return false;
-        if (!q) return true;
-        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""} ${a.drive || ""}`.toLowerCase().includes(q);
+        return matchesSearch(a, qNorm);
       });
       if (feedMode === "new") currentPool = [...currentPool].sort((a, b) => b.id - a.id);
 
@@ -968,9 +1014,9 @@
     searchInput.addEventListener("input", () => {
       searchQuery = searchInput.value;
       clearBtn.classList.toggle("show", Boolean(searchQuery));
-      const q = searchQuery.trim().toLowerCase();
-      if (!q) { suggestBox.classList.remove("open"); renderFeed(); return; }
-      const matches = allItems().filter(a => `${a.title} ${a.city}`.toLowerCase().includes(q)).slice(0, 6);
+      const qNorm = normalizeSearchText(searchQuery);
+      if (!qNorm) { suggestBox.classList.remove("open"); renderFeed(); return; }
+      const matches = allItems().filter(a => matchesSearch(a, qNorm)).slice(0, 6);
       suggestBox.innerHTML = matches.map(m => `<div class="suggest-item" data-id="${m.id}"><span>${escapeHtml(m.title)}</span><b>$${Number(m.price).toLocaleString("ru-RU")}</b></div>`).join("");
       suggestBox.classList.toggle("open", matches.length > 0);
       suggestBox.querySelectorAll("[data-id]").forEach(el => el.onclick = () => {

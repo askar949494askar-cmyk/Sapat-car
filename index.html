@@ -1,176 +1,177 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ky">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SKA — Унаа кызматы</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SKA Market — Унаа маркетплейси</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #111318;
-      color: #f3f4f6;
+      background: var(--bg);
+      color: var(--text);
       padding: 16px;
     }
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
+    .wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap;
     }
+    header h1 { margin: 0; font-size: 26px; }
+    .sub { color: var(--muted); font-size: 14px; }
     .card {
-      background: #1b1f27;
-      border: 1px solid #2b313d;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer;
     }
+    .chip.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .grid-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    input, select {
+      width: 100%; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 14px;
+    }
+    .listings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      background: rgba(15, 23, 42, 0.6); display: grid; gap: 8px;
+    }
+    .price { font-size: 19px; font-weight: 700; color: #4ade80; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .badge {
+      display: inline-block; font-size: 12px; padding: 3px 8px;
+      border-radius: 999px; background: #0f172a; border: 1px solid var(--border);
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .btn {
-      display: inline-block;
-      padding: 10px 14px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
-      background: #2563eb;
-      color: #fff;
-      border: 0;
-      cursor: pointer;
+      text-decoration: none; cursor: pointer; padding: 9px 14px;
+      border-radius: 10px; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border); color: var(--text); background: #0f172a;
     }
-    .btn-sec {
-      background: #2d3340;
-      color: #f3f4f6;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .box {
-      background: #13161c;
-      border: 1px solid #262c37;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .form-wrap {
-      margin-top: 10px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #fff;
-    }
-    iframe {
-      display: block;
-      width: 100%;
-      height: 760px;
-      border: 0;
+    .btn.primary { background: var(--accent); border-color: var(--accent); }
+    .btn.success { background: var(--ok); border-color: var(--ok); }
+    @media (max-width: 680px) {
+      .grid-filters, .listings { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card">
-      <div class="top">
-        <div>
-          <h1 style="margin:0;">SKA</h1>
-          <p id="sub" style="margin:4px 0 0;color:#b5b5bd;">Унаа кызматы жана онлайн жазылуу</p>
-        </div>
-        <button class="btn btn-sec" id="langBtn" type="button">Русский</button>
+    <header>
+      <div>
+        <h1>SKA Market</h1>
+        <div class="sub">Унаа сатуу жана сатып алуу платформасы</div>
       </div>
-    </div>
+      <a class="btn success" href="#post-ad">+ Жарыя кошуу</a>
+    </header>
 
-    <div class="card">
-      <h2 id="srvTitle" style="margin-top:0;">Кызматтар</h2>
-      <div class="grid">
-        <div class="box">
-          <strong id="s1">Диагностика</strong>
-          <p id="s1d" style="margin:4px 0 0;color:#c7c7cf;">Кыймылдаткыч жана электроника</p>
-        </div>
-        <div class="box">
-          <strong id="s2">Май жана чыпка</strong>
-          <p id="s2d" style="margin:4px 0 0;color:#c7c7cf;">Мотор, КПП, ГБО текшерүү</p>
-        </div>
-        <div class="box">
-          <strong id="s3">Жүрүш бөлүгү</strong>
-          <p id="s3d" style="margin:4px 0 0;color:#c7c7cf;">Кароо жана оңдоого жазылуу</p>
-        </div>
+    <section class="card">
+      <div class="chips" id="catChips">
+        <button class="chip active" type="button" data-cat="all">Баары</button>
+        <button class="chip" type="button" data-cat="cars">Жеңил унаалар</button>
+        <button class="chip" type="button" data-cat="ev-hybrid">Электро / Гибрид</button>
+        <button class="chip" type="button" data-cat="lpg-gas">Газ / Бензин</button>
+        <button class="chip" type="button" data-cat="buyout">Под выкуп</button>
+        <button class="chip" type="button" data-cat="commercial">Коммерциялык</button>
+        <button class="chip" type="button" data-cat="parts">Тетиктер</button>
       </div>
 
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="btn" href="https://wa.me/996995854525" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="btn btn-sec" href="tel:+996502364355">Чалуу</a>
+      <div class="grid-filters">
+        <input id="searchInput" type="text" placeholder="Марка, модель издөө..." />
+        <select id="dealFilter">
+          <option value="all">Келишим: Баары</option>
+          <option value="Накталай">Накталай</option>
+          <option value="Под выкуп">Под выкуп</option>
+          <option value="Обмен">Обмен</option>
+        </select>
+        <input id="maxPrice" type="number" placeholder="Макс баа ($ / сом)" />
       </div>
-    </div>
 
-    <div class="card">
-      <h2 id="formTitle" style="margin-top:0;">Онлайн арыз</h2>
-      <div class="form-wrap" data-form="Askar854525">
-        <iframe
-          src="https://docs.google.com/forms/d/e/1FAIpQLSdcqMXj5_a76OolHl1lVL6BUGISWBTFzXKZN_U7dUaM0ZMtzQ/viewform?embedded=true"
-          data-form-label="Askar854525"
-          width="100%"
-          height="760"
-          frameborder="0"
-          marginheight="0"
-          marginwidth="0">Жүктөлүүдө…</iframe>
-      </div>
-    </div>
+      <div class="listings" id="listings"></div>
+    </section>
   </div>
 
   <script>
-    const ts = {
-      ky: {
-        btn: "Русский",
-        sub: "Унаа кызматы жана онлайн жазылуу",
-        srvTitle: "Кызматтар",
-        s1: "Диагностика",
-        s1d: "Кыймылдаткыч жана электроника",
-        s2: "Май жана чыпка",
-        s2d: "Мотор, КПП, ГБО текшерүү",
-        s3: "Жүрүш бөлүгү",
-        s3d: "Кароо жана оңдоого жазылуу",
-        formTitle: "Онлайн арыз"
-      },
-      ru: {
-        btn: "Кыргызча",
-        sub: "Автосервис и онлайн-запись",
-        srvTitle: "Услуги",
-        s1: "Диагностика",
-        s1d: "Двигатель и электроника",
-        s2: "Масла и фильтры",
-        s2d: "Проверка ДВС, КПП, ГБО",
-        s3: "Ходовая часть",
-        s3d: "Осмотр и запись на ремонт",
-        formTitle: "Онлайн-заявка"
-      }
+    const PHONE_WA = "996000000000"; // Өзүңүздүн WhatsApp номериңиз
+    const SAMPLE_ADS = [
+      { title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$", deal: "Накталай", city: "Бишкек", desc: "Үнөмдүү абалда, документтери таза." },
+      { title: "BYD e2 (Электромобиль)", cat: "ev-hybrid", price: 11200, currency: "$", deal: "Под выкуп", city: "Бишкек", desc: "Шаардык жүрүшкө ыңгайлуу." },
+      { title: "Mercedes-Benz W124 2.0", cat: "cars", price: 4500, currency: "$", deal: "Обмен", city: "Чүй / Бишкек", desc: "Узак жолго чыдамдуу." },
+      { title: "Кышкы дөңгөлөк R15", cat: "parts", price: 14000, currency: "сом", deal: "Накталай", city: "Бишкек", desc: "Комплект, абалы жакшы." }
+    ];
+    const CAT_LABELS = {
+      cars: "Жеңил унаалар",
+      "ev-hybrid": "Электро / Гибрид",
+      "lpg-gas": "Газ / Бензин",
+      buyout: "Под выкуп",
+      commercial: "Коммерциялык",
+      parts: "Тетиктер"
     };
+    let activeCat = "all";
 
-    let lang = "ky";
-    const langBtn = document.getElementById("langBtn");
+    const listingsEl = document.getElementById("listings");
+    const searchEl = document.getElementById("searchInput");
+    const dealEl = document.getElementById("dealFilter");
+    const maxPriceEl = document.getElementById("maxPrice");
 
-    function applyLang() {
-      const t = ts[lang];
-      document.documentElement.lang = lang;
-      langBtn.textContent = t.btn;
-      document.getElementById("sub").textContent = t.sub;
-      document.getElementById("srvTitle").textContent = t.srvTitle;
-      document.getElementById("s1").textContent = t.s1;
-      document.getElementById("s1d").textContent = t.s1d;
-      document.getElementById("s2").textContent = t.s2;
-      document.getElementById("s2d").textContent = t.s2d;
-      document.getElementById("s3").textContent = t.s3;
-      document.getElementById("s3d").textContent = t.s3d;
-      document.getElementById("formTitle").textContent = t.formTitle;
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      const deal = dealEl.value;
+      const maxPrice = Number(maxPriceEl.value) || Infinity;
+
+      const list = SAMPLE_ADS.filter(a =>
+        (activeCat === "all" || a.cat === activeCat) &&
+        (deal === "all" || a.deal === deal) &&
+        Number(a.price) <= maxPrice &&
+        (!q || `${a.title} ${a.city} ${a.desc}`.toLowerCase().includes(q))
+      );
+
+      listingsEl.innerHTML = list.length ? list.map(a => {
+        const wa = `https://wa.me/${PHONE_WA}?text=${encodeURIComponent(`Саламатсызбы! Жарыя боюнча: ${a.title} (${a.price} ${a.currency})`)}`;
+        return `
+          <article class="item">
+            <div><span class="badge">${CAT_LABELS[a.cat]}</span> <span class="badge">${a.deal}</span></div>
+            <strong>${a.title}</strong>
+            <div class="price">${Number(a.price).toLocaleString()} ${a.currency}</div>
+            <div class="meta">${a.city}</div>
+            <div class="meta">${a.desc}</div>
+            <div class="actions">
+              <a class="btn primary" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="btn" href="tel:+${PHONE_WA}">Чалуу</a>
+            </div>
+          </article>
+        `;
+      }).join("") : `<div class="meta">Жарыя табылган жок.</div>`;
     }
 
-    langBtn.addEventListener("click", () => {
-      lang = lang === "ky" ? "ru" : "ky";
-      applyLang();
+    document.querySelectorAll("#catChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catChips .chip").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        render();
+      });
     });
+
+    [searchEl, dealEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
+    render();
   </script>
 </body>
 </html>

@@ -628,4 +628,484 @@
     const DEFAULT_ADS = [
       {
         id: 1, brand: "Ravon", model: "R3", generation: "1-поколение (2016–2020)",
-        title: "Ravon R3 (
+        title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$",
+        year: 2019, color: "Ак", engine: "1.5L", condition: "Жакшы", customs: "Кыргызстанда катталган",
+        deal: "Накталай", sellerPhone: "996700000000", city: "Бишкек",
+        photo: "icon-192.png", video: "", desc: "Үнөмдүү абалда, документтери таза."
+      },
+      {
+        id: 2, brand: "BYD", model: "e2", generation: "1-поколение (2019–2027)",
+        title: "BYD e2 Электромобиль", cat: "ev-hybrid", price: 11200, currency: "$",
+        year: 2023, color: "Күмүш", engine: "EV", condition: "Идеал", customs: "Растаможен",
+        deal: "Под выкуп", sellerPhone: "996700000000", city: "Бишкек",
+        photo: "icon-192.png", video: "", desc: "Шаардык жүрүшкө ыңгайлуу."
+      },
+      {
+        id: 3, brand: "Mercedes-Benz", model: "E-класс", generation: "W124 (1984–1996)",
+        title: "Mercedes-Benz W124", cat: "cars", price: 4500, currency: "$",
+        year: 1989, color: "Кара", engine: "2.0L", condition: "Жакшы", customs: "Растаможен",
+        deal: "Обмен", sellerPhone: "996700000000", city: "Чүй / Бишкек",
+        photo: "icon-192.png", video: "", desc: "Узак жолго чыдамдуу."
+      },
+      {
+        id: 4, brand: "Toyota", model: "Camry", generation: "XV70 (2017–2024)",
+        title: "Toyota Camry 70", cat: "cars", price: 21500, currency: "$",
+        year: 2020, color: "Кара", engine: "2.5L", condition: "Идеал", customs: "Растаможен",
+        deal: "Накталай", sellerPhone: "996700000000", city: "Бишкек",
+        photo: "icon-192.png", video: "", desc: "Таза салон, жүрүшү жумшак."
+      }
+    ];
+
+    const CAT_MAP = Object.fromEntries(TRANSPORT_CATEGORIES.map(c => [c.id, c.label]));
+    const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const cleanPhone = p => String(p || "").replace(/\D/g, "") || FALLBACK_WA;
+
+    function loadJson(key, fallback) {
+      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; }
+    }
+    function readFileAsDataUrl(file) {
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result || ""));
+        fr.onerror = rej;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("allBrandsList").innerHTML = ALL_BRAND_NAMES.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
+    document.getElementById("allModelsList").innerHTML = ALL_MODEL_NAMES.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
+    document.getElementById("formCatSelect").innerHTML = TRANSPORT_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
+
+    const catSearchEl = document.getElementById("catSearchFilter");
+    const catSelEl = document.getElementById("catFilter");
+    const brandSearchEl = document.getElementById("brandSearchFilter");
+    const brandSelEl = document.getElementById("brandFilter");
+    const modelSearchEl = document.getElementById("modelSearchFilter");
+    const modelSelEl = document.getElementById("modelFilter");
+    const genSelEl = document.getElementById("genFilter");
+    const yearSelEl = document.getElementById("yearFilter");
+    const yearStripEl = document.getElementById("yearStrip");
+    const summaryEl = document.getElementById("cascadeSummary");
+
+    const listingsEl = document.getElementById("listings");
+    const favListingsEl = document.getElementById("favListings");
+    const searchEl = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const suggestBox = document.getElementById("suggestBox");
+    const liveAdsBox = document.getElementById("liveAdsBox");
+    const liveAdsTitle = document.getElementById("liveAdsTitle");
+    const liveAdsStrip = document.getElementById("liveAdsStrip");
+    const dealEl = document.getElementById("dealFilter");
+    const customsEl = document.getElementById("customsFilter");
+    const condEl = document.getElementById("conditionFilter");
+    const maxPriceEl = document.getElementById("maxPrice");
+    const statusEl = document.getElementById("formStatus");
+    const formCurrencyEl = document.getElementById("formCurrency");
+    const currPills = [...document.querySelectorAll(".curr-pill")];
+
+    function syncCurrency(curr) {
+      formCurrencyEl.value = curr;
+      currPills.forEach(p => p.classList.toggle("active", p.dataset.curr === curr));
+    }
+    currPills.forEach(p => p.addEventListener("click", () => syncCurrency(p.dataset.curr)));
+    formCurrencyEl.addEventListener("change", () => syncCurrency(formCurrencyEl.value));
+
+    let ads = loadJson(ADS_KEY, [...DEFAULT_ADS]);
+    let favs = new Set(loadJson(FAV_KEY, []));
+    let feedMode = "recommended";
+    const openChats = new Set();
+
+    function populateCategories(keepVal = "all") {
+      const q = catSearchEl.value.trim().toLowerCase();
+      const filtered = TRANSPORT_CATEGORIES.filter(c => !q || c.label.toLowerCase().includes(q));
+      catSelEl.innerHTML = `<option value="all">Категория: Баары</option>` +
+        filtered.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
+      catSelEl.value = [...catSelEl.options].some(o => o.value === keepVal) ? keepVal : "all";
+    }
+
+    function populateBrands(keepVal = "all") {
+      const q = brandSearchEl.value.trim().toLowerCase();
+      const cat = catSelEl.value;
+      const prioritized = ALL_BRAND_NAMES.filter(b => {
+        const matchQ = !q || b.toLowerCase().includes(q);
+        const matchCat = cat === "all" || (VEHICLE_CATALOG[b]?.cats || []).includes(cat);
+        return matchQ && (q ? true : matchCat);
+      });
+      const list = prioritized.length ? prioritized : ALL_BRAND_NAMES.filter(b => !q || b.toLowerCase().includes(q));
+      brandSelEl.innerHTML = `<option value="all">Марка: Баары (${ALL_BRAND_NAMES.length})</option>` +
+        list.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+      brandSelEl.value = [...brandSelEl.options].some(o => o.value === keepVal) ? keepVal : "all";
+    }
+
+    function populateModels(keepVal = "all") {
+      const q = modelSearchEl.value.trim().toLowerCase();
+      const brand = brandSelEl.value;
+      const models = (brand !== "all" && VEHICLE_CATALOG[brand]) ? Object.keys(VEHICLE_CATALOG[brand].models) : ALL_MODEL_NAMES;
+      const filtered = models.filter(m => !q || m.toLowerCase().includes(q));
+      modelSelEl.innerHTML = `<option value="all">Модель: Баары</option>` +
+        filtered.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      modelSelEl.value = [...modelSelEl.options].some(o => o.value === keepVal) ? keepVal : "all";
+    }
+
+    function populateGenerationsAndYears(keepGen = "Поколение", keepYear = "Жылы") {
+      const brand = brandSelEl.value;
+      const model = modelSelEl.value;
+      let specificGens = [];
+      if (brand !== "all" && model !== "all" && VEHICLE_CATALOG[brand]?.models?.[model]) {
+        specificGens = VEHICLE_CATALOG[brand].models[model];
+      }
+      genSelEl.innerHTML = `<option value="Поколение">Поколение</option>` +
+        specificGens.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      genSelEl.value = [...genSelEl.options].some(o => o.value === keepGen) ? keepGen : "Поколение";
+
+      let minY = 1950, maxY = 2027;
+      const genVal = genSelEl.value;
+      const rangeMatch = genVal.match(/(19\d\d|20\d\d)[–-](19\d\d|20\d\d)/);
+      if (rangeMatch) {
+        minY = Number(rangeMatch[1]);
+        maxY = Number(rangeMatch[2]);
+      }
+      const years = YEARS_1950_2027.filter(y => y >= minY && y <= maxY);
+      yearSelEl.innerHTML = `<option value="Жылы">Жылы</option>` +
+        years.map(y => `<option value="${y}">${y}</option>`).join("");
+      yearSelEl.value = [...yearSelEl.options].some(o => o.value === keepYear) ? keepYear : "Жылы";
+
+      yearStripEl.innerHTML =
+        `<button type="button" class="year-pill ${yearSelEl.value === "Жылы" ? "active" : ""}" data-y="Жылы">Баары</button>` +
+        years.map(y => `<button type="button" class="year-pill ${String(yearSelEl.value) === String(y) ? "active" : ""}" data-y="${y}">${y}</button>`).join("");
+      yearStripEl.querySelectorAll("[data-y]").forEach(btn => btn.addEventListener("click", () => {
+        yearSelEl.value = btn.dataset.y;
+        syncCascade("year");
+        render();
+      }));
+    }
+
+    function syncCascade(stage = "all") {
+      if (stage === "cat") {
+        populateBrands("all");
+        populateModels("all");
+        populateGenerationsAndYears("Поколение", "Жылы");
+      } else if (stage === "brand") {
+        populateModels("all");
+        populateGenerationsAndYears("Поколение", "Жылы");
+      } else if (stage === "model") {
+        populateGenerationsAndYears("Поколение", "Жылы");
+      } else if (stage === "gen") {
+        populateGenerationsAndYears(genSelEl.value, "Жылы");
+      } else if (stage === "year") {
+        populateGenerationsAndYears(genSelEl.value, yearSelEl.value);
+      }
+      document.querySelectorAll("#catGrid .cat-card").forEach(c => {
+        c.classList.toggle("active", c.dataset.cat === catSelEl.value);
+      });
+      summaryEl.textContent = `Тандалды: ${catSelEl.value === "all" ? "Баары" : (CAT_MAP[catSelEl.value] || catSelEl.value)} → ${brandSelEl.value} → ${modelSelEl.value} → ${genSelEl.value} (${yearSelEl.value})`;
+    }
+
+    function updateCounts() {
+      ["all", "cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"].forEach(k => {
+        const el = document.getElementById(`cnt-${k}`);
+        if (el) el.textContent = k === "all" ? ads.length : ads.filter(a => a.cat === k).length;
+      });
+    }
+
+    function renderSuggestions(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) { suggestBox.classList.remove("open"); return; }
+      const matches = ALL_BRAND_NAMES.filter(b => b.toLowerCase().includes(q)).slice(0, 12);
+      if (!matches.length) { suggestBox.classList.remove("open"); return; }
+      suggestBox.innerHTML = matches.map(brand => {
+        const count = ads.filter(a => `${a.brand} ${a.title} ${a.desc}`.toLowerCase().includes(brand.toLowerCase())).length;
+        return `
+          <button class="suggest-item" type="button" data-brand="${escapeHtml(brand)}">
+            <span>${escapeHtml(brand)}</span>
+            <span class="suggest-tag">${count ? `${count} жарыя` : "Марка"}</span>
+          </button>
+        `;
+      }).join("");
+      suggestBox.classList.add("open");
+      suggestBox.querySelectorAll("[data-brand]").forEach(btn => btn.addEventListener("click", () => {
+        const brand = btn.dataset.brand;
+        searchEl.value = brand;
+        suggestBox.classList.remove("open");
+        brandSelEl.value = brand;
+        syncCascade("brand");
+        render();
+      }));
+    }
+
+    function renderLiveAds(q, matchedList) {
+      if (!q) { liveAdsBox.classList.remove("open"); return; }
+      const isFallback = matchedList.length === 0;
+      const promos = (isFallback ? ads.slice(0, 3) : matchedList.slice(0, 4));
+      liveAdsTitle.textContent = isFallback
+        ? `"${q}" боюнча азырынча жарыя жок — сайттагы башка рекламалар:`
+        : `"${q}" боюнча сайттагы реклама / жарыялар (${matchedList.length}):`;
+      liveAdsStrip.innerHTML = promos.map(a => `
+        <div class="promo-card" data-jump="${a.id}">
+          <div class="promo-top">
+            <span class="promo-tag">РЕКЛАМА</span>
+            <span class="promo-price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</span>
+          </div>
+          <strong>${escapeHtml(a.title)}</strong>
+          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.generation || "")} • ${escapeHtml(a.customs)}</div>
+        </div>
+      `).join("");
+      liveAdsBox.classList.add("open");
+      liveAdsStrip.querySelectorAll("[data-jump]").forEach(el => el.addEventListener("click", () => {
+        showView("viewHome");
+        document.getElementById(`ad-card-${el.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }));
+    }
+
+    function cardHtml(a) {
+      const phone = cleanPhone(a.sellerPhone);
+      const isFav = favs.has(a.id);
+      const isOpen = openChats.has(a.id);
+      const videoBtn = a.video ? `<a class="btn sm" href="${escapeHtml(a.video)}" target="_blank" rel="noopener">Видео</a>` : "";
+      return `
+        <article class="item" id="ad-card-${a.id}">
+          <div class="thumb-wrap">
+            <img class="thumb" src="${escapeHtml(a.photo || PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" onerror="this.src='${PLACEHOLDER_IMG}'" />
+            <button class="fav-btn" type="button" data-fav="${a.id}" title="Тандалгандар">${isFav ? "💚" : "🤍"}</button>
+          </div>
+          <div class="item-body">
+            <div class="badges">
+              <span class="badge">${escapeHtml(CAT_MAP[a.cat] || a.cat)}</span>
+              <span class="badge">${escapeHtml(a.deal)}</span>
+              <span class="badge">${escapeHtml(a.customs)}</span>
+            </div>
+            <strong>${escapeHtml(a.title)}</strong>
+            <div class="price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</div>
+            <div class="specs">
+              <div class="spec">Жылы: <b>${escapeHtml(a.year)}</b></div>
+              <div class="spec">Түсү: <b>${escapeHtml(a.color)}</b></div>
+              <div class="spec">Көлөмү: <b>${escapeHtml(a.engine)}</b></div>
+              <div class="spec">Абалы: <b>${escapeHtml(a.condition)}</b></div>
+            </div>
+            <div class="meta">${escapeHtml(a.generation || "")} • ${escapeHtml(a.city || "Кыргызстан")} • +${phone}</div>
+            <div class="meta">${escapeHtml(a.desc || "")}</div>
+            <div class="contact-row">
+              <a class="btn" href="tel:+${phone}">Чалуу</a>
+              <button class="btn primary" type="button" data-chat="${a.id}">Написать</button>
+            </div>
+            <div class="chat-box ${isOpen ? "open" : ""}">
+              <div class="quick-msgs">
+                <button class="q-msg" type="button" data-preset="${a.id}" data-text="Саламатсызбы! Сатыктабы?">Сатыктабы?</button>
+                <button class="q-msg" type="button" data-preset="${a.id}" data-text="Саламатсызбы! Соодалашуу барбы?">Соодалашуу</button>
+              </div>
+              <textarea rows="2" id="msg-${a.id}" placeholder="Текст жазыңыз..."></textarea>
+              <div class="actions">
+                <button class="btn blue sm" type="button" data-send="${a.id}" data-phone="${phone}">WhatsApp</button>
+                <button class="btn sm" type="button" data-copy="${a.id}">Көчүрүү</button>
+              </div>
+              <div class="chat-note" id="note-${a.id}"></div>
+            </div>
+            <div class="actions">
+              ${videoBtn}
+              <button class="btn danger sm" type="button" data-del="${a.id}">Өчүрүү</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCardEvents(container) {
+      container.querySelectorAll("[data-fav]").forEach(btn => btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.fav);
+        favs.has(id) ? favs.delete(id) : favs.add(id);
+        saveJson(FAV_KEY, [...favs]);
+        render();
+      }));
+      container.querySelectorAll("[data-chat]").forEach(btn => btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.chat);
+        openChats.has(id) ? openChats.delete(id) : openChats.add(id);
+        render();
+        document.getElementById(`msg-${id}`)?.focus();
+      }));
+      container.querySelectorAll("[data-preset]").forEach(btn => btn.addEventListener("click", () => {
+        const ta = document.getElementById(`msg-${btn.dataset.preset}`);
+        if (ta) ta.value = btn.dataset.text || "";
+      }));
+      container.querySelectorAll("[data-send]").forEach(btn => btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.send);
+        const ad = ads.find(x => x.id === id);
+        const txt = (document.getElementById(`msg-${id}`)?.value || "").trim() || "Саламатсызбы! Жарыя боюнча сурайын дегем.";
+        const full = `${txt} [${ad ? `${ad.title}, ${ad.price} ${ad.currency}` : "SKA Market"}]`;
+        window.open(`https://wa.me/${cleanPhone(btn.dataset.phone)}?text=${encodeURIComponent(full)}`, "_blank", "noopener");
+      }));
+      container.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", async () => {
+        const id = Number(btn.dataset.copy);
+        const note = document.getElementById(`note-${id}`);
+        const txt = (document.getElementById(`msg-${id}`)?.value || "").trim();
+        if (!txt) { if (note) note.textContent = "Алгач текст жазыңыз."; return; }
+        try { await navigator.clipboard.writeText(txt); if (note) note.textContent = "Көчүрүлдү."; }
+        catch { if (note) note.textContent = "Кол менен көчүрүңүз."; }
+      }));
+      container.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.del);
+        ads = ads.filter(x => x.id !== id);
+        favs.delete(id); openChats.delete(id);
+        saveJson(ADS_KEY, ads); saveJson(FAV_KEY, [...favs]);
+        render();
+      }));
+    }
+
+    function render() {
+      updateCounts();
+      const q = searchEl.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle("show", Boolean(q));
+
+      const cat = catSelEl.value;
+      const brand = brandSelEl.value;
+      const model = modelSelEl.value;
+      const gen = genSelEl.value;
+      const year = yearSelEl.value;
+      const deal = dealEl.value, customs = customsEl.value, cond = condEl.value;
+      const maxP = Number(maxPriceEl.value) || Infinity;
+
+      const qMatches = ads.filter(a => !q || `${a.brand || ""} ${a.model || ""} ${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase().includes(q));
+      renderLiveAds(q, qMatches);
+
+      let list = ads.filter(a => {
+        const hay = `${a.brand || ""} ${a.model || ""} ${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase();
+        const matchCat = cat === "all" || a.cat === cat;
+        const matchBrand = brand === "all" || (a.brand || "").toLowerCase() === brand.toLowerCase() || hay.includes(brand.toLowerCase());
+        const matchModel = model === "all" || (a.model || "").toLowerCase() === model.toLowerCase() || hay.includes(model.toLowerCase());
+        const matchGen = gen === "Поколение" || (a.generation || "").includes(gen);
+        const matchYear = year === "Жылы" || Number(a.year) === Number(year);
+        return matchCat && matchBrand && matchModel && matchGen && matchYear &&
+          (deal === "all" || a.deal === deal) &&
+          (customs === "all" || a.customs === customs) &&
+          (cond === "all" || a.condition === cond) &&
+          Number(a.price) <= maxP &&
+          (!q || hay.includes(q));
+      });
+      if (feedMode === "new") list = [...list].sort((a, b) => b.id - a.id);
+
+      listingsEl.innerHTML = list.length ? list.map(cardHtml).join("") : `<div class="meta">Жарыя табылган жок.</div>`;
+      bindCardEvents(listingsEl);
+
+      const favList = ads.filter(a => favs.has(a.id));
+      favListingsEl.innerHTML = favList.length ? favList.map(cardHtml).join("") : `<div class="meta">Тандалгандар бош.</div>`;
+      bindCardEvents(favListingsEl);
+    }
+
+    function showView(viewId) {
+      ["viewHome", "viewFavs", "viewPost", "viewChats", "viewProfile"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden-view", id !== viewId);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.go === viewId));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    catSearchEl.addEventListener("input", () => { populateCategories(catSelEl.value); render(); });
+    catSelEl.addEventListener("change", () => { syncCascade("cat"); render(); });
+    brandSearchEl.addEventListener("input", () => { populateBrands("all"); render(); });
+    brandSelEl.addEventListener("change", () => { syncCascade("brand"); render(); });
+    modelSearchEl.addEventListener("input", () => { populateModels("all"); render(); });
+    modelSelEl.addEventListener("change", () => { syncCascade("model"); render(); });
+    genSelEl.addEventListener("change", () => { syncCascade("gen"); render(); });
+    yearSelEl.addEventListener("change", () => { syncCascade("year"); render(); });
+
+    document.getElementById("clearCascadeBtn").addEventListener("click", () => {
+      catSearchEl.value = brandSearchEl.value = modelSearchEl.value = "";
+      searchEl.value = maxPriceEl.value = "";
+      dealEl.value = customsEl.value = condEl.value = "all";
+      populateCategories("all");
+      populateBrands("all");
+      populateModels("all");
+      populateGenerationsAndYears("Поколение", "Жылы");
+      syncCascade("all");
+      render();
+    });
+
+    searchEl.addEventListener("input", () => { renderSuggestions(searchEl.value); render(); });
+    searchEl.addEventListener("focus", () => renderSuggestions(searchEl.value));
+    document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) suggestBox.classList.remove("open"); });
+    clearSearchBtn.addEventListener("click", () => { searchEl.value = ""; suggestBox.classList.remove("open"); render(); });
+    document.getElementById("resetSearchBtn").addEventListener("click", () => { searchEl.value = ""; suggestBox.classList.remove("open"); render(); });
+
+    document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => showView(el.dataset.go)));
+    document.getElementById("bannerPostBtn").addEventListener("click", () => showView("viewPost"));
+    document.getElementById("filterToggle").addEventListener("click", () => document.getElementById("filterPanel").classList.toggle("open"));
+
+    document.querySelectorAll("#catGrid .cat-card").forEach(card => card.addEventListener("click", () => {
+      catSelEl.value = card.dataset.cat;
+      syncCascade("cat");
+      render();
+    }));
+    document.getElementById("resetCatBtn").addEventListener("click", () => {
+      catSelEl.value = "all";
+      syncCascade("cat");
+      render();
+    });
+    document.querySelectorAll(".tabs .tab").forEach(t => t.addEventListener("click", () => {
+      document.querySelectorAll(".tabs .tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      feedMode = t.dataset.feed;
+      render();
+    }));
+    [dealEl, customsEl, condEl, maxPriceEl].forEach(el => el.addEventListener("input", render));
+
+    document.getElementById("adForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const brand = String(fd.get("brand")).trim();
+      const model = String(fd.get("model")).trim();
+      const generation = String(fd.get("generation") || "").trim() || "1950–2027";
+      const file = document.getElementById("photoFile").files?.[0];
+      let photo = String(fd.get("photoUrl") || "").trim();
+      if (file) {
+        const dataUrl = await readFileAsDataUrl(file);
+        if (dataUrl.length < 1_500_000) photo = dataUrl;
+      }
+      ads.unshift({
+        id: Date.now(),
+        brand, model, generation,
+        title: `${brand} ${model}`.trim(),
+        cat: String(fd.get("cat")),
+        price: Number(fd.get("price")),
+        currency: String(fd.get("currency")),
+        year: Number(fd.get("year")),
+        color: String(fd.get("color")).trim(),
+        engine: String(fd.get("engine")).trim(),
+        condition: String(fd.get("condition")),
+        customs: String(fd.get("customs")),
+        deal: String(fd.get("deal")),
+        sellerPhone: cleanPhone(fd.get("sellerPhone")),
+        city: String(fd.get("city")).trim() || "Бишкек",
+        photo: photo || PLACEHOLDER_IMG,
+        video: String(fd.get("videoUrl") || "").trim(),
+        desc: String(fd.get("desc")).trim()
+      });
+      saveJson(ADS_KEY, ads);
+      e.target.reset();
+      syncCurrency("$");
+      statusEl.textContent = "Жарыя кошулду!";
+      populateModels(modelSelEl.value);
+      render();
+      showView("viewHome");
+    });
+
+    function resetSamples() {
+      ads = [...DEFAULT_ADS];
+      favs.clear(); openChats.clear();
+      saveJson(ADS_KEY, ads); saveJson(FAV_KEY, []);
+      statusEl.textContent = "Үлгү жарыялар кайтарылды.";
+      render();
+    }
+    document.getElementById("resetAdsBtn").addEventListener("click", resetSamples);
+    document.getElementById("resetAdsBtn2").addEventListener("click", resetSamples);
+
+    populateCategories("all");
+    populateBrands("all");
+    populateModels("all");
+    populateGenerationsAndYears("Поколение", "Жылы");
+    syncCascade("all");
+    render();
+  </script>
+</body>
+</html>

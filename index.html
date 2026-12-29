@@ -75,81 +75,6 @@
     .suggest-item:last-child { border-bottom: 0; }
     .suggest-item:hover { background: var(--soft); }
 
-    /* Hero / Главная */
-    .home-hero {
-      background: linear-gradient(135deg, #ffffff 0%, #eef7f1 100%);
-      border: 1.5px dashed #16a34a;
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      display: grid;
-      gap: 14px;
-    }
-    .home-top {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .brand-logo-box {
-      width: 76px;
-      height: 76px;
-      border-radius: 18px;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      padding: 6px;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-    }
-    .brand-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      border-radius: 12px;
-    }
-    .home-titles { min-width: 0; flex: 1; display: grid; gap: 4px; }
-    .home-stroke-title {
-      margin: 0;
-      font-size: clamp(26px, 5vw, 38px);
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      line-height: 1.05;
-      color: #ffffff;
-      -webkit-text-stroke: 1.6px #111827;
-      text-shadow: 0 2px 0 rgba(22, 163, 74, 0.28);
-    }
-    .home-stroke-sub {
-      font-size: clamp(14px, 2.6vw, 17px);
-      font-weight: 700;
-      color: #15803d;
-      border-left: 3px dashed #16a34a;
-      padding-left: 10px;
-    }
-    .home-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    @media (max-width: 560px) { .home-actions { grid-template-columns: 1fr; } }
-    .home-section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 4px 2px;
-    }
-    .home-section-label {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--text);
-      border-bottom: 2px dashed var(--green);
-      padding-bottom: 2px;
-    }
-
     /* Stats */
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat {
@@ -159,14 +84,34 @@
     .stat b { font-size: 15px; display: block; }
     .stat span { font-size: 11px; color: var(--muted); }
 
-    /* Pills & Brands */
-    .scroll-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    /* Pills & Brands (күчөтүлгөн, басканга ыңгайлуу) */
+    .scroll-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
     .scroll-row::-webkit-scrollbar { display: none; }
     .pill {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      border-radius: 999px; padding: 8px 12px; font-size: 13px; white-space: nowrap; cursor: pointer;
+      border: 1.5px solid #d1d5db; background: var(--surface); color: var(--text);
+      border-radius: 999px; min-height: 38px; padding: 8px 14px; font-size: 13.5px;
+      font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; transition: transform 0.08s ease, background 0.15s ease;
     }
-    .pill.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .pill:active { transform: scale(0.97); }
+    .pill.active {
+      background: var(--green); color: #fff; border-color: var(--green-dark);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); font-weight: 700;
+    }
+    .pill-lead {
+      min-height: 42px; padding: 9px 16px; font-size: 14px; font-weight: 800;
+      border-width: 2px;
+    }
+
+    /* Compact Home Strip */
+    .home-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap; padding: 2px 2px;
+    }
+    .home-strip-title {
+      font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em;
+    }
+    .home-quick-links { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* Price Range Filter */
     .price-bar {
@@ -397,7 +342,7 @@
       </div>
 
       <div id="modePills" class="scroll-row">
-        <button class="pill active" data-mode="all">Все</button>
+        <button class="pill pill-lead active" data-mode="all">Все</button>
         <button class="pill" data-mode="cars">Авто</button>
         <button class="pill" data-mode="ev-hybrid">EV / Гибрид</button>
         <button class="pill" data-mode="lpg-gas">Газ / Бензин</button>
@@ -427,25 +372,8 @@
     </header>
 
     <section id="tabHome" class="section active">
-      <div class="home-hero">
-        <div class="home-top">
-          <div class="brand-logo-box">
-            <img id="homeLogoImg" src="icon-192.png" alt="SKA Market логотип" />
-          </div>
-          <div class="home-titles">
-            <h1 class="home-stroke-title">SKA MARKET</h1>
-            <div class="home-stroke-sub">Главная • Унаалар, выкуп, обмен жана түз чат</div>
-          </div>
-        </div>
-        <div class="home-actions">
-          <button class="btn primary" id="homeGoPost" type="button">➕ Жарыя берүү</button>
-          <button class="btn" id="homeGoFav" type="button">💚 Тандалгандар</button>
-          <button class="btn blue" id="homeGoChat" type="button">💬 Чатты ачуу</button>
-        </div>
-      </div>
-
-      <div class="home-section-head">
-        <span class="home-section-label">Актуалдуу сунуштар</span>
+      <div class="home-strip">
+        <span class="home-strip-title">Главная</span>
         <div class="scroll-row" style="padding-bottom:0;">
           <button class="pill active" data-feed="all">Все объявления</button>
           <button class="pill" data-feed="new">Сначала новые</button>
@@ -763,16 +691,14 @@
       "Обмен каралабы?"
     ];
     const LOGO_FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="36" fill="#ffffff" stroke="#16a34a" stroke-width="8" stroke-dasharray="14 8"/><text x="96" y="114" text-anchor="middle" fill="#111827" font-size="60" font-weight="900" font-family="sans-serif">SKA</text></svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="36" fill="#ffffff" stroke="#16a34a" stroke-width="8"/><text x="96" y="114" text-anchor="middle" fill="#111827" font-size="60" font-weight="900" font-family="sans-serif">SKA</text></svg>`
     );
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-size="28" font-family="sans-serif">SKA Market</text></svg>`
     );
 
-    ["homeLogoImg", "navLogoImg"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
-    });
+    const navLogoEl = document.getElementById("navLogoImg");
+    if (navLogoEl) navLogoEl.addEventListener("error", () => { navLogoEl.src = LOGO_FALLBACK_IMG; }, { once: true });
 
     const BRANDS = [
       { id: "Toyota", label: "🇯🇵 Toyota", models: ["Camry", "RAV4", "Prius", "Alphard"] },
@@ -974,7 +900,7 @@
     }
     function renderBrandPills() {
       const box = document.getElementById("brandPills");
-      box.innerHTML = `<button class="pill ${selectedBrand === "all" ? "active" : ""}" data-brand="all">Все марки</button>` +
+      box.innerHTML = `<button class="pill pill-lead ${selectedBrand === "all" ? "active" : ""}" data-brand="all">Все марки</button>` +
         BRANDS.map(b => `<button class="pill ${selectedBrand === b.id ? "active" : ""}" data-brand="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`).join("");
       box.querySelectorAll("[data-brand]").forEach(btn => {
         btn.onclick = () => { selectedBrand = btn.dataset.brand; shownLimit = 18; renderBrandPills(); renderFeed(); };
@@ -1209,10 +1135,6 @@
       if (tabId === "tabFav") renderFavs();
       if (tabId === "tabChat") { renderChat(); const log = document.getElementById("chatLog"); if (log) log.scrollTop = log.scrollHeight; }
     }
-
-    document.getElementById("homeGoPost").onclick = () => switchTab("tabPost");
-    document.getElementById("homeGoFav").onclick = () => switchTab("tabFav");
-    document.getElementById("homeGoChat").onclick = () => switchTab("tabChat");
 
     function setChatCarFromItem(a) {
       if (!a) return;

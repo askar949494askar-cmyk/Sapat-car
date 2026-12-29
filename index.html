@@ -87,19 +87,25 @@
 
     /* Price Range Filter */
     .price-bar {
-      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center;
+      display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; align-items: center;
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 7px 10px; box-shadow: var(--shadow);
+      padding: 7px 9px; box-shadow: var(--shadow);
     }
     .price-field {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--soft); border-radius: 10px; padding: 6px 9px;
+      display: flex; align-items: center; gap: 5px;
+      background: var(--soft); border-radius: 10px; padding: 6px 8px;
     }
     .price-field span { font-size: 12px; color: var(--muted); white-space: nowrap; }
     .price-field input {
       width: 100%; border: 0; outline: none; background: transparent;
       font-size: 13px; color: var(--text); min-width: 0;
     }
+    .curr-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .curr-btn {
+      border: 0; background: var(--surface); color: var(--text); padding: 6px 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .curr-btn.active { background: var(--green); color: #fff; }
 
     /* Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
@@ -113,11 +119,13 @@
       position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px;
       border: 0; background: rgba(255,255,255,0.92); font-size: 17px; cursor: pointer;
     }
-    .card-body { padding: 12px; display: grid; gap: 8px; flex: 1; }
+    .card-body { padding: 12px; display: grid; gap: 6px; flex: 1; }
     .title { font-weight: 700; font-size: 15px; }
+    .price-block { display: grid; gap: 1px; }
     .price { font-weight: 800; color: var(--green-dark); font-size: 16px; }
+    .price-kgs { font-size: 12px; font-weight: 600; color: var(--muted); }
     .meta { font-size: 12px; color: var(--muted); }
-    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 4px; }
 
     /* Buttons */
     .btn {
@@ -274,13 +282,19 @@
 
       <div class="price-bar" aria-label="Фильтр по цене">
         <label class="price-field">
-          <span>Цена от</span>
-          <input id="priceMinInput" type="number" min="0" step="100" placeholder="0 $" inputmode="numeric" />
+          <span>от</span>
+          <input id="priceMinInput" type="number" min="0" step="100" placeholder="0" inputmode="numeric" />
+          <span class="curr-unit">$</span>
         </label>
         <label class="price-field">
           <span>до</span>
-          <input id="priceMaxInput" type="number" min="0" step="100" placeholder="∞ $" inputmode="numeric" />
+          <input id="priceMaxInput" type="number" min="0" step="100" placeholder="∞" inputmode="numeric" />
+          <span class="curr-unit">$</span>
         </label>
+        <div class="curr-toggle" role="group" aria-label="Валюта">
+          <button type="button" class="curr-btn active" data-curr="USD">$</button>
+          <button type="button" class="curr-btn" data-curr="KGS">сом</button>
+        </div>
         <button id="btnClearPrice" class="btn sm" type="button" title="Тазалоо">✕</button>
       </div>
     </header>
@@ -399,6 +413,7 @@
   <script>
     const BASE_CATALOG_TOTAL = 512848;
     const MAX_POST_PHOTOS = 8;
+    const USD_TO_KGS = 87.5;
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-size="28" font-family="sans-serif">SKA Market</text></svg>`
     );
@@ -488,8 +503,9 @@
     let selectedBrand = "all";
     let feedMode = "all";
     let searchQuery = "";
-    let minPrice = null;
-    let maxPrice = null;
+    let filterCurrency = "USD";
+    let minPriceUsd = null;
+    let maxPriceUsd = null;
     let shownLimit = 18;
     let currentPool = [];
 
@@ -508,6 +524,16 @@
     }
     function cleanPhone(p) {
       return String(p || "996555000000").replace(/\D/g, "");
+    }
+    function usdToKgs(usd) {
+      return Math.round(Number(usd || 0) * USD_TO_KGS);
+    }
+    function formatPricePair(priceUsd, compact = false) {
+      const usd = Number(priceUsd || 0);
+      const kgs = usdToKgs(usd);
+      const usdText = `${usd.toLocaleString("ru-RU")} $`;
+      const kgsText = `${compact ? "≈ " : ""}${kgs.toLocaleString("ru-RU")} сом`;
+      return { usdText, kgsText };
     }
     function allItems() {
       return [...userAds, ...seedAds];
@@ -599,6 +625,7 @@
     function cardHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
       const favMark = favs.has(a.id) ? "💚" : "🤍";
+      const { usdText, kgsText } = formatPricePair(a.price, true);
       const actions = a.mine
         ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>
            <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`
@@ -612,7 +639,10 @@
           </div>
           <div class="card-body">
             <div class="title" data-open="${a.id}" style="cursor:pointer;">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
-            <div class="price">${Number(a.price || 0).toLocaleString("ru-RU")} ${escapeHtml(a.currency || "$")}</div>
+            <div class="price-block">
+              <div class="price">${usdText}</div>
+              <div class="price-kgs">${kgsText}</div>
+            </div>
             <div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.bodyType || "")} • ${escapeHtml(a.city)}</div>
             <div class="card-actions">${actions}</div>
           </div>
@@ -627,8 +657,8 @@
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
         if (feedMode === "mine" && !a.mine) return false;
         const price = Number(a.price || 0);
-        if (minPrice !== null && price < minPrice) return false;
-        if (maxPrice !== null && price > maxPrice) return false;
+        if (minPriceUsd !== null && price < minPriceUsd) return false;
+        if (maxPriceUsd !== null && price > maxPriceUsd) return false;
         if (!q) return true;
         return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""} ${a.drive || ""}`.toLowerCase().includes(q);
       });
@@ -701,12 +731,16 @@
       const lat = a.lat ?? 42.8746;
       const lng = a.lng ?? 74.5698;
       const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      const { usdText, kgsText } = formatPricePair(a.price, true);
 
       modal.innerHTML = `
         <div class="detail-top">
           <div>
             <h3>${escapeHtml(a.title || `${a.brand} ${a.model}`)}</h3>
-            <div class="price">${Number(a.price || 0).toLocaleString("ru-RU")} ${escapeHtml(a.currency || "$")}</div>
+            <div class="price-block">
+              <div class="price">${usdText}</div>
+              <div class="price-kgs">${kgsText}</div>
+            </div>
           </div>
           <div class="detail-toolbar">
             <button class="btn sm ${infoOpen ? "primary" : ""}" id="btnInfo" type="button">Инфо</button>
@@ -882,21 +916,48 @@
 
     const priceMinInput = document.getElementById("priceMinInput");
     const priceMaxInput = document.getElementById("priceMaxInput");
+    function updateCurrencyLabels() {
+      const sym = filterCurrency === "USD" ? "$" : "сом";
+      document.querySelectorAll(".curr-unit").forEach(el => { el.textContent = sym; });
+      document.querySelectorAll(".curr-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.curr === filterCurrency);
+      });
+    }
     function syncPriceFilter() {
-      const minVal = priceMinInput.value.trim();
-      const maxVal = priceMaxInput.value.trim();
-      minPrice = minVal === "" ? null : Math.max(0, Number(minVal));
-      maxPrice = maxVal === "" ? null : Math.max(0, Number(maxVal));
+      const minRaw = priceMinInput.value.trim();
+      const maxRaw = priceMaxInput.value.trim();
+      const toUsd = v => filterCurrency === "USD" ? v : v / USD_TO_KGS;
+      minPriceUsd = minRaw === "" ? null : toUsd(Math.max(0, Number(minRaw)));
+      maxPriceUsd = maxRaw === "" ? null : toUsd(Math.max(0, Number(maxRaw)));
       shownLimit = 18;
       renderFeed();
     }
+    document.querySelectorAll(".curr-btn").forEach(btn => {
+      btn.onclick = () => {
+        const nextCurr = btn.dataset.curr;
+        if (nextCurr === filterCurrency) return;
+        const minRaw = priceMinInput.value.trim();
+        const maxRaw = priceMaxInput.value.trim();
+        if (minRaw !== "") {
+          const n = Number(minRaw);
+          priceMinInput.value = nextCurr === "KGS" ? Math.round(n * USD_TO_KGS) : Math.round(n / USD_TO_KGS);
+        }
+        if (maxRaw !== "") {
+          const n = Number(maxRaw);
+          priceMaxInput.value = nextCurr === "KGS" ? Math.round(n * USD_TO_KGS) : Math.round(n / USD_TO_KGS);
+        }
+        filterCurrency = nextCurr;
+        updateCurrencyLabels();
+        syncPriceFilter();
+      };
+    });
     priceMinInput.addEventListener("input", syncPriceFilter);
     priceMaxInput.addEventListener("input", syncPriceFilter);
     document.getElementById("btnClearPrice").onclick = () => {
       priceMinInput.value = "";
       priceMaxInput.value = "";
-      minPrice = null;
-      maxPrice = null;
+      minPriceUsd = null;
+      maxPriceUsd = null;
       shownLimit = 18;
       renderFeed();
     };
@@ -921,7 +982,8 @@
     clearBtn.onclick = () => { searchInput.value = ""; searchQuery = ""; clearBtn.classList.remove("show"); suggestBox.classList.remove("open"); renderFeed(); };
     document.getElementById("btnResetFilters").onclick = () => {
       selectedMode = "all"; selectedBrand = "all"; feedMode = "all"; searchQuery = ""; searchInput.value = "";
-      minPrice = null; maxPrice = null; priceMinInput.value = ""; priceMaxInput.value = "";
+      filterCurrency = "USD"; minPriceUsd = null; maxPriceUsd = null; priceMinInput.value = ""; priceMaxInput.value = "";
+      updateCurrencyLabels();
       clearBtn.classList.remove("show"); shownLimit = 18;
       document.querySelectorAll("#modePills [data-mode]").forEach((x, i) => x.classList.toggle("active", i === 0));
       renderBrandPills(); renderFeed();
@@ -1010,6 +1072,7 @@
     document.getElementById("lbZoomOut").onclick = () => { lbScale = Math.max(1, lbScale - 0.5); updateLightbox(); };
     document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
 
+    updateCurrencyLabels();
     renderBrandPills();
     renderPostPhotoPreview();
     renderFeed();

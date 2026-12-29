@@ -170,9 +170,10 @@
       border-top: 0;
       box-shadow: none;
       height: 100%;
-      grid-template-rows: auto 1fr auto auto;
+      grid-template-rows: auto auto 1fr auto auto;
       padding: 10px 12px;
       gap: 8px;
+      min-height: 0;
     }
 
     .field { display: grid; gap: 4px; }
@@ -189,6 +190,22 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       padding-bottom: 6px; border-bottom: 1px solid var(--border);
     }
+    .chat-car-banner {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px 9px; cursor: pointer;
+    }
+    .chat-car-banner img {
+      width: 68px; height: 48px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); flex: 0 0 auto; background: #e5e7eb;
+    }
+    .chat-car-info { min-width: 0; flex: 1; display: grid; gap: 2px; }
+    .chat-car-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-car-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-car-prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .chat-car-usd { font-size: 13px; font-weight: 800; color: var(--green-dark); }
+    .chat-car-kgs { font-size: 11px; color: var(--muted); font-weight: 600; }
+
     .role-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     .role-btn {
       border: 0; background: var(--surface); color: var(--text); padding: 7px 12px;
@@ -451,6 +468,8 @@
           <button id="btnClearChat" class="btn danger sm" type="button">Удалить</button>
         </div>
 
+        <div id="chatCarBanner" class="chat-car-banner" title="Унааны ачуу"></div>
+
         <div id="chatLog" class="chat-log"></div>
 
         <div id="quickTexts" class="quick-texts" aria-label="Даяр тексттер"></div>
@@ -498,6 +517,7 @@
     const MAX_POST_PHOTOS = 8;
     const USD_TO_KGS = 87.5;
     const CHAT_STORAGE_KEY = "ska_chat_history";
+    const CHAT_CAR_KEY = "ska_chat_car";
     const QUICK_TEXTS = [
       "Ассалому алейкум ва рахматулляхи уа баракатух !",
       "Баасы акыркысыбы?",
@@ -627,7 +647,11 @@
     let userAds = JSON.parse(localStorage.getItem("ska_user_ads") || "[]");
     let favs = new Set(JSON.parse(localStorage.getItem("ska_favs") || "[]"));
     let chatHistory = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
+    let chatCar = JSON.parse(localStorage.getItem(CHAT_CAR_KEY) || "null");
     let chatRole = "buyer";
+    let currentTab = "tabCatalog";
+    let previousTab = "tabCatalog";
+    let ignoreNextPopstate = false;
     let draftPhotos = [];
 
     let selectedMode = "all";
@@ -682,11 +706,17 @@
     function saveChatHistory() {
       localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory));
     }
+    function saveChatCar() {
+      try {
+        localStorage.setItem(CHAT_CAR_KEY, JSON.stringify(chatCar));
+      } catch (_) {}
+    }
     function saveState() {
       try {
         localStorage.setItem("ska_user_ads", JSON.stringify(userAds));
         localStorage.setItem("ska_favs", JSON.stringify([...favs]));
         saveChatHistory();
+        saveChatCar();
       } catch (err) {
         alert("Сүрөттөр өтө көп болду. Азыраак сүрөт калтырып көрүңүз.");
       }
@@ -838,7 +868,7 @@
       }));
       container.querySelectorAll("[data-chat]").forEach(btn => btn.addEventListener("click", e => {
         e.stopPropagation();
-        openChat();
+        openChat(btn.dataset.chat);
       }));
       container.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", e => {
         e.stopPropagation();
@@ -970,7 +1000,10 @@
       }));
       document.getElementById("btnZoom").onclick = () => openLightbox(photos, activePhotoIdx);
       document.getElementById("galleryMain").onclick = () => openLightbox(photos, activePhotoIdx);
-      document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); openChat(); };
+      document.getElementById("dChatBtn").onclick = () => {
+        document.getElementById("detailBackdrop").classList.remove("open");
+        openChat(a.id);
+      };
       document.getElementById("dCallBtn").onclick = () => openSheet(a.id);
     }
 
@@ -1001,7 +1034,7 @@
       document.getElementById("sheetBody").innerHTML = `
         <a class="btn primary" href="tel:+${phone}">📞 Позвонить +${phone}</a>
         <a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener">💬 WhatsApp</a>
-        <button class="btn blue" type="button" onclick="document.getElementById('sheetBackdrop').classList.remove('open');openChat();">✉️ Чат внутри SKA Market</button>
+        <button class="btn blue" type="button" onclick="document.getElementById('sheetBackdrop').classList.remove('open');openChat(${a.id});">✉️ Чат внутри SKA Market</button>
       `;
       document.getElementById("sheetBackdrop").classList.add("open");
     }
@@ -1019,20 +1052,109 @@
       img.style.transform = `scale(${lbScale})`;
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, fromPopstate = false) {
+      const wasChat = currentTab === "tabChat";
+      if (tabId !== "tabChat") previousTab = tabId;
+      currentTab = tabId;
+
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.body.classList.toggle("chat-only", tabId === "tabChat");
+
       if (tabId === "tabChat") {
+        if (!wasChat && !fromPopstate) {
+          try {
+            history.pushState({ skaChat: true }, "");
+          } catch (_) {}
+        }
         renderChat();
         const log = document.getElementById("chatLog");
         if (log) log.scrollTop = log.scrollHeight;
       }
     }
 
-    function openChat() {
+    function setChatCarFromItem(a) {
+      if (!a) return;
+      chatCar = {
+        id: a.id,
+        title: a.title || `${a.brand || ""} ${a.model || ""}`.trim(),
+        year: a.year || "",
+        color: a.color || "",
+        city: a.city || "",
+        price: Number(a.price || 0),
+        photo: (a.photos && a.photos[0]) || PLACEHOLDER_IMG
+      };
+      saveChatCar();
+    }
+
+    function renderChatCarBanner() {
+      const banner = document.getElementById("chatCarBanner");
+      if (!banner) return;
+      if (!chatCar) {
+        chatCar = allItems()[0] ? {
+          id: allItems()[0].id,
+          title: allItems()[0].title,
+          year: allItems()[0].year,
+          color: allItems()[0].color,
+          city: allItems()[0].city,
+          price: allItems()[0].price,
+          photo: (allItems()[0].photos && allItems()[0].photos[0]) || PLACEHOLDER_IMG
+        } : null;
+      }
+      if (!chatCar) {
+        banner.style.display = "none";
+        return;
+      }
+      banner.style.display = "flex";
+      const { usdText, kgsText } = formatPricePair(chatCar.price, true);
+      banner.innerHTML = `
+        <img src="${escapeHtml(chatCar.photo || PLACEHOLDER_IMG)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
+        <div class="chat-car-info">
+          <div class="chat-car-title">${escapeHtml(chatCar.title)}</div>
+          <div class="chat-car-sub">${escapeHtml(chatCar.year || "-")} г. • Цвет: ${escapeHtml(chatCar.color || "-")}${chatCar.city ? ` • ${escapeHtml(chatCar.city)}` : ""}</div>
+          <div class="chat-car-prices">
+            <span class="chat-car-usd">${usdText}</span>
+            <span class="chat-car-kgs">${kgsText}</span>
+          </div>
+        </div>
+      `;
+      banner.onclick = () => {
+        if (chatCar && chatCar.id) openDetail(chatCar.id);
+      };
+    }
+
+    function openChat(carId = null) {
+      if (carId !== null) {
+        const item = findItem(carId);
+        if (item) setChatCarFromItem(item);
+      }
       switchTab("tabChat");
     }
+
+    window.addEventListener("popstate", () => {
+      if (ignoreNextPopstate) {
+        ignoreNextPopstate = false;
+        return;
+      }
+      const lb = document.getElementById("lightbox");
+      const sheet = document.getElementById("sheetBackdrop");
+      const detail = document.getElementById("detailBackdrop");
+      if (lb.classList.contains("open")) {
+        lb.classList.remove("open");
+        return;
+      }
+      if (sheet.classList.contains("open")) {
+        sheet.classList.remove("open");
+        return;
+      }
+      if (detail.classList.contains("open")) {
+        detail.classList.remove("open");
+        return;
+      }
+      if (currentTab === "tabChat") {
+        switchTab(previousTab || "tabCatalog", true);
+      }
+    });
 
     function sendChatMessage(text) {
       const clean = String(text || "").trim();
@@ -1089,6 +1211,7 @@
       document.querySelectorAll(".role-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.role === chatRole);
       });
+      renderChatCarBanner();
       renderQuickTexts();
       renderChatLog();
     }

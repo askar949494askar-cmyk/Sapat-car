@@ -84,23 +84,93 @@
     .stat b { font-size: 15px; display: block; }
     .stat span { font-size: 11px; color: var(--muted); }
 
-    /* Pills & Brands (күчөтүлгөн, басканга ыңгайлуу) */
+    /* Brands Accordion */
+    .brand-bar {
+      display: grid;
+      gap: 8px;
+    }
+    .brand-bar-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-toggle-btn {
+      border: 2px solid var(--green);
+      background: var(--green);
+      color: #fff;
+      border-radius: 999px;
+      min-height: 42px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+    }
+    .brand-toggle-btn.closed {
+      background: var(--surface);
+      color: var(--green-dark);
+      box-shadow: var(--shadow);
+    }
+    .brand-active-badge {
+      background: var(--soft);
+      border: 1px solid var(--green);
+      color: var(--green-dark);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-active-badge button {
+      border: 0;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+    }
+    .brand-drawer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .brand-drawer.collapsed {
+      display: none;
+    }
+
+    /* Pills */
     .scroll-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
     .scroll-row::-webkit-scrollbar { display: none; }
     .pill {
       border: 1.5px solid #d1d5db; background: var(--surface); color: var(--text);
-      border-radius: 999px; min-height: 38px; padding: 8px 14px; font-size: 13.5px;
+      border-radius: 999px; min-height: 36px; padding: 6px 13px; font-size: 13px;
       font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex;
-      align-items: center; gap: 6px; transition: transform 0.08s ease, background 0.15s ease;
+      align-items: center; gap: 5px; transition: transform 0.08s ease, background 0.15s ease;
     }
     .pill:active { transform: scale(0.97); }
     .pill.active {
       background: var(--green); color: #fff; border-color: var(--green-dark);
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); font-weight: 700;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22); font-weight: 700;
     }
-    .pill-lead {
-      min-height: 42px; padding: 9px 16px; font-size: 14px; font-weight: 800;
-      border-width: 2px;
+    .pill-more {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: #eff6ff;
+      font-weight: 700;
     }
 
     /* Compact Home Strip */
@@ -111,7 +181,6 @@
     .home-strip-title {
       font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em;
     }
-    .home-quick-links { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* Price Range Filter */
     .price-bar {
@@ -327,7 +396,7 @@
         <div class="search-wrap">
           <div class="search-box">
             <span>🔎</span>
-            <input id="searchInput" type="search" placeholder="Марка (тайота, хонда, toyota)..." autocomplete="off" />
+            <input id="searchInput" type="search" placeholder="Марка (тайота, хонда, lexus, byd)..." autocomplete="off" />
             <button id="clearSearch" class="clear-btn" type="button">✕</button>
           </div>
           <div id="suggestBox" class="suggest-box"></div>
@@ -341,16 +410,19 @@
         <div class="stat"><b id="statShown">0</b><span>Показано</span></div>
       </div>
 
-      <div id="modePills" class="scroll-row">
-        <button class="pill pill-lead active" data-mode="all">Все</button>
-        <button class="pill" data-mode="cars">Авто</button>
-        <button class="pill" data-mode="ev-hybrid">EV / Гибрид</button>
-        <button class="pill" data-mode="lpg-gas">Газ / Бензин</button>
-        <button class="pill" data-mode="buyout">Под выкуп</button>
-        <button class="pill" data-mode="commercial">Коммерческий</button>
+      <div class="brand-bar">
+        <div class="brand-bar-head">
+          <button type="button" id="btnToggleBrands" class="brand-toggle-btn closed">
+            <span>Все марки</span>
+            <span id="brandToggleArrow">▾</span>
+          </button>
+          <span id="selectedBrandBadge" class="brand-active-badge" style="display:none;">
+            <span id="selectedBrandText"></span>
+            <button type="button" id="btnClearBrand" title="Сбросить марку">✕</button>
+          </span>
+        </div>
+        <div id="brandPills" class="brand-drawer collapsed"></div>
       </div>
-
-      <div id="brandPills" class="scroll-row"></div>
 
       <div class="price-bar" aria-label="Фильтр по цене">
         <label class="price-field">
@@ -700,17 +772,116 @@
     const navLogoEl = document.getElementById("navLogoImg");
     if (navLogoEl) navLogoEl.addEventListener("error", () => { navLogoEl.src = LOGO_FALLBACK_IMG; }, { once: true });
 
-    const BRANDS = [
-      { id: "Toyota", label: "🇯🇵 Toyota", models: ["Camry", "RAV4", "Prius", "Alphard"] },
-      { id: "Honda", label: "🇯🇵 Honda", models: ["Civic", "Accord", "Stepwgn", "CR-V"] },
-      { id: "Nissan", label: "🇯🇵 Nissan", models: ["Serena", "X-Trail", "Note", "Teana"] },
-      { id: "Lexus", label: "🇯🇵 Lexus", models: ["RX350", "ES250", "NX300", "LX570"] },
-      { id: "Mazda", label: "🇯🇵 Mazda", models: ["Mazda6", "CX-5", "MPV", "Demio"] },
-      { id: "Subaru", label: "🇯🇵 Subaru", models: ["Forester", "Outback", "Impreza", "Exiga"] },
-      { id: "Mercedes-Benz", label: "🇩🇪 Mercedes", models: ["E-Class", "Vito", "C-Class", "GLE"] },
-      { id: "BMW", label: "🇩🇪 BMW", models: ["X5", "5 Series", "3 Series", "2 Series Gran Tourer"] },
-      { id: "BYD", label: "🇨🇳 BYD", models: ["Song Plus", "Han", "Denze D9", "Qin Plus"] }
+    // Кыргызстанда популярдуу маркалар (негизги тизме)
+    const POPULAR_BRANDS = [
+      { id: "Toyota", label: "Toyota", models: ["Camry", "RAV4", "Prius", "Alphard", "Corolla", "Land Cruiser"] },
+      { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "Civic", "Accord", "CR-V", "Odyssey"] },
+      { id: "Lexus", label: "Lexus", models: ["RX350", "ES250", "LX570", "GX460", "NX300"] },
+      { id: "Mercedes-Benz", label: "Mercedes-Benz", models: ["E-Class", "W124", "S-Class", "Vito", "GLE", "C-Class"] },
+      { id: "BMW", label: "BMW", models: ["X5", "5 Series", "3 Series", "7 Series", "X6"] },
+      { id: "Audi", label: "Audi", models: ["A6", "A4", "Q7", "100", "Q5"] },
+      { id: "Volkswagen", label: "Volkswagen", models: ["Passat", "Golf", "Touareg", "Polo", "Tiguan"] },
+      { id: "Hyundai", label: "Hyundai", models: ["Sonata", "Elantra", "Tucson", "Santa Fe", "Avante"] },
+      { id: "Kia", label: "Kia", models: ["K5", "Morning", "Sportage", "Sorento", "Optima", "Rio"] },
+      { id: "Nissan", label: "Nissan", models: ["Serena", "X-Trail", "Note", "Teana", "Qashqai"] },
+      { id: "Mazda", label: "Mazda", models: ["Demio", "Mazda6", "CX-5", "MPV", "Premacy"] },
+      { id: "Subaru", label: "Subaru", models: ["Forester", "Outback", "Legacy", "Impreza", "XV"] },
+      { id: "Mitsubishi", label: "Mitsubishi", models: ["Pajero", "Outlander", "Lancer", "Delica", "ASX"] },
+      { id: "Suzuki", label: "Suzuki", models: ["Swift", "Jimny", "Vitara", "SX4", "Alto"] },
+      { id: "Chevrolet", label: "Chevrolet", models: ["Cobalt", "Lacetti", "Cruze", "Malibu", "Nexia"] },
+      { id: "Daewoo", label: "Daewoo", models: ["Matiz", "Nexia", "Lacetti", "Gentra", "Tico"] },
+      { id: "Ravon", label: "Ravon", models: ["R3", "R4", "R2", "Gentra"] },
+      { id: "Lada", label: "Lada (ВАЗ)", models: ["Vesta", "Granta", "Priora", "Niva", "2107"] },
+      { id: "Skoda", label: "Skoda", models: ["Octavia", "Rapid", "Superb", "Kodiaq"] },
+      { id: "Ford", label: "Ford", models: ["Focus", "Transit", "Fusion", "Explorer", "Escape"] },
+      { id: "Volvo", label: "Volvo", models: ["XC90", "XC60", "S60", "S80"] },
+      { id: "Porsche", label: "Porsche", models: ["Cayenne", "Macan", "Panamera"] },
+      { id: "Land Rover", label: "Land Rover", models: ["Range Rover", "Discovery", "Evoque"] },
+      { id: "Jeep", label: "Jeep", models: ["Grand Cherokee", "Wrangler", "Compass"] },
+      { id: "BYD", label: "BYD", models: ["Song Plus", "e2", "Han", "Qin Plus", "Yuan Plus"] },
+      { id: "Geely", label: "Geely", models: ["Monjaro", "Coolray", "Tugella", "Atlas"] },
+      { id: "Chery", label: "Chery", models: ["Tiggo 7 Pro", "Tiggo 8", "Arrizo 8"] },
+      { id: "Haval", label: "Haval", models: ["Jolion", "F7", "H6", "Dargo"] },
+      { id: "Li Auto", label: "Li Auto (Lixiang)", models: ["L7", "L8", "L9", "L6"] },
+      { id: "Zeekr", label: "Zeekr", models: ["001", "007", "X", "009"] },
+      { id: "Changan", label: "Changan", models: ["UNI-K", "UNI-V", "CS55 Plus", "Eado"] },
+      { id: "Hongqi", label: "Hongqi", models: ["E-QM5", "H5", "HS5"] },
+      { id: "Dongfeng", label: "Dongfeng", models: ["E70", "Shine", "Aeolus", "Rich"] },
+      { id: "Aion", label: "Aion", models: ["S", "Y", "V"] }
     ];
+
+    // «Ещё» баскычын басканда чыгуучу калган бардык маркалар
+    const MORE_BRANDS = [
+      { id: "Opel", label: "Opel", models: ["Astra", "Zafira", "Vectra", "Omega"] },
+      { id: "Peugeot", label: "Peugeot", models: ["308", "408", "Partner", "3008"] },
+      { id: "Renault", label: "Renault", models: ["Logan", "Duster", "Sandero", "Kaptur"] },
+      { id: "Citroen", label: "Citroen", models: ["C4", "Berlingo", "C5"] },
+      { id: "Fiat", label: "Fiat", models: ["Ducato", "Doblo", "500"] },
+      { id: "Alfa Romeo", label: "Alfa Romeo", models: ["Giulia", "Stelvio", "159"] },
+      { id: "Seat", label: "Seat", models: ["Leon", "Ibiza", "Ateca"] },
+      { id: "Infiniti", label: "Infiniti", models: ["QX70", "FX35", "Q50", "QX80"] },
+      { id: "Acura", label: "Acura", models: ["MDX", "RDX", "TLX"] },
+      { id: "Cadillac", label: "Cadillac", models: ["Escalade", "XT5", "CTS"] },
+      { id: "Chrysler", label: "Chrysler", models: ["300C", "Town & Country", "Pacifica"] },
+      { id: "Dodge", label: "Dodge", models: ["Charger", "Durango", "RAM", "Journey"] },
+      { id: "GMC", label: "GMC", models: ["Yukon", "Sierra", "Terrain"] },
+      { id: "Buick", label: "Buick", models: ["Enclave", "Regal", "Encore"] },
+      { id: "Lincoln", label: "Lincoln", models: ["Navigator", "Aviator", "MKZ"] },
+      { id: "Tesla", label: "Tesla", models: ["Model 3", "Model Y", "Model S", "Model X"] },
+      { id: "Rivian", label: "Rivian", models: ["R1T", "R1S"] },
+      { id: "Lucid", label: "Lucid", models: ["Air"] },
+      { id: "Mini", label: "Mini", models: ["Cooper", "Countryman", "Clubman"] },
+      { id: "Jaguar", label: "Jaguar", models: ["XF", "F-Pace", "XE"] },
+      { id: "Bentley", label: "Bentley", models: ["Bentayga", "Continental GT", "Flying Spur"] },
+      { id: "Rolls-Royce", label: "Rolls-Royce", models: ["Ghost", "Cullinan", "Phantom"] },
+      { id: "Maserati", label: "Maserati", models: ["Levante", "Ghibli", "Quattroporte"] },
+      { id: "Ferrari", label: "Ferrari", models: ["Roma", "488", "F8"] },
+      { id: "Lamborghini", label: "Lamborghini", models: ["Urus", "Huracan"] },
+      { id: "Genesis", label: "Genesis", models: ["G80", "GV80", "G70"] },
+      { id: "SsangYong", label: "SsangYong", models: ["Kyron", "Rexton", "Actyon", "Korando"] },
+      { id: "Isuzu", label: "Isuzu", models: ["D-Max", "Trooper", "Elf"] },
+      { id: "Daihatsu", label: "Daihatsu", models: ["Mira", "Terios", "Move"] },
+      { id: "UAZ", label: "УАЗ", models: ["Patriot", "Hunter", "Буханка"] },
+      { id: "GAZ", label: "ГАЗ", models: ["Газель", "Волга", "Соболь"] },
+      { id: "ZAZ", label: "ЗАЗ", models: ["Sens", "Chance", "Lanos"] },
+      { id: "Moskvich", label: "Москвич", models: ["3", "6", "412"] },
+      { id: "Exeed", label: "Exeed", models: ["TXL", "VX", "LX"] },
+      { id: "Jetour", label: "Jetour", models: ["X70", "Dashing", "T2"] },
+      { id: "Tank", label: "Tank", models: ["300", "500"] },
+      { id: "Omoda", label: "Omoda", models: ["C5", "S5"] },
+      { id: "Jaecoo", label: "Jaecoo", models: ["J7", "J8"] },
+      { id: "GAC", label: "GAC", models: ["GS8", "M8", "Aion"] },
+      { id: "BAIC", label: "BAIC", models: ["EU5", "X55", "BJ40"] },
+      { id: "FAW", label: "FAW", models: ["Bestune T77", "B70"] },
+      { id: "JAC", label: "JAC", models: ["J7", "S3", "T8"] },
+      { id: "Lifan", label: "Lifan", models: ["X60", "Solano"] },
+      { id: "Great Wall", label: "Great Wall", models: ["Hover H3", "Hover H5", "Poer"] },
+      { id: "Roewe", label: "Roewe", models: ["Ei5", "i5", "RX5"] },
+      { id: "MG", label: "MG", models: ["ZS", "HS", "5", "4 EV"] },
+      { id: "Smart", label: "Smart", models: ["Fortwo", "Forfour", "#1"] },
+      { id: "Saab", label: "Saab", models: ["9-3", "9-5"] },
+      { id: "Hummer", label: "Hummer", models: ["H2", "H3"] },
+      { id: "Pontiac", label: "Pontiac", models: ["Vibe", "G6"] },
+      { id: "Scion", label: "Scion", models: ["tC", "xB", "xD"] },
+      { id: "Dacia", label: "Dacia", models: ["Logan", "Duster", "Sandero"] },
+      { id: "Lancia", label: "Lancia", models: ["Ypsilon", "Delta"] },
+      { id: "Rover", label: "Rover", models: ["75", "45"] },
+      { id: "Tata", label: "Tata", models: ["Nexon", "Harrier"] },
+      { id: "Mahindra", label: "Mahindra", models: ["Scorpio", "XUV700"] },
+      { id: "Proton", label: "Proton", models: ["Saga", "X70"] },
+      { id: "Perodua", label: "Perodua", models: ["Myvi", "Axia"] },
+      { id: "Nio", label: "Nio", models: ["ES6", "ET5", "ES8"] },
+      { id: "Xpeng", label: "Xpeng", models: ["P7", "G6", "G9"] },
+      { id: "Leapmotor", label: "Leapmotor", models: ["C11", "T03", "C01"] },
+      { id: "Voyah", label: "Voyah", models: ["Free", "Dream"] },
+      { id: "Avatr", label: "Avatr", models: ["11", "12"] },
+      { id: "Denza", label: "Denza", models: ["D9", "N7"] },
+      { id: "Lynk & Co", label: "Lynk & Co", models: ["01", "03", "09"] },
+      { id: "Polestar", label: "Polestar", models: ["2", "3", "4"] },
+      { id: "Cupra", label: "Cupra", models: ["Formentor", "Born"] }
+    ];
+
+    const ALL_BRANDS = [...POPULAR_BRANDS, ...MORE_BRANDS];
 
     const SEARCH_ALIASES = [
       [/тайота|тойота|tayota|тоёта|toyta/g, "toyota"],
@@ -721,7 +892,17 @@
       [/субару|subar/g, "subaru"],
       [/мерседес|мерс|mers|mercedes/g, "mercedes-benz"],
       [/бмв|биммер|bmv/g, "bmw"],
+      [/ауди|audi/g, "audi"],
+      [/фольксваген|вольксваген|пассат|гольф|vw/g, "volkswagen"],
+      [/хендай|хюндай|hyundai/g, "hyundai"],
+      [/киа|kia/g, "kia"],
+      [/митсубиси|мицубиси|mitsubishi/g, "mitsubishi"],
+      [/дэу|деу|матиз|нексия|daewoo/g, "daewoo"],
+      [/равон|ravon/g, "ravon"],
+      [/лада|ваз|приора|гранта|веста|lada/g, "lada"],
       [/бид|буд|byd/g, "byd"],
+      [/лисян|lixiang|li auto/g, "li auto"],
+      [/зикр|zeekr/g, "zeekr"],
       [/камри|camry/g, "camry"],
       [/приус|prius/g, "prius"],
       [/рав4|rav4/g, "rav4"],
@@ -758,8 +939,8 @@
       "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=900&q=80"
     ];
 
-    const seedAds = Array.from({ length: 48 }, (_, i) => {
-      const bObj = BRANDS[i % BRANDS.length];
+    const seedAds = Array.from({ length: 68 }, (_, i) => {
+      const bObj = ALL_BRANDS[i % POPULAR_BRANDS.length];
       const b = bObj.id;
       const model = bObj.models[i % bObj.models.length];
       const city = CITIES[i % CITIES.length];
@@ -767,7 +948,7 @@
       const mode = modes[i % modes.length];
       const year = 1994 + (i * 3) % 32;
       const hasLpg = mode === "lpg-gas" || i % 3 === 0;
-      const priceUsd = 4200 + i * 650;
+      const priceUsd = 4200 + i * 520;
       return {
         id: 1001 + i, brand: b, model, title: `${b} ${model} ${year}`,
         price: priceUsd, priceUsd, priceKgs: Math.round(priceUsd * USD_TO_KGS),
@@ -776,7 +957,7 @@
         gearbox: i % 2 === 0 ? "Автомат" : "Механика",
         fuel: mode === "ev-hybrid" ? "Гибрид/EV" : (mode === "lpg-gas" ? "Газ-бензин" : "Бензин"),
         customs: i % 5 === 0 ? "Не растаможен" : "Растаможен",
-        city: city.name, lat: city.lat, lng: city.lng, mileage: 45000 + i * 7300,
+        city: city.name, lat: city.lat, lng: city.lng, mileage: 45000 + i * 6800,
         engine: (1.6 + (i % 5) * 0.4).toFixed(1), condition: i % 4 === 0 ? "Отличное" : "Хорошее",
         bodyType: BODY_TYPES[i % BODY_TYPES.length], color: COLORS[i % COLORS.length],
         owners: 1 + (i % 4), lpg: hasLpg ? "Установлен (метан/пропан)" : "Нет",
@@ -817,7 +998,10 @@
     let currentTab = "tabHome";
     let draftPhotos = [];
 
-    let selectedMode = "all", selectedBrand = "all", feedMode = "all", searchQuery = "";
+    let selectedBrand = "all";
+    let brandsOpen = false;
+    let showMoreBrands = false;
+    let feedMode = "all", searchQuery = "";
     let filterCurrency = "USD", minPriceUsd = null, maxPriceUsd = null, shownLimit = 18, currentPool = [];
     let activeDetailId = null, activePhotoIdx = 0, infoOpen = true, moreOpen = false;
     let lbPhotos = [], lbIdx = 0, lbScale = 1;
@@ -898,14 +1082,66 @@
         btn.onclick = () => { draftPhotos.splice(Number(btn.dataset.delPhoto), 1); renderPostPhotoPreview(); };
       });
     }
+
+    function updateBrandHeader() {
+      const toggleBtn = document.getElementById("btnToggleBrands");
+      const arrow = document.getElementById("brandToggleArrow");
+      const drawer = document.getElementById("brandPills");
+      const badge = document.getElementById("selectedBrandBadge");
+      const badgeText = document.getElementById("selectedBrandText");
+      toggleBtn.classList.toggle("closed", !brandsOpen);
+      arrow.textContent = brandsOpen ? "▴" : "▾";
+      drawer.classList.toggle("collapsed", !brandsOpen);
+      if (selectedBrand !== "all") {
+        const found = ALL_BRANDS.find(b => b.id === selectedBrand);
+        badge.style.display = "inline-flex";
+        badgeText.textContent = found ? found.label : selectedBrand;
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
     function renderBrandPills() {
       const box = document.getElementById("brandPills");
-      box.innerHTML = `<button class="pill pill-lead ${selectedBrand === "all" ? "active" : ""}" data-brand="all">Все марки</button>` +
-        BRANDS.map(b => `<button class="pill ${selectedBrand === b.id ? "active" : ""}" data-brand="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`).join("");
+      const list = showMoreBrands ? ALL_BRANDS : POPULAR_BRANDS;
+      const itemsHtml = list.map(b =>
+        `<button class="pill ${selectedBrand === b.id ? "active" : ""}" data-brand="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`
+      ).join("");
+      const moreBtnHtml = `<button class="pill pill-more" id="btnMoreBrands" type="button">${showMoreBrands ? "Скрыть ▴" : "Ещё ▾"}</button>`;
+      box.innerHTML = itemsHtml + moreBtnHtml;
+
       box.querySelectorAll("[data-brand]").forEach(btn => {
-        btn.onclick = () => { selectedBrand = btn.dataset.brand; shownLimit = 18; renderBrandPills(); renderFeed(); };
+        btn.onclick = () => {
+          const clicked = btn.dataset.brand;
+          selectedBrand = (selectedBrand === clicked) ? "all" : clicked;
+          shownLimit = 18;
+          renderBrandPills();
+          updateBrandHeader();
+          renderFeed();
+        };
       });
+
+      const moreBtn = document.getElementById("btnMoreBrands");
+      if (moreBtn) {
+        moreBtn.onclick = () => {
+          showMoreBrands = !showMoreBrands;
+          renderBrandPills();
+        };
+      }
+      updateBrandHeader();
     }
+
+    document.getElementById("btnToggleBrands").onclick = () => {
+      brandsOpen = !brandsOpen;
+      updateBrandHeader();
+    };
+    document.getElementById("btnClearBrand").onclick = () => {
+      selectedBrand = "all";
+      shownLimit = 18;
+      renderBrandPills();
+      renderFeed();
+    };
+
     function cardHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
       const favMark = favs.has(Number(a.id)) ? "💚" : "🤍";
@@ -951,7 +1187,6 @@
     function renderFeed() {
       const qNorm = normalizeSearchText(searchQuery);
       currentPool = allItems().filter(a => {
-        if (selectedMode !== "all" && a.mode !== selectedMode) return false;
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
         if (feedMode === "mine" && !a.mine) return false;
         const price = Number(a.priceUsd ?? a.price ?? 0);
@@ -1218,7 +1453,6 @@
     };
     document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const inp = document.getElementById("chatInput"); sendChatMessage(inp.value); inp.value = ""; inp.focus(); };
 
-    document.querySelectorAll("#modePills [data-mode]").forEach(p => p.onclick = () => { selectedMode = p.dataset.mode; shownLimit = 18; document.querySelectorAll("#modePills [data-mode]").forEach(x => x.classList.toggle("active", x === p)); renderFeed(); });
     document.querySelectorAll("[data-feed]").forEach(p => p.onclick = () => { feedMode = p.dataset.feed; shownLimit = 18; document.querySelectorAll("[data-feed]").forEach(x => x.classList.toggle("active", x === p)); renderFeed(); });
 
     const priceMinInput = document.getElementById("priceMinInput");
@@ -1261,10 +1495,10 @@
     });
     clearBtn.onclick = () => { searchInput.value = ""; searchQuery = ""; clearBtn.classList.remove("show"); suggestBox.classList.remove("open"); renderFeed(); };
     document.getElementById("btnResetFilters").onclick = () => {
-      selectedMode = "all"; selectedBrand = "all"; feedMode = "all"; searchQuery = ""; searchInput.value = "";
+      selectedBrand = "all"; brandsOpen = false; showMoreBrands = false; feedMode = "all"; searchQuery = ""; searchInput.value = "";
       filterCurrency = "USD"; minPriceUsd = null; maxPriceUsd = null; priceMinInput.value = ""; priceMaxInput.value = "";
       updateCurrencyLabels(); clearBtn.classList.remove("show"); shownLimit = 18;
-      document.querySelectorAll("#modePills [data-mode]").forEach((x, i) => x.classList.toggle("active", i === 0));
+      document.querySelectorAll("[data-feed]").forEach((x, i) => x.classList.toggle("active", i === 0));
       renderBrandPills(); renderFeed();
     };
     document.getElementById("btnLoadMore").onclick = () => { shownLimit += 18; renderFeed(); };

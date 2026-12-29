@@ -194,6 +194,8 @@
       width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px;
       font-size: 14px; background: #fff; color: var(--text);
     }
+    .price-input-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .price-input-row select { width: auto; min-width: 112px; font-weight: 700; }
     .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
 
@@ -381,7 +383,17 @@
         <div class="form-grid-2">
           <div class="field"><label>Марка</label><input name="brand" required value="Toyota" /></div>
           <div class="field"><label>Модель</label><input name="model" required value="Camry" /></div>
-          <div class="field"><label>Цена ($)</label><input name="price" type="number" required value="18500" /></div>
+
+          <div class="field">
+            <label id="postPriceLabel">Цена ($)</label>
+            <div class="price-input-row">
+              <input name="price" id="postPriceInput" type="number" min="0" required value="18500" />
+              <select name="priceCurrency" id="postPriceCurrency" aria-label="Валюта">
+                <option value="USD" selected>$ (USD)</option>
+                <option value="KGS">сом (KGS)</option>
+              </select>
+            </div>
+          </div>
 
           <div class="field">
             <label>Год (чыккан жылы)</label>
@@ -445,17 +457,38 @@
           </div>
 
           <div class="field">
-            <label>Цвет</label>
+            <label>Цвет (баардык түстөр)</label>
             <select name="color">
-              <option value="Белый" selected>Белый</option>
-              <option value="Белый перламутр">Белый перламутр</option>
-              <option value="Чёрный">Чёрный</option>
-              <option value="Серебристый">Серебристый</option>
-              <option value="Серый">Серый</option>
-              <option value="Синий">Синий</option>
-              <option value="Красный">Красный</option>
-              <option value="Коричневый">Коричневый</option>
-              <option value="Зелёный">Зелёный</option>
+              <option value="Белый" selected>Ак (Белый)</option>
+              <option value="Белый перламутр">Ак перламутр (Белый перламутр)</option>
+              <option value="Слоновая кость">Пил сөөгү / Слоновая кость</option>
+              <option value="Чёрный">Кара (Чёрный)</option>
+              <option value="Чёрный металлик">Кара металлик</option>
+              <option value="Серебристый">Күмүш (Серебристый)</option>
+              <option value="Серый">Боз (Серый)</option>
+              <option value="Графитовый">Графит (Мокрый асфальт)</option>
+              <option value="Синий">Көк (Синий)</option>
+              <option value="Тёмно-синий">Кочкул көк (Тёмно-синий)</option>
+              <option value="Голубой">Асман көк (Голубой)</option>
+              <option value="Бирюзовый">Бирюза (Бирюзовый)</option>
+              <option value="Красный">Кызыл (Красный)</option>
+              <option value="Бордовый">Кочкул кызыл / Бордовый</option>
+              <option value="Вишнёвый">Алча өңдүү (Вишнёвый)</option>
+              <option value="Коричневый">Күрөң (Коричневый)</option>
+              <option value="Шоколадный">Шоколад (Коричневый металлик)</option>
+              <option value="Бежевый">Беж (Бежевый)</option>
+              <option value="Песочный">Кум өңдүү (Песочный)</option>
+              <option value="Золотистый">Алтын (Золотистый)</option>
+              <option value="Жёлтый">Сары (Жёлтый)</option>
+              <option value="Оранжевый">Саргылт / Оранжевый</option>
+              <option value="Зелёный">Жашыл (Зелёный)</option>
+              <option value="Тёмно-зелёный">Кочкул жашыл</option>
+              <option value="Хаки">Хаки (Оливковый)</option>
+              <option value="Фиолетовый">Күлгүн / Фиолетовый</option>
+              <option value="Сиреневый">Сирень өңдүү</option>
+              <option value="Розовый">Кызгылт (Розовый)</option>
+              <option value="Бронзовый">Бронза (Бронзовый)</option>
+              <option value="Металлик">Металл / Хром</option>
             </select>
           </div>
 
@@ -677,8 +710,10 @@
       const mode = modes[i % modes.length];
       const year = 1994 + (i * 3) % 32;
       const hasLpg = mode === "lpg-gas" || i % 3 === 0;
+      const priceUsd = 4200 + i * 650;
       return {
-        id: 1001 + i, brand: b, model, title: `${b} ${model} ${year}`, price: 4200 + i * 650,
+        id: 1001 + i, brand: b, model, title: `${b} ${model} ${year}`,
+        price: priceUsd, priceUsd, priceKgs: Math.round(priceUsd * USD_TO_KGS),
         currency: "$", year, steering: i % 4 === 0 ? "Правый" : "Левый",
         drive: i % 3 === 0 ? "4WD" : (i % 7 === 0 ? "RWD" : "FWD"),
         gearbox: i % 2 === 0 ? "Автомат" : "Механика",
@@ -708,6 +743,15 @@
     }
     fillYearSelect();
 
+    const postPriceCurrency = document.getElementById("postPriceCurrency");
+    const postPriceLabel = document.getElementById("postPriceLabel");
+    function syncPostPriceLabel() {
+      if (!postPriceCurrency || !postPriceLabel) return;
+      postPriceLabel.textContent = postPriceCurrency.value === "KGS" ? "Цена (сом / KGS)" : "Цена ($ / USD)";
+    }
+    postPriceCurrency.addEventListener("change", syncPostPriceLabel);
+    syncPostPriceLabel();
+
     let userAds = JSON.parse(localStorage.getItem("ska_user_ads") || "[]");
     let favs = new Set(JSON.parse(localStorage.getItem("ska_favs") || "[]").map(Number));
     let chatHistory = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
@@ -726,9 +770,16 @@
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function cleanPhone(p) { return String(p || "996555000000").replace(/\D/g, ""); }
     function usdToKgs(usd) { return Math.round(Number(usd || 0) * USD_TO_KGS); }
-    function formatPricePair(priceUsd, compact = false) {
-      const usd = Number(priceUsd || 0);
-      return { usdText: `${usd.toLocaleString("ru-RU")} $`, kgsText: `${compact ? "≈ " : ""}${usdToKgs(usd).toLocaleString("ru-RU")} сом` };
+    function formatPricePair(aOrUsd, compact = false) {
+      const isObj = typeof aOrUsd === "object" && aOrUsd !== null;
+      const usd = isObj ? Number(aOrUsd.priceUsd ?? aOrUsd.price ?? 0) : Number(aOrUsd || 0);
+      const kgs = isObj && aOrUsd.priceKgs ? Number(aOrUsd.priceKgs) : usdToKgs(usd);
+      const primaryIsKgs = isObj && aOrUsd.currency === "сом";
+      return {
+        usdText: `${usd.toLocaleString("ru-RU")} $`,
+        kgsText: `${compact ? "≈ " : ""}${kgs.toLocaleString("ru-RU")} сом`,
+        primaryIsKgs
+      };
     }
     function allItems() { return [...userAds, ...seedAds]; }
     function findItem(id) { return allItems().find(x => Number(x.id) === Number(id)); }
@@ -801,7 +852,7 @@
     function cardHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
       const favMark = favs.has(Number(a.id)) ? "💚" : "🤍";
-      const { usdText, kgsText } = formatPricePair(a.price, true);
+      const { usdText, kgsText, primaryIsKgs } = formatPricePair(a, true);
       const actions = a.mine
         ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button><button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`
         : `<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button><button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>`;
@@ -813,7 +864,10 @@
           </div>
           <div class="card-body">
             <div class="title" data-open="${a.id}" style="cursor:pointer;">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
-            <div class="price-block"><div class="price">${usdText}</div><div class="price-kgs">${kgsText}</div></div>
+            <div class="price-block">
+              <div class="price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div>
+              <div class="price-kgs">${primaryIsKgs ? `≈ ${usdText}` : kgsText}</div>
+            </div>
             <div class="meta">${escapeHtml(a.year)} г. • ${escapeHtml(a.bodyType || "")} • ${escapeHtml(a.city)}</div>
             <div class="card-actions">${actions}</div>
           </div>
@@ -822,7 +876,7 @@
     }
     function favTileHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
-      const { usdText } = formatPricePair(a.price, true);
+      const { usdText, kgsText, primaryIsKgs } = formatPricePair(a, true);
       return `
         <div class="fav-tile" data-open="${a.id}">
           <div class="fav-thumb">
@@ -831,7 +885,7 @@
           </div>
           <div class="fav-body">
             <div class="fav-title">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
-            <div class="fav-price">${usdText}</div>
+            <div class="fav-price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div>
             <div class="fav-sub">${escapeHtml(a.year || "")} • ${escapeHtml(a.color || "")}</div>
           </div>
         </div>
@@ -843,7 +897,7 @@
         if (selectedMode !== "all" && a.mode !== selectedMode) return false;
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
         if (feedMode === "mine" && !a.mine) return false;
-        const price = Number(a.price || 0);
+        const price = Number(a.priceUsd ?? a.price ?? 0);
         if (minPriceUsd !== null && price < minPriceUsd) return false;
         if (maxPriceUsd !== null && price > maxPriceUsd) return false;
         return matchesSearch(a, qNorm);
@@ -889,7 +943,7 @@
       if (activePhotoIdx < 0 || activePhotoIdx >= photos.length) activePhotoIdx = 0;
       const phone = cleanPhone(a.sellerPhone); const lat = a.lat ?? 42.8746; const lng = a.lng ?? 74.5698;
       const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-      const { usdText, kgsText } = formatPricePair(a.price, true);
+      const { usdText, kgsText, primaryIsKgs } = formatPricePair(a, true);
       const rawEngine = String(a.engine || "-");
       const engineLabel = (rawEngine === "EV" || rawEngine === "Гибрид" || rawEngine.includes("л"))
         ? escapeHtml(rawEngine)
@@ -897,7 +951,13 @@
 
       modal.innerHTML = `
         <div class="detail-top">
-          <div><h3>${escapeHtml(a.title || `${a.brand} ${a.model}`)}</h3><div class="price-block"><div class="price">${usdText}</div><div class="price-kgs">${kgsText}</div></div></div>
+          <div>
+            <h3>${escapeHtml(a.title || `${a.brand} ${a.model}`)}</h3>
+            <div class="price-block">
+              <div class="price">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</div>
+              <div class="price-kgs">${primaryIsKgs ? `≈ ${usdText}` : kgsText}</div>
+            </div>
+          </div>
           <div class="detail-toolbar">
             <button class="btn sm ${infoOpen ? "primary" : ""}" id="btnInfo" type="button">Инфо</button>
             <button class="btn sm ${moreOpen ? "primary" : ""}" id="btnMore" type="button">Ещё</button>
@@ -1021,24 +1081,34 @@
 
     function setChatCarFromItem(a) {
       if (!a) return;
-      chatCar = { id: a.id, title: a.title || `${a.brand || ""} ${a.model || ""}`.trim(), year: a.year || "", color: a.color || "", city: a.city || "", price: Number(a.price || 0), photo: (a.photos && a.photos[0]) || PLACEHOLDER_IMG };
+      chatCar = {
+        id: a.id, title: a.title || `${a.brand || ""} ${a.model || ""}`.trim(),
+        year: a.year || "", color: a.color || "", city: a.city || "",
+        price: Number(a.priceUsd ?? a.price ?? 0),
+        priceUsd: Number(a.priceUsd ?? a.price ?? 0),
+        priceKgs: Number(a.priceKgs ?? usdToKgs(a.price ?? 0)),
+        currency: a.currency || "$",
+        photo: (a.photos && a.photos[0]) || PLACEHOLDER_IMG
+      };
       saveChatCar();
     }
     function renderChatCarBanner() {
       const banner = document.getElementById("chatCarBanner"); if (!banner) return;
       if (!chatCar && allItems()[0]) {
-        const a = allItems()[0];
-        chatCar = { id: a.id, title: a.title, year: a.year, color: a.color, city: a.city, price: a.price, photo: (a.photos && a.photos[0]) || PLACEHOLDER_IMG };
+        setChatCarFromItem(allItems()[0]);
       }
       if (!chatCar) { banner.style.display = "none"; return; }
       banner.style.display = "flex";
-      const { usdText, kgsText } = formatPricePair(chatCar.price, true);
+      const { usdText, kgsText, primaryIsKgs } = formatPricePair(chatCar, true);
       banner.innerHTML = `
         <img src="${escapeHtml(chatCar.photo || PLACEHOLDER_IMG)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
         <div class="chat-car-info">
           <div class="chat-car-title">${escapeHtml(chatCar.title)}</div>
           <div class="chat-car-sub">${escapeHtml(chatCar.year || "-")} г. • Цвет: ${escapeHtml(chatCar.color || "-")}${chatCar.city ? ` • ${escapeHtml(chatCar.city)}` : ""}</div>
-          <div class="chat-car-prices"><span class="chat-car-usd">${usdText}</span><span class="chat-car-kgs">${kgsText}</span></div>
+          <div class="chat-car-prices">
+            <span class="chat-car-usd">${primaryIsKgs ? kgsText.replace(/^≈\s*/, "") : usdText}</span>
+            <span class="chat-car-kgs">${primaryIsKgs ? `≈ ${usdText}` : kgsText}</span>
+          </div>
         </div>
       `;
       banner.onclick = () => { if (chatCar && chatCar.id) openDetail(chatCar.id); };
@@ -1129,7 +1199,7 @@
       const qNorm = normalizeSearchText(searchQuery);
       if (!qNorm) { suggestBox.classList.remove("open"); renderFeed(); return; }
       const matches = allItems().filter(a => matchesSearch(a, qNorm)).slice(0, 6);
-      suggestBox.innerHTML = matches.map(m => `<div class="suggest-item" data-id="${m.id}"><span>${escapeHtml(m.title)}</span><b>$${Number(m.price).toLocaleString("ru-RU")}</b></div>`).join("");
+      suggestBox.innerHTML = matches.map(m => `<div class="suggest-item" data-id="${m.id}"><span>${escapeHtml(m.title)}</span><b>$${Number(m.priceUsd ?? m.price ?? 0).toLocaleString("ru-RU")}</b></div>`).join("");
       suggestBox.classList.toggle("open", matches.length > 0);
       suggestBox.querySelectorAll("[data-id]").forEach(el => el.onclick = () => { suggestBox.classList.remove("open"); openDetail(el.dataset.id); });
       renderFeed();
@@ -1162,12 +1232,17 @@
       const brand = fd.get("brand") || "Toyota";
       const model = fd.get("model") || "Custom";
       const year = Number(fd.get("year") || 2022);
+      const rawPrice = Math.max(0, Number(fd.get("price") || 0));
+      const currCode = fd.get("priceCurrency") === "KGS" ? "KGS" : "USD";
+      const priceUsd = currCode === "KGS" ? Math.round(rawPrice / USD_TO_KGS) : rawPrice;
+      const priceKgs = currCode === "KGS" ? rawPrice : Math.round(rawPrice * USD_TO_KGS);
       const fuel = fd.get("fuel") || "Бензин";
       const mode = fuel.includes("Гибрид") || fuel.includes("Электро") ? "ev-hybrid"
         : (fuel.includes("Газ") ? "lpg-gas" : "cars");
       userAds.unshift({
-        id: Date.now(), brand, model, title: `${brand} ${model} ${year}`, price: Number(fd.get("price") || 0),
-        currency: "$", year, steering: fd.get("steering") || "Левый", drive: fd.get("drive") || "FWD",
+        id: Date.now(), brand, model, title: `${brand} ${model} ${year}`,
+        price: priceUsd, priceUsd, priceKgs, currency: currCode === "KGS" ? "сом" : "$",
+        year, steering: fd.get("steering") || "Левый", drive: fd.get("drive") || "FWD",
         gearbox: fd.get("gearbox") || "Автомат", fuel, customs: "Растаможен",
         city: fd.get("city") || "Бишкек", lat: 42.8746, lng: 74.5698,
         mileage: Number(fd.get("mileage") || 0), engine: fd.get("engine") || "2.0",
@@ -1178,7 +1253,7 @@
         features: fd.get("features") || "-", mode, sellerPhone: fd.get("sellerPhone") || "996555000111",
         mine: true, desc: fd.get("desc"), photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0], PHOTO_POOL[1]]
       });
-      saveState(); draftPhotos = []; renderPostPhotoPreview(); e.target.reset(); fillYearSelect();
+      saveState(); draftPhotos = []; renderPostPhotoPreview(); e.target.reset(); fillYearSelect(); syncPostPriceLabel();
       switchTab("tabCatalog"); renderFeed();
     };
 

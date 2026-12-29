@@ -85,6 +85,22 @@
     }
     .pill.active { background: var(--green); color: #fff; border-color: var(--green); }
 
+    /* Price Range Filter */
+    .price-bar {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 7px 10px; box-shadow: var(--shadow);
+    }
+    .price-field {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--soft); border-radius: 10px; padding: 6px 9px;
+    }
+    .price-field span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .price-field input {
+      width: 100%; border: 0; outline: none; background: transparent;
+      font-size: 13px; color: var(--text); min-width: 0;
+    }
+
     /* Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
     .card {
@@ -255,6 +271,18 @@
       </div>
 
       <div id="brandPills" class="scroll-row"></div>
+
+      <div class="price-bar" aria-label="Фильтр по цене">
+        <label class="price-field">
+          <span>Цена от</span>
+          <input id="priceMinInput" type="number" min="0" step="100" placeholder="0 $" inputmode="numeric" />
+        </label>
+        <label class="price-field">
+          <span>до</span>
+          <input id="priceMaxInput" type="number" min="0" step="100" placeholder="∞ $" inputmode="numeric" />
+        </label>
+        <button id="btnClearPrice" class="btn sm" type="button" title="Тазалоо">✕</button>
+      </div>
     </header>
 
     <section id="tabCatalog" class="section active">
@@ -460,6 +488,8 @@
     let selectedBrand = "all";
     let feedMode = "all";
     let searchQuery = "";
+    let minPrice = null;
+    let maxPrice = null;
     let shownLimit = 18;
     let currentPool = [];
 
@@ -596,6 +626,9 @@
         if (selectedMode !== "all" && a.mode !== selectedMode) return false;
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
         if (feedMode === "mine" && !a.mine) return false;
+        const price = Number(a.price || 0);
+        if (minPrice !== null && price < minPrice) return false;
+        if (maxPrice !== null && price > maxPrice) return false;
         if (!q) return true;
         return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.year} ${a.color || ""} ${a.bodyType || ""} ${a.drive || ""}`.toLowerCase().includes(q);
       });
@@ -607,7 +640,7 @@
       document.getElementById("statShown").textContent = visible.length.toLocaleString("ru-RU");
 
       const box = document.getElementById("listings");
-      box.innerHTML = visible.map(cardHTML).join("") || `<div class="panel">Ничего не найдено.</div>`;
+      box.innerHTML = visible.map(cardHTML).join("") || `<div class="panel">Ничего не найдено по заданным параметрам.</div>`;
       document.getElementById("btnLoadMore").style.display = currentPool.length > shownLimit ? "inline-flex" : "none";
 
       bindCardEvents(box);
@@ -847,6 +880,27 @@
       renderFeed();
     });
 
+    const priceMinInput = document.getElementById("priceMinInput");
+    const priceMaxInput = document.getElementById("priceMaxInput");
+    function syncPriceFilter() {
+      const minVal = priceMinInput.value.trim();
+      const maxVal = priceMaxInput.value.trim();
+      minPrice = minVal === "" ? null : Math.max(0, Number(minVal));
+      maxPrice = maxVal === "" ? null : Math.max(0, Number(maxVal));
+      shownLimit = 18;
+      renderFeed();
+    }
+    priceMinInput.addEventListener("input", syncPriceFilter);
+    priceMaxInput.addEventListener("input", syncPriceFilter);
+    document.getElementById("btnClearPrice").onclick = () => {
+      priceMinInput.value = "";
+      priceMaxInput.value = "";
+      minPrice = null;
+      maxPrice = null;
+      shownLimit = 18;
+      renderFeed();
+    };
+
     const searchInput = document.getElementById("searchInput");
     const clearBtn = document.getElementById("clearSearch");
     const suggestBox = document.getElementById("suggestBox");
@@ -867,6 +921,7 @@
     clearBtn.onclick = () => { searchInput.value = ""; searchQuery = ""; clearBtn.classList.remove("show"); suggestBox.classList.remove("open"); renderFeed(); };
     document.getElementById("btnResetFilters").onclick = () => {
       selectedMode = "all"; selectedBrand = "all"; feedMode = "all"; searchQuery = ""; searchInput.value = "";
+      minPrice = null; maxPrice = null; priceMinInput.value = ""; priceMaxInput.value = "";
       clearBtn.classList.remove("show"); shownLimit = 18;
       document.querySelectorAll("#modePills [data-mode]").forEach((x, i) => x.classList.toggle("active", i === 0));
       renderBrandPills(); renderFeed();

@@ -18,7 +18,6 @@
       --green: #16a34a;
       --green-dark: #15803d;
       --blue: #2563eb;
-      --amber: #d97706;
       --danger: #dc2626;
       --border: #e5e7eb;
       --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
@@ -31,7 +30,7 @@
       color: var(--text);
       padding-bottom: 92px;
     }
-    .app { max-width: 920px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .app { max-width: 940px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
 
     /* Top search & filter bar */
     .topbar {
@@ -74,14 +73,25 @@
       border: 0; background: transparent; color: var(--green);
       font-weight: 700; font-size: 15px; cursor: pointer; padding: 8px 6px;
     }
+
+    /* Cascade Filter Panel */
     .filter-panel {
       display: none; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px; gap: 8px; box-shadow: var(--shadow);
-      grid-template-columns: repeat(4, 1fr);
+      border-radius: 18px; padding: 14px; gap: 12px; box-shadow: var(--shadow);
     }
     .filter-panel.open { display: grid; }
+    .cascade-stack { display: grid; gap: 10px; }
+    .cascade-block {
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+      background: #fafafa; display: grid; gap: 6px;
+    }
+    .cascade-label { font-size: 12px; font-weight: 800; color: var(--green-dark); }
+    .cascade-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
+    .extra-filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .filter-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     input, select, textarea {
-      width: 100%; background: #f9fafb; color: var(--text);
+      width: 100%; background: #ffffff; color: var(--text);
       border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 14px;
     }
 
@@ -93,9 +103,7 @@
     .live-ads.open { display: grid; }
     .live-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .live-head strong { font-size: 14px; color: #14532d; }
-    .live-strip {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
-    }
+    .live-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
     .promo-card {
       border: 1px solid var(--border); border-radius: 14px; padding: 10px;
       background: #f9fafb; display: grid; gap: 6px; cursor: pointer;
@@ -112,10 +120,7 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 14px; box-shadow: var(--shadow);
     }
-    .sec-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px;
-    }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .sec-head h2 { margin: 0; font-size: 18px; }
     .sec-link { font-size: 13px; color: var(--muted); cursor: pointer; border: 0; background: none; }
 
@@ -228,7 +233,7 @@
     .hidden-view { display: none; }
 
     @media (max-width: 720px) {
-      .filter-panel, .listings, .form-grid { grid-template-columns: 1fr; }
+      .cascade-row, .extra-filters, .listings, .form-grid { grid-template-columns: 1fr; }
       .cat-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     }
   </style>
@@ -248,28 +253,74 @@
         <button class="filter-toggle" id="filterToggle" type="button">Фильтр</button>
       </div>
       <datalist id="allBrandsList"></datalist>
+      <datalist id="allModelsList"></datalist>
 
-      <div class="filter-panel" id="filterPanel">
-        <select id="dealFilter">
-          <option value="all">Келишим: Баары</option>
-          <option value="Накталай">Накталай</option>
-          <option value="Под выкуп">Под выкуп</option>
-          <option value="Обмен">Обмен</option>
-        </select>
-        <select id="customsFilter">
-          <option value="all">Растаможка: Баары</option>
-          <option value="Растаможен">Растаможен</option>
-          <option value="Кыргызстанда катталган">Кыргызстанда катталган</option>
-          <option value="Растаможен эмес">Растаможен эмес</option>
-        </select>
-        <select id="conditionFilter">
-          <option value="all">Абалы: Баары</option>
-          <option value="Идеал">Идеал</option>
-          <option value="Жакшы">Жакшы</option>
-          <option value="Орточо">Орточо</option>
-          <option value="Оңдоону талап кылат">Оңдоону талап кылат</option>
-        </select>
-        <input id="maxPrice" type="number" placeholder="Макс баа ($ / сом)" />
+      <div class="filter-panel open" id="filterPanel">
+        <div class="cascade-stack">
+          <!-- 1. Категория -->
+          <div class="cascade-block">
+            <div class="cascade-label">1. Категория (машинанын түрү + поиск)</div>
+            <div class="cascade-row">
+              <input id="catSearchFilter" type="text" placeholder="Категория издөө..." />
+              <select id="catFilter"></select>
+            </div>
+          </div>
+
+          <!-- 2. Марка -->
+          <div class="cascade-block">
+            <div class="cascade-label">2. Марка (дүйнөдөгү бардык унаалар + поиск)</div>
+            <div class="cascade-row">
+              <input id="brandSearchFilter" type="text" placeholder="Марка издөө..." />
+              <select id="brandFilter"></select>
+            </div>
+          </div>
+
+          <!-- 3. Модель -->
+          <div class="cascade-block">
+            <div class="cascade-label">3. Модель (маркага байланышкан бардык моделдер + поиск)</div>
+            <div class="cascade-row">
+              <input id="modelSearchFilter" type="text" placeholder="Модель издөө..." />
+              <select id="modelFilter"></select>
+            </div>
+          </div>
+
+          <!-- 4. Поколение (1950 - 2027) -->
+          <div class="cascade-block">
+            <div class="cascade-label">4. Поколение / Жылдар (1950 — 2027 катары)</div>
+            <div class="cascade-row">
+              <select id="genFilter"></select>
+              <select id="yearFilter"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="extra-filters">
+          <select id="dealFilter">
+            <option value="all">Келишим: Баары</option>
+            <option value="Накталай">Накталай</option>
+            <option value="Под выкуп">Под выкуп</option>
+            <option value="Обмен">Обмен</option>
+          </select>
+          <select id="customsFilter">
+            <option value="all">Растаможка: Баары</option>
+            <option value="Растаможен">Растаможен</option>
+            <option value="Кыргызстанда катталган">Кыргызстанда катталган</option>
+            <option value="Растаможен эмес">Растаможен эмес</option>
+          </select>
+          <select id="conditionFilter">
+            <option value="all">Абалы: Баары</option>
+            <option value="Идеал">Идеал</option>
+            <option value="Жакшы">Жакшы</option>
+            <option value="Орточо">Орточо</option>
+            <option value="Оңдоону талап кылат">Оңдоону талап кылат</option>
+          </select>
+          <input id="maxPrice" type="number" placeholder="Макс баа ($ / сом)" />
+        </div>
+
+        <div class="filter-actions">
+          <span class="meta" id="cascadeSummary">Тандалды: Баары</span>
+          <button class="btn sm" id="clearCascadeBtn" type="button">Фильтрди тазалоо</button>
+        </div>
       </div>
 
       <div class="live-ads" id="liveAdsBox">
@@ -324,7 +375,7 @@
       <div class="banner">
         <div>
           <strong>SKA Market — Транспорт</strong>
-          <span>Дүйнөлүк маркалар, түз чалуу, жазышуу жана под выкуп</span>
+          <span>Категория → Марка → Модель → Поколение (1950–2027)</span>
         </div>
         <button class="btn primary sm" id="bannerPostBtn" type="button">+ Кошуу</button>
       </div>
@@ -352,15 +403,11 @@
         <button class="sec-link" id="resetAdsBtn" type="button">Үлгүнү кайтар</button>
       </div>
       <form id="adForm" class="form-grid">
-        <input name="title" list="allBrandsList" required placeholder="Марка жана модель (мис. Toyota Camry)" />
-        <select name="cat">
-          <option value="cars">Жеңил унаа</option>
-          <option value="ev-hybrid">Электро / Гибрид</option>
-          <option value="lpg-gas">Газ / Бензин</option>
-          <option value="buyout">Под выкуп</option>
-          <option value="commercial">Коммерциялык</option>
-          <option value="parts">Тетиктер</option>
-        </select>
+        <input name="brand" list="allBrandsList" required placeholder="Марка (мис. Toyota)" />
+        <input name="model" list="allModelsList" required placeholder="Модель (мис. Camry)" />
+
+        <select name="cat" id="formCatSelect"></select>
+        <input name="generation" placeholder="Поколение (мис. XV70 / W124)" />
 
         <input name="price" type="number" required placeholder="Баасы (мис. 7200)" />
         <select name="currency">
@@ -368,7 +415,7 @@
           <option value="сом">KGS (сом)</option>
         </select>
 
-        <input name="year" type="number" min="1970" max="2027" required placeholder="Чыгарылган жылы" />
+        <input name="year" type="number" min="1950" max="2027" required placeholder="Чыгарылган жылы (1950–2027)" />
         <input name="color" required placeholder="Түсү (мис. Ак, Күмүш)" />
 
         <input name="engine" required placeholder="Кыймылдаткыч көлөмү (мис. 1.5L)" />
@@ -439,57 +486,165 @@
   </nav>
 
   <script>
-    const CAR_BRANDS = [
-      "Acura","Alfa Romeo","Alpina","Aston Martin","Audi","BAIC","Bentley","BMW","Brilliance","Bugatti",
-      "Buick","BYD","Cadillac","Changan","Chery","Chevrolet","Chrysler","Citroen","Cupra","Dacia",
-      "Daewoo","Daihatsu","Deepal","Dodge","Dongfeng","DS","FAW","Ferrari","Fiat","Fisker",
-      "Ford","Foton","GAC","Geely","Genesis","GMC","Great Wall","Haval","Honda","Hongqi",
-      "Hummer","Hyundai","Infiniti","Isuzu","JAC","Jaguar","Jeep","Jetour","JMC","Kia",
-      "Koenigsegg","Lada","Lamborghini","Lancia","Land Rover","Leapmotor","Lexus","Li Auto","Lincoln","Lotus",
-      "Lynk & Co","Mahindra","Maserati","Maybach","Mazda","McLaren","Mercedes-Benz","MG","Mini","Mitsubishi",
-      "Neta","NIO","Nissan","Opel","Ora","Pagani","Peugeot","Polestar","Pontiac","Porsche",
-      "RAM","Ravon","Renault","Rivian","Roewe","Rolls-Royce","Rover","Saab","Saipa","Seat",
-      "Seres","Skoda","Smart","SsangYong","Subaru","Suzuki","Tata","Tesla","Toyota","UAZ",
-      "Vauxhall","VinFast","Volkswagen","Volvo","Voyah","Wuling","Xpeng","Zeekr","Zotye"
+    const TRANSPORT_CATEGORIES = [
+      { id: "cars", label: "Жеңил унаалар" },
+      { id: "ev-hybrid", label: "Электро / Гибрид" },
+      { id: "lpg-gas", label: "Газ / Бензин" },
+      { id: "buyout", label: "Под выкуп" },
+      { id: "commercial", label: "Коммерциялык транспорт" },
+      { id: "bus", label: "Автобус / Микроавтобус" },
+      { id: "moto", label: "Мотоцикл / Скутер" },
+      { id: "special", label: "Атайын техника" },
+      { id: "parts", label: "Тетиктер / Аксессуар" }
+    ];
+
+    // Дүйнөдөгү бардык маркалар жана аларга байланышкан моделдер + поколениелер
+    const VEHICLE_CATALOG = {
+      "Acura": { cats: ["cars"], models: { "MDX": ["1-поколение (2000–2006)", "2-поколение (2006–2013)", "3-поколение (2013–2020)", "4-поколение (2020–2027)"], "RDX": ["1-поколение (2006–2012)", "2-поколение (2012–2018)", "3-поколение (2018–2027)"], "TLX": ["1-поколение (2014–2020)", "2-поколение (2020–2027)"], "Башка модель": ["1950–2027"] } },
+      "Alfa Romeo": { cats: ["cars"], models: { "Giulia": ["1-поколение (1962–1978)", "952 (2015–2027)"], "Stelvio": ["1-поколение (2016–2027)"], "156": ["1-поколение (1997–2007)"], "Башка модель": ["1950–2027"] } },
+      "Alpina": { cats: ["cars"], models: { "B3": ["1983–2027"], "B5": ["2005–2027"], "XB7": ["2019–2027"], "Башка модель": ["1950–2027"] } },
+      "Aston Martin": { cats: ["cars"], models: { "DB5": ["1963–1965"], "DB9": ["2004–2016"], "DBX": ["2020–2027"], "Vantage": ["2005–2027"], "Башка модель": ["1950–2027"] } },
+      "Audi": { cats: ["cars", "ev-hybrid"], models: { "A4": ["B5 (1994–2001)", "B6 (2000–2006)", "B7 (2004–2008)", "B8 (2007–2016)", "B9 (2015–2024)"], "A6": ["C5 (1997–2004)", "C6 (2004–2011)", "C7 (2011–2018)", "C8 (2018–2027)"], "A8": ["D2 (1994–2002)", "D3 (2002–2010)", "D4 (2009–2017)", "D5 (2017–2027)"], "Q5": ["8R (2008–2017)", "FY (2016–2027)"], "Q7": ["4L (2005–2015)", "4M (2015–2027)"], "Q8": ["1-поколение (2018–2027)"], "e-tron": ["1-поколение (2018–2027)"], "Башка модель": ["1950–2027"] } },
+      "BAIC": { cats: ["cars", "ev-hybrid", "commercial"], models: { "BJ40": ["2013–2027"], "X55": ["2017–2027"], "EU5": ["2018–2027"], "Башка модель": ["1950–2027"] } },
+      "Bentley": { cats: ["cars"], models: { "Continental GT": ["2003–2027"], "Bentayga": ["2015–2027"], "Flying Spur": ["2005–2027"], "Башка модель": ["1950–2027"] } },
+      "BMW": { cats: ["cars", "ev-hybrid", "moto"], models: { "3 серия": ["E21 (1975–1983)", "E30 (1982–1994)", "E36 (1990–2000)", "E46 (1997–2006)", "E90 (2004–2013)", "F30 (2011–2019)", "G20 (2018–2027)"], "5 серия": ["E12 (1972–1981)", "E28 (1981–1988)", "E34 (1987–1996)", "E39 (1995–2004)", "E60 (2003–2010)", "F10 (2009–2017)", "G30 (2016–2023)", "G60 (2023–2027)"], "7 серия": ["E23 (1977–1986)", "E32 (1986–1994)", "E38 (1994–2001)", "E65 (2001–2008)", "F01 (2008–2015)", "G11 (2015–2022)", "G70 (2022–2027)"], "X5": ["E53 (1999–2006)", "E70 (2006–2013)", "F15 (2013–2018)", "G05 (2018–2027)"], "X7": ["G07 (2018–2027)"], "iX": ["1-поколение (2021–2027)"], "Башка модель": ["1950–2027"] } },
+      "Brilliance": { cats: ["cars", "bus"], models: { "V5": ["2011–2020"], "H530": ["2011–2017"], "Башка модель": ["1950–2027"] } },
+      "Bugatti": { cats: ["cars"], models: { "Veyron": ["2005–2015"], "Chiron": ["2016–2024"], "Tourbillon": ["2024–2027"], "Башка модель": ["1950–2027"] } },
+      "Buick": { cats: ["cars"], models: { "Encore": ["2012–2027"], "Envision": ["2014–2027"], "Regal": ["1973–2027"], "Башка модель": ["1950–2027"] } },
+      "BYD": { cats: ["ev-hybrid", "buyout", "bus"], models: { "e2": ["1-поколение (2019–2027)"], "Han": ["1-поколение (2020–2027)"], "Song Plus": ["1-поколение (2020–2027)"], "Seal": ["1-поколение (2022–2027)"], "Seagull": ["1-поколение (2023–2027)"], "Dolphin": ["1-поколение (2021–2027)"], "Башка модель": ["1950–2027"] } },
+      "Cadillac": { cats: ["cars", "ev-hybrid"], models: { "Escalade": ["1-поколение (1998–2000)", "2-поколение (2001–2006)", "3-поколение (2006–2014)", "4-поколение (2014–2020)", "5-поколение (2020–2027)"], "XT5": ["2016–2027"], "Башка модель": ["1950–2027"] } },
+      "Changan": { cats: ["cars", "ev-hybrid", "commercial"], models: { "Uni-K": ["2020–2027"], "Uni-V": ["2022–2027"], "CS75 Plus": ["2019–2027"], "Башка модель": ["1950–2027"] } },
+      "Chery": { cats: ["cars", "ev-hybrid"], models: { "Tiggo 7 Pro": ["2019–2027"], "Tiggo 8 Pro": ["2020–2027"], "Arrizo 8": ["2022–2027"], "Башка модель": ["1950–2027"] } },
+      "Chevrolet": { cats: ["cars", "lpg-gas", "buyout", "commercial"], models: { "Cobalt": ["2011–2027"], "Nexia": ["1995–2016"], "Lacetti / Gentra": ["2002–2027"], "Malibu": ["1964–2027"], "Tahoe": ["1992–2027"], "Captiva": ["2006–2027"], "Damas": ["1991–2027"], "Башка модель": ["1950–2027"] } },
+      "Chrysler": { cats: ["cars"], models: { "300C": ["2004–2023"], "Pacifica": ["2016–2027"], "Башка модель": ["1950–2027"] } },
+      "Citroen": { cats: ["cars", "commercial"], models: { "C4": ["2004–2027"], "Berlingo": ["1996–2027"], "Башка модель": ["1950–2027"] } },
+      "Cupra": { cats: ["cars", "ev-hybrid"], models: { "Formentor": ["2020–2027"], "Born": ["2021–2027"], "Башка модель": ["1950–2027"] } },
+      "Dacia": { cats: ["cars", "lpg-gas"], models: { "Logan": ["2004–2027"], "Duster": ["2010–2027"], "Башка модель": ["1950–2027"] } },
+      "Daewoo": { cats: ["cars", "lpg-gas"], models: { "Matiz": ["1998–2018"], "Nexia": ["1995–2016"], "Espero": ["1990–1999"], "Башка модель": ["1950–2027"] } },
+      "Daihatsu": { cats: ["cars", "commercial"], models: { "Hijet": ["1960–2027"], "Move": ["1995–2027"], "Башка модель": ["1950–2027"] } },
+      "Deepal": { cats: ["ev-hybrid"], models: { "SL03": ["2022–2027"], "S7": ["2023–2027"], "Башка модель": ["1950–2027"] } },
+      "Dodge": { cats: ["cars", "commercial"], models: { "Charger": ["1966–2027"], "Challenger": ["1970–2023"], "Durango": ["1997–2027"], "Башка модель": ["1950–2027"] } },
+      "Dongfeng": { cats: ["ev-hybrid", "buyout", "commercial"], models: { "Box / Nammi": ["2023–2027"], "Aeolus": ["2019–2027"], "Captain": ["2015–2027"], "Башка модель": ["1950–2027"] } },
+      "DS": { cats: ["cars"], models: { "DS 7": ["2017–2027"], "DS 4": ["2021–2027"], "Башка модель": ["1950–2027"] } },
+      "FAW": { cats: ["commercial", "bus", "cars"], models: { "Bestune T77": ["2018–2027"], "J6": ["2007–2027"], "Башка модель": ["1950–2027"] } },
+      "Ferrari": { cats: ["cars"], models: { "F40": ["1987–1992"], "488": ["2015–2020"], "Purosangue": ["2022–2027"], "Башка модель": ["1950–2027"] } },
+      "Fiat": { cats: ["cars", "commercial"], models: { "500": ["1957–1975", "2007–2027"], "Ducato": ["1981–2027"], "Башка модель": ["1950–2027"] } },
+      "Ford": { cats: ["cars", "commercial", "ev-hybrid"], models: { "Focus": ["1998–2025"], "Mondeo": ["1992–2027"], "Mustang": ["1964–2027"], "Transit": ["1965–2027"], "Explorer": ["1990–2027"], "Башка модель": ["1950–2027"] } },
+      "Foton": { cats: ["commercial", "bus"], models: { "Aumark": ["2005–2027"], "View": ["1999–2027"], "Башка модель": ["1950–2027"] } },
+      "GAC": { cats: ["cars", "ev-hybrid"], models: { "GS8": ["2016–2027"], "Aion Y": ["2021–2027"], "Башка модель": ["1950–2027"] } },
+      "Geely": { cats: ["cars", "ev-hybrid"], models: { "Coolray": ["2018–2027"], "Monjaro": ["2021–2027"], "Atlas": ["2016–2027"], "Башка модель": ["1950–2027"] } },
+      "Genesis": { cats: ["cars", "ev-hybrid"], models: { "G70": ["2017–2027"], "G80": ["2016–2027"], "GV80": ["2020–2027"], "Башка модель": ["1950–2027"] } },
+      "GMC": { cats: ["commercial", "cars", "ev-hybrid"], models: { "Yukon": ["1992–2027"], "Sierra": ["1988–2027"], "Hummer EV": ["2022–2027"], "Башка модель": ["1950–2027"] } },
+      "Great Wall": { cats: ["commercial", "cars"], models: { "Wingle": ["2006–2027"], "Poer": ["2019–2027"], "Башка модель": ["1950–2027"] } },
+      "Haval": { cats: ["cars", "ev-hybrid"], models: { "Jolion": ["2020–2027"], "H6": ["2011–2027"], "Dargo": ["2021–2027"], "Башка модель": ["1950–2027"] } },
+      "Honda": { cats: ["cars", "ev-hybrid", "moto"], models: { "Fit / Jazz": ["2001–2027"], "Civic": ["1972–2027"], "Accord": ["1976–2027"], "CR-V": ["1995–2027"], "Stepwgn": ["1996–2027"], "Башка модель": ["1950–2027"] } },
+      "Hongqi": { cats: ["cars", "ev-hybrid"], models: { "H5": ["2017–2027"], "H9": ["2020–2027"], "E-HS9": ["2020–2027"], "Башка модель": ["1950–2027"] } },
+      "Hummer": { cats: ["cars", "commercial"], models: { "H1": ["1992–2006"], "H2": ["2002–2009"], "H3": ["2005–2010"], "Башка модель": ["1950–2027"] } },
+      "Hyundai": { cats: ["cars", "ev-hybrid", "commercial", "bus"], models: { "Solaris / Accent": ["1994–2027"], "Elantra": ["1990–2027"], "Sonata": ["1985–2027"], "Tucson": ["2004–2027"], "Santa Fe": ["2000–2027"], "Porter": ["1977–2027"], "Starex / H-1": ["1997–2027"], "Башка модель": ["1950–2027"] } },
+      "Infiniti": { cats: ["cars"], models: { "FX / QX70": ["2002–2017"], "QX50": ["2013–2027"], "QX80": ["2010–2027"], "Башка модель": ["1950–2027"] } },
+      "Isuzu": { cats: ["commercial", "bus"], models: { "D-Max": ["2002–2027"], "NMR / NPR": ["1984–2027"], "Башка модель": ["1950–2027"] } },
+      "JAC": { cats: ["commercial", "cars", "ev-hybrid"], models: { "JS4": ["2020–2027"], "N-серия": ["2015–2027"], "Башка модель": ["1950–2027"] } },
+      "Jaguar": { cats: ["cars", "ev-hybrid"], models: { "XF": ["2007–2024"], "F-Pace": ["2016–2027"], "Башка модель": ["1950–2027"] } },
+      "Jeep": { cats: ["cars", "ev-hybrid"], models: { "Grand Cherokee": ["1992–2027"], "Wrangler": ["1986–2027"], "Compass": ["2006–2027"], "Башка модель": ["1950–2027"] } },
+      "Jetour": { cats: ["cars", "ev-hybrid"], models: { "X70": ["2018–2027"], "Dashing": ["2022–2027"], "T2": ["2023–2027"], "Башка модель": ["1950–2027"] } },
+      "Kia": { cats: ["cars", "ev-hybrid", "commercial"], models: { "Rio": ["2000–2027"], "K5 / Optima": ["2000–2027"], "Sportage": ["1993–2027"], "Sorento": ["2002–2027"], "Carnival": ["1998–2027"], "Bongo": ["1980–2027"], "Башка модель": ["1950–2027"] } },
+      "Lada": { cats: ["cars", "lpg-gas", "commercial"], models: { "Vesta": ["2015–2027"], "Granta": ["2011–2027"], "Niva / 4x4": ["1977–2027"], "Priora": ["2007–2018"], "2107": ["1982–2012"], "Башка модель": ["1950–2027"] } },
+      "Lamborghini": { cats: ["cars"], models: { "Countach": ["1974–1990"], "Gallardo": ["2003–2013"], "Urus": ["2018–2027"], "Башка модель": ["1950–2027"] } },
+      "Land Rover": { cats: ["cars", "ev-hybrid"], models: { "Range Rover": ["1970–2027"], "Range Rover Sport": ["2005–2027"], "Defender": ["1983–2027"], "Discovery": ["1989–2027"], "Башка модель": ["1950–2027"] } },
+      "Lexus": { cats: ["cars", "ev-hybrid"], models: { "ES": ["1989–2027"], "RX": ["1997–2027"], "GX": ["2002–2027"], "LX": ["1995–2027"], "NX": ["2014–2027"], "Башка модель": ["1950–2027"] } },
+      "Li Auto": { cats: ["ev-hybrid"], models: { "L6": ["2024–2027"], "L7": ["2023–2027"], "L8": ["2022–2027"], "L9": ["2022–2027"], "Башка модель": ["1950–2027"] } },
+      "Mazda": { cats: ["cars"], models: { "Mazda 3": ["2003–2027"], "Mazda 6": ["2002–2025"], "CX-5": ["2011–2027"], "Башка модель": ["1950–2027"] } },
+      "Mercedes-Benz": { cats: ["cars", "commercial", "bus", "ev-hybrid"], models: { "C-класс": ["W202 (1993–2000)", "W203 (2000–2007)", "W204 (2007–2014)", "W205 (2014–2021)", "W206 (2021–2027)"], "E-класс": ["W123 (1976–1986)", "W124 (1984–1996)", "W210 (1995–2003)", "W211 (2002–2009)", "W212 (2009–2016)", "W213 (2016–2023)", "W214 (2023–2027)"], "S-класс": ["W116 (1972–1980)", "W126 (1979–1992)", "W140 (1991–1998)", "W220 (1998–2005)", "W221 (2005–2013)", "W222 (2013–2020)", "W223 (2020–2027)"], "GLE / ML": ["W163 (1997–2005)", "W164 (2005–2011)", "W166 (2011–2019)", "W167 (2018–2027)"], "G-класс": ["W460/W463 (1979–2027)"], "Sprinter": ["1995–2027"], "Vito": ["1996–2027"], "Башка модель": ["1950–2027"] } },
+      "Mitsubishi": { cats: ["cars", "commercial"], models: { "Lancer": ["1973–2027"], "Outlander": ["2001–2027"], "Pajero": ["1981–2027"], "Montero Sport": ["1996–2027"], "Башка модель": ["1950–2027"] } },
+      "Nissan": { cats: ["cars", "ev-hybrid", "commercial"], models: { "Teana": ["2003–2020"], "X-Trail": ["2000–2027"], "Qashqai": ["2006–2027"], "Patrol": ["1951–2027"], "Leaf": ["2010–2027"], "Башка модель": ["1950–2027"] } },
+      "Opel": { cats: ["cars", "commercial"], models: { "Astra": ["1991–2027"], "Vectra": ["1988–2008"], "Zafira": ["1999–2027"], "Башка модель": ["1950–2027"] } },
+      "Peugeot": { cats: ["cars", "commercial"], models: { "308": ["2007–2027"], "508": ["2010–2027"], "Partner": ["1996–2027"], "Башка модель": ["1950–2027"] } },
+      "Porsche": { cats: ["cars", "ev-hybrid"], models: { "911": ["1963–2027"], "Cayenne": ["2002–2027"], "Macan": ["2014–2027"], "Panamera": ["2009–2027"], "Taycan": ["2019–2027"], "Башка модель": ["1950–2027"] } },
+      "Ravon": { cats: ["cars", "lpg-gas", "buyout"], models: { "R2": ["2016–2020"], "R3": ["2016–2020"], "R4": ["2016–2020"], "Gentrae": ["2016–2020"], "Башка модель": ["1950–2027"] } },
+      "Renault": { cats: ["cars", "commercial"], models: { "Logan": ["2004–2027"], "Duster": ["2010–2027"], "Kangoo": ["1997–2027"], "Башка модель": ["1950–2027"] } },
+      "Roewe": { cats: ["ev-hybrid", "cars"], models: { "i5": ["2017–2027"], "RX5": ["2016–2027"], "Башка модель": ["1950–2027"] } },
+      "Rolls-Royce": { cats: ["cars"], models: { "Silver Shadow": ["1965–1980"], "Phantom": ["2003–2027"], "Cullinan": ["2018–2027"], "Башка модель": ["1950–2027"] } },
+      "Skoda": { cats: ["cars"], models: { "Octavia": ["1996–2027"], "Rapid": ["2011–2027"], "Kodiaq": ["2016–2027"], "Башка модель": ["1950–2027"] } },
+      "Subaru": { cats: ["cars"], models: { "Forester": ["1997–2027"], "Outback": ["1994–2027"], "Impreza": ["1992–2027"], "Башка модель": ["1950–2027"] } },
+      "Suzuki": { cats: ["cars", "moto"], models: { "Swift": ["1983–2027"], "SX4": ["2006–2027"], "Jimny": ["1970–2027"], "Башка модель": ["1950–2027"] } },
+      "Tesla": { cats: ["ev-hybrid"], models: { "Model 3": ["2017–2027"], "Model Y": ["2020–2027"], "Model S": ["2012–2027"], "Model X": ["2015–2027"], "Cybertruck": ["2023–2027"], "Башка модель": ["1950–2027"] } },
+      "Toyota": { cats: ["cars", "ev-hybrid", "commercial", "bus"], models: { "Camry": ["XV10 (1991–1996)", "XV20 (1996–2001)", "XV30 (2001–2006)", "XV40 (2006–2011)", "XV50 (2011–2017)", "XV70 (2017–2024)", "XV80 (2024–2027)"], "Corolla": ["1966–2027"], "RAV4": ["1994–2027"], "Land Cruiser": ["1951–2027"], "Land Cruiser Prado": ["1987–2027"], "Prius": ["1997–2027"], "Alphard": ["2002–2027"], "HiAce": ["1967–2027"], "Башка модель": ["1950–2027"] } },
+      "UAZ": { cats: ["commercial", "cars", "special"], models: { "Patriot": ["2005–2027"], "Hunter": ["2003–2027"], "Буханка (452)": ["1965–2027"], "Башка модель": ["1950–2027"] } },
+      "Volkswagen": { cats: ["cars", "ev-hybrid", "commercial", "bus"], models: { "Golf": ["Mk1–Mk8 (1974–2027)"], "Passat": ["B1–B9 (1973–2027)"], "Polo": ["1975–2027"], "Tiguan": ["2007–2027"], "Touareg": ["2002–2027"], "Transporter / Caravelle": ["1950–2027"], "ID.4 / ID.6": ["2020–2027"], "Башка модель": ["1950–2027"] } },
+      "Volvo": { cats: ["cars", "ev-hybrid", "commercial"], models: { "XC60": ["2008–2027"], "XC90": ["2002–2027"], "S60": ["2000–2027"], "FH": ["1993–2027"], "Башка модель": ["1950–2027"] } },
+      "Zeekr": { cats: ["ev-hybrid"], models: { "001": ["2021–2027"], "007": ["2023–2027"], "X": ["2023–2027"], "009": ["2022–2027"], "Башка модель": ["1950–2027"] } }
+    };
+
+    // Кошумча маркалар (эч бир марка тизмеден унутулбашы үчүн)
+    const EXTRA_BRANDS = [
+      "Aston Martin","Buick","Cupra","DS","Fisker","Hongqi","Infiniti","Jaguar","Jetour","JMC",
+      "Koenigsegg","Lancia","Leapmotor","Lincoln","Lotus","Lynk & Co","Mahindra","Maserati","Maybach",
+      "McLaren","MG","Mini","Neta","NIO","Ora","Pagani","Polestar","Pontiac","RAM","Rivian","Rover",
+      "Saab","Saipa","Seat","Seres","Smart","SsangYong","Tata","Vauxhall","VinFast","Voyah","Wuling",
+      "Xpeng","Zotye"
+    ];
+    EXTRA_BRANDS.forEach(b => {
+      if (!VEHICLE_CATALOG[b]) {
+        VEHICLE_CATALOG[b] = { cats: ["cars", "ev-hybrid"], models: { "Негизги модель": ["1950–2027"], "Башка модель": ["1950–2027"] } };
+      }
+    });
+
+    const ALL_BRAND_NAMES = Object.keys(VEHICLE_CATALOG).sort((a, b) => a.localeCompare(b));
+    const ALL_MODEL_NAMES = [...new Set(ALL_BRAND_NAMES.flatMap(b => Object.keys(VEHICLE_CATALOG[b].models)))];
+
+    // 1950 - 2027 жылдар катары
+    const YEARS_1950_2027 = [];
+    for (let y = 2027; y >= 1950; y--) YEARS_1950_2027.push(y);
+
+    // Поколение диапазону (1950 - 2027)
+    const GEN_BANDS_1950_2027 = [
+      "2020–2027 (Акыркы поколение)",
+      "2010–2019",
+      "2000–2009",
+      "1990–1999",
+      "1980–1989",
+      "1970–1979",
+      "1960–1969",
+      "1950–1959"
     ];
 
     const FALLBACK_WA = "996000000000";
-    const ADS_KEY = "ska_transport_ads_v1";
-    const FAV_KEY = "ska_transport_favs_v1";
+    const ADS_KEY = "ska_transport_ads_v2";
+    const FAV_KEY = "ska_transport_favs_v2";
     const PLACEHOLDER_IMG = "icon-192.png";
 
     const DEFAULT_ADS = [
       {
-        id: 1, title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$",
+        id: 1, brand: "Ravon", model: "R3", generation: "1-поколение (2016–2020)",
+        title: "Ravon R3 (ГБО + Бензин)", cat: "lpg-gas", price: 6800, currency: "$",
         year: 2019, color: "Ак", engine: "1.5L", condition: "Жакшы", customs: "Кыргызстанда катталган",
         deal: "Накталай", sellerPhone: "996700000000", city: "Бишкек",
         photo: "icon-192.png", video: "", desc: "Үнөмдүү абалда, документтери таза."
       },
       {
-        id: 2, title: "BYD e2 Электромобиль", cat: "ev-hybrid", price: 11200, currency: "$",
+        id: 2, brand: "BYD", model: "e2", generation: "1-поколение (2019–2027)",
+        title: "BYD e2 Электромобиль", cat: "ev-hybrid", price: 11200, currency: "$",
         year: 2023, color: "Күмүш", engine: "EV", condition: "Идеал", customs: "Растаможен",
         deal: "Под выкуп", sellerPhone: "996700000000", city: "Бишкек",
         photo: "icon-192.png", video: "", desc: "Шаардык жүрүшкө ыңгайлуу."
       },
       {
-        id: 3, title: "Mercedes-Benz W124", cat: "cars", price: 4500, currency: "$",
+        id: 3, brand: "Mercedes-Benz", model: "E-класс", generation: "W124 (1984–1996)",
+        title: "Mercedes-Benz W124", cat: "cars", price: 4500, currency: "$",
         year: 1989, color: "Кара", engine: "2.0L", condition: "Жакшы", customs: "Растаможен",
         deal: "Обмен", sellerPhone: "996700000000", city: "Чүй / Бишкек",
         photo: "icon-192.png", video: "", desc: "Узак жолго чыдамдуу."
       },
       {
-        id: 4, title: "Toyota Camry 70", cat: "cars", price: 21500, currency: "$",
+        id: 4, brand: "Toyota", model: "Camry", generation: "XV70 (2017–2024)",
+        title: "Toyota Camry 70", cat: "cars", price: 21500, currency: "$",
         year: 2020, color: "Кара", engine: "2.5L", condition: "Идеал", customs: "Растаможен",
         deal: "Накталай", sellerPhone: "996700000000", city: "Бишкек",
         photo: "icon-192.png", video: "", desc: "Таза салон, жүрүшү жумшак."
       }
     ];
 
-    const CAT_LABELS = {
-      cars: "Жеңил унаа", "ev-hybrid": "Электро/Гибрид", "lpg-gas": "Газ/Бензин",
-      buyout: "Под выкуп", commercial: "Коммерция", parts: "Тетиктер"
-    };
-
+    const CAT_MAP = Object.fromEntries(TRANSPORT_CATEGORIES.map(c => [c.id, c.label]));
     const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const cleanPhone = p => String(p || "").replace(/\D/g, "") || FALLBACK_WA;
 
@@ -508,15 +663,21 @@
       });
     }
 
-    // Fill datalist with all world brands
-    const datalist = document.getElementById("allBrandsList");
-    datalist.innerHTML = CAR_BRANDS.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
+    // Datalists
+    document.getElementById("allBrandsList").innerHTML = ALL_BRAND_NAMES.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
+    document.getElementById("allModelsList").innerHTML = ALL_MODEL_NAMES.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
+    document.getElementById("formCatSelect").innerHTML = TRANSPORT_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
 
-    let ads = loadJson(ADS_KEY, [...DEFAULT_ADS]);
-    let favs = new Set(loadJson(FAV_KEY, []));
-    let activeCat = "all";
-    let feedMode = "recommended";
-    const openChats = new Set();
+    // Elements
+    const catSearchEl = document.getElementById("catSearchFilter");
+    const catSelEl = document.getElementById("catFilter");
+    const brandSearchEl = document.getElementById("brandSearchFilter");
+    const brandSelEl = document.getElementById("brandFilter");
+    const modelSearchEl = document.getElementById("modelSearchFilter");
+    const modelSelEl = document.getElementById("modelFilter");
+    const genSelEl = document.getElementById("genFilter");
+    const yearSelEl = document.getElementById("yearFilter");
+    const summaryEl = document.getElementById("cascadeSummary");
 
     const listingsEl = document.getElementById("listings");
     const favListingsEl = document.getElementById("favListings");
@@ -532,9 +693,94 @@
     const maxPriceEl = document.getElementById("maxPrice");
     const statusEl = document.getElementById("formStatus");
 
+    let ads = loadJson(ADS_KEY, [...DEFAULT_ADS]);
+    let favs = new Set(loadJson(FAV_KEY, []));
+    let feedMode = "recommended";
+    const openChats = new Set();
+
+    function populateCategories(keepVal = "all") {
+      const q = catSearchEl.value.trim().toLowerCase();
+      const filtered = TRANSPORT_CATEGORIES.filter(c => !q || c.label.toLowerCase().includes(q));
+      catSelEl.innerHTML = `<option value="all">Категория: Баары</option>` +
+        filtered.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
+      catSelEl.value = [...catSelEl.options].some(o => o.value === keepVal) ? keepVal : "all";
+    }
+
+    function populateBrands(keepVal = "all") {
+      const q = brandSearchEl.value.trim().toLowerCase();
+      const cat = catSelEl.value;
+      const prioritized = ALL_BRAND_NAMES.filter(b => {
+        const matchQ = !q || b.toLowerCase().includes(q);
+        const matchCat = cat === "all" || (VEHICLE_CATALOG[b]?.cats || []).includes(cat);
+        return matchQ && (q ? true : matchCat);
+      });
+      const list = prioritized.length ? prioritized : ALL_BRAND_NAMES.filter(b => !q || b.toLowerCase().includes(q));
+      brandSelEl.innerHTML = `<option value="all">Марка: Баары (${ALL_BRAND_NAMES.length})</option>` +
+        list.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+      brandSelEl.value = [...brandSelEl.options].some(o => o.value === keepVal) ? keepVal : "all";
+    }
+
+    function populateModels(keepVal = "all") {
+      const q = modelSearchEl.value.trim().toLowerCase();
+      const brand = brandSelEl.value;
+      let models = [];
+      if (brand !== "all" && VEHICLE_CATALOG[brand]) {
+        models = Object.keys(VEHICLE_CATALOG[brand].models);
+      } else {
+        models = ALL_MODEL_NAMES;
+      }
+      const filtered = models.filter(m => !q || m.toLowerCase().includes(q));
+      modelSelEl.innerHTML = `<option value="all">Модель: Баары</option>` +
+        filtered.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      modelSelEl.value = [...modelSelEl.options].some(o => o.value === keepVal) ? keepVal : "all";
+    }
+
+    function populateGenerationsAndYears(keepGen = "all", keepYear = "all") {
+      const brand = brandSelEl.value;
+      const model = modelSelEl.value;
+      let specificGens = [];
+      if (brand !== "all" && model !== "all" && VEHICLE_CATALOG[brand]?.models?.[model]) {
+        specificGens = VEHICLE_CATALOG[brand].models[model];
+      }
+      const allGens = [...new Set([...specificGens, ...GEN_BANDS_1950_2027])];
+      genSelEl.innerHTML = `<option value="all">Поколение: Баары (1950–2027)</option>` +
+        allGens.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      genSelEl.value = [...genSelEl.options].some(o => o.value === keepGen) ? keepGen : "all";
+
+      let minY = 1950, maxY = 2027;
+      const genVal = genSelEl.value;
+      const rangeMatch = genVal.match(/(19\d\d|20\d\d)[–-](19\d\d|20\d\d)/);
+      if (rangeMatch) {
+        minY = Number(rangeMatch[1]);
+        maxY = Number(rangeMatch[2]);
+      }
+      const years = YEARS_1950_2027.filter(y => y >= minY && y <= maxY);
+      yearSelEl.innerHTML = `<option value="all">Жыл: 1950–2027</option>` +
+        years.map(y => `<option value="${y}">${y}</option>`).join("");
+      yearSelEl.value = [...yearSelEl.options].some(o => o.value === keepYear) ? keepYear : "all";
+    }
+
+    function syncCascade(stage = "all") {
+      if (stage === "cat") {
+        populateBrands("all");
+        populateModels("all");
+        populateGenerationsAndYears("all", "all");
+      } else if (stage === "brand") {
+        populateModels("all");
+        populateGenerationsAndYears("all", "all");
+      } else if (stage === "model") {
+        populateGenerationsAndYears("all", "all");
+      } else if (stage === "gen") {
+        populateGenerationsAndYears(genSelEl.value, "all");
+      }
+      document.querySelectorAll("#catGrid .cat-card").forEach(c => {
+        c.classList.toggle("active", c.dataset.cat === catSelEl.value);
+      });
+      summaryEl.textContent = `Тандалды: ${catSelEl.value === "all" ? "Баары" : (CAT_MAP[catSelEl.value] || catSelEl.value)} → ${brandSelEl.value} → ${modelSelEl.value} → ${genSelEl.value} (${yearSelEl.value})`;
+    }
+
     function updateCounts() {
-      const ids = ["all", "cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"];
-      ids.forEach(k => {
+      ["all", "cars", "ev-hybrid", "lpg-gas", "buyout", "commercial"].forEach(k => {
         const el = document.getElementById(`cnt-${k}`);
         if (el) el.textContent = k === "all" ? ads.length : ads.filter(a => a.cat === k).length;
       });
@@ -543,10 +789,10 @@
     function renderSuggestions(query) {
       const q = query.trim().toLowerCase();
       if (!q) { suggestBox.classList.remove("open"); return; }
-      const matches = CAR_BRANDS.filter(b => b.toLowerCase().includes(q)).slice(0, 12);
+      const matches = ALL_BRAND_NAMES.filter(b => b.toLowerCase().includes(q)).slice(0, 12);
       if (!matches.length) { suggestBox.classList.remove("open"); return; }
       suggestBox.innerHTML = matches.map(brand => {
-        const count = ads.filter(a => `${a.title} ${a.desc}`.toLowerCase().includes(brand.toLowerCase())).length;
+        const count = ads.filter(a => `${a.brand} ${a.title} ${a.desc}`.toLowerCase().includes(brand.toLowerCase())).length;
         return `
           <button class="suggest-item" type="button" data-brand="${escapeHtml(brand)}">
             <span>${escapeHtml(brand)}</span>
@@ -556,9 +802,11 @@
       }).join("");
       suggestBox.classList.add("open");
       suggestBox.querySelectorAll("[data-brand]").forEach(btn => btn.addEventListener("click", () => {
-        searchEl.value = btn.dataset.brand;
+        const brand = btn.dataset.brand;
+        searchEl.value = brand;
         suggestBox.classList.remove("open");
-        clearSearchBtn.classList.add("show");
+        brandSelEl.value = brand;
+        syncCascade("brand");
         render();
       }));
     }
@@ -577,14 +825,13 @@
             <span class="promo-price">${Number(a.price).toLocaleString()} ${escapeHtml(a.currency)}</span>
           </div>
           <strong>${escapeHtml(a.title)}</strong>
-          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.customs)} • ${escapeHtml(a.city || "Бишкек")}</div>
+          <div class="meta">${escapeHtml(a.year)} • ${escapeHtml(a.generation || "")} • ${escapeHtml(a.customs)}</div>
         </div>
       `).join("");
       liveAdsBox.classList.add("open");
       liveAdsStrip.querySelectorAll("[data-jump]").forEach(el => el.addEventListener("click", () => {
         showView("viewHome");
-        const target = document.getElementById(`ad-card-${el.dataset.jump}`);
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+        document.getElementById(`ad-card-${el.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       }));
     }
 
@@ -601,7 +848,7 @@
           </div>
           <div class="item-body">
             <div class="badges">
-              <span class="badge">${escapeHtml(CAT_LABELS[a.cat] || a.cat)}</span>
+              <span class="badge">${escapeHtml(CAT_MAP[a.cat] || a.cat)}</span>
               <span class="badge">${escapeHtml(a.deal)}</span>
               <span class="badge">${escapeHtml(a.customs)}</span>
             </div>
@@ -613,7 +860,7 @@
               <div class="spec">Көлөмү: <b>${escapeHtml(a.engine)}</b></div>
               <div class="spec">Абалы: <b>${escapeHtml(a.condition)}</b></div>
             </div>
-            <div class="meta">${escapeHtml(a.city || "Кыргызстан")} • +${phone}</div>
+            <div class="meta">${escapeHtml(a.generation || "")} • ${escapeHtml(a.city || "Кыргызстан")} • +${phone}</div>
             <div class="meta">${escapeHtml(a.desc || "")}</div>
             <div class="contact-row">
               <a class="btn" href="tel:+${phone}">Чалуу</a>
@@ -686,20 +933,31 @@
       const q = searchEl.value.trim().toLowerCase();
       clearSearchBtn.classList.toggle("show", Boolean(q));
 
+      const cat = catSelEl.value;
+      const brand = brandSelEl.value;
+      const model = modelSelEl.value;
+      const gen = genSelEl.value;
+      const year = yearSelEl.value;
       const deal = dealEl.value, customs = customsEl.value, cond = condEl.value;
       const maxP = Number(maxPriceEl.value) || Infinity;
 
-      const qMatches = ads.filter(a => !q || `${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase().includes(q));
+      const qMatches = ads.filter(a => !q || `${a.brand || ""} ${a.model || ""} ${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase().includes(q));
       renderLiveAds(q, qMatches);
 
-      let list = ads.filter(a =>
-        (activeCat === "all" || a.cat === activeCat) &&
-        (deal === "all" || a.deal === deal) &&
-        (customs === "all" || a.customs === customs) &&
-        (cond === "all" || a.condition === cond) &&
-        Number(a.price) <= maxP &&
-        (!q || `${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase().includes(q))
-      );
+      let list = ads.filter(a => {
+        const hay = `${a.brand || ""} ${a.model || ""} ${a.title} ${a.color} ${a.engine} ${a.city} ${a.desc}`.toLowerCase();
+        const matchCat = cat === "all" || a.cat === cat;
+        const matchBrand = brand === "all" || (a.brand || "").toLowerCase() === brand.toLowerCase() || hay.includes(brand.toLowerCase());
+        const matchModel = model === "all" || (a.model || "").toLowerCase() === model.toLowerCase() || hay.includes(model.toLowerCase());
+        const matchGen = gen === "all" || (a.generation || "").includes(gen) || gen.includes("1950–2027");
+        const matchYear = year === "all" || Number(a.year) === Number(year);
+        return matchCat && matchBrand && matchModel && matchGen && matchYear &&
+          (deal === "all" || a.deal === deal) &&
+          (customs === "all" || a.customs === customs) &&
+          (cond === "all" || a.condition === cond) &&
+          Number(a.price) <= maxP &&
+          (!q || hay.includes(q));
+      });
       if (feedMode === "new") list = [...list].sort((a, b) => b.id - a.id);
 
       listingsEl.innerHTML = list.length ? list.map(cardHtml).join("") : `<div class="meta">Жарыя табылган жок.</div>`;
@@ -718,38 +976,46 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    searchEl.addEventListener("input", () => {
-      renderSuggestions(searchEl.value);
+    // Cascade listeners
+    catSearchEl.addEventListener("input", () => { populateCategories(catSelEl.value); render(); });
+    catSelEl.addEventListener("change", () => { syncCascade("cat"); render(); });
+    brandSearchEl.addEventListener("input", () => { populateBrands("all"); render(); });
+    brandSelEl.addEventListener("change", () => { syncCascade("brand"); render(); });
+    modelSearchEl.addEventListener("input", () => { populateModels("all"); render(); });
+    modelSelEl.addEventListener("change", () => { syncCascade("model"); render(); });
+    genSelEl.addEventListener("change", () => { syncCascade("gen"); render(); });
+    yearSelEl.addEventListener("change", render);
+
+    document.getElementById("clearCascadeBtn").addEventListener("click", () => {
+      catSearchEl.value = brandSearchEl.value = modelSearchEl.value = "";
+      searchEl.value = maxPriceEl.value = "";
+      dealEl.value = customsEl.value = condEl.value = "all";
+      populateCategories("all");
+      populateBrands("all");
+      populateModels("all");
+      populateGenerationsAndYears("all", "all");
+      syncCascade("all");
       render();
     });
+
+    searchEl.addEventListener("input", () => { renderSuggestions(searchEl.value); render(); });
     searchEl.addEventListener("focus", () => renderSuggestions(searchEl.value));
-    document.addEventListener("click", e => {
-      if (!e.target.closest(".search-wrap")) suggestBox.classList.remove("open");
-    });
-    clearSearchBtn.addEventListener("click", () => {
-      searchEl.value = "";
-      suggestBox.classList.remove("open");
-      render();
-    });
-    document.getElementById("resetSearchBtn").addEventListener("click", () => {
-      searchEl.value = "";
-      suggestBox.classList.remove("open");
-      render();
-    });
+    document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) suggestBox.classList.remove("open"); });
+    clearSearchBtn.addEventListener("click", () => { searchEl.value = ""; suggestBox.classList.remove("open"); render(); });
+    document.getElementById("resetSearchBtn").addEventListener("click", () => { searchEl.value = ""; suggestBox.classList.remove("open"); render(); });
 
     document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => showView(el.dataset.go)));
     document.getElementById("bannerPostBtn").addEventListener("click", () => showView("viewPost"));
     document.getElementById("filterToggle").addEventListener("click", () => document.getElementById("filterPanel").classList.toggle("open"));
 
     document.querySelectorAll("#catGrid .cat-card").forEach(card => card.addEventListener("click", () => {
-      document.querySelectorAll("#catGrid .cat-card").forEach(c => c.classList.remove("active"));
-      card.classList.add("active");
-      activeCat = card.dataset.cat;
+      catSelEl.value = card.dataset.cat;
+      syncCascade("cat");
       render();
     }));
     document.getElementById("resetCatBtn").addEventListener("click", () => {
-      activeCat = "all";
-      document.querySelectorAll("#catGrid .cat-card").forEach(c => c.classList.toggle("active", c.dataset.cat === "all"));
+      catSelEl.value = "all";
+      syncCascade("cat");
       render();
     });
     document.querySelectorAll(".tabs .tab").forEach(t => t.addEventListener("click", () => {
@@ -763,6 +1029,9 @@
     document.getElementById("adForm").addEventListener("submit", async e => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const brand = String(fd.get("brand")).trim();
+      const model = String(fd.get("model")).trim();
+      const generation = String(fd.get("generation") || "").trim() || "1950–2027";
       const file = document.getElementById("photoFile").files?.[0];
       let photo = String(fd.get("photoUrl") || "").trim();
       if (file) {
@@ -771,7 +1040,8 @@
       }
       ads.unshift({
         id: Date.now(),
-        title: String(fd.get("title")).trim(),
+        brand, model, generation,
+        title: `${brand} ${model}`.trim(),
         cat: String(fd.get("cat")),
         price: Number(fd.get("price")),
         currency: String(fd.get("currency")),
@@ -790,6 +1060,7 @@
       saveJson(ADS_KEY, ads);
       e.target.reset();
       statusEl.textContent = "Жарыя кошулду!";
+      populateModels(modelSelEl.value);
       render();
       showView("viewHome");
     });
@@ -804,6 +1075,11 @@
     document.getElementById("resetAdsBtn").addEventListener("click", resetSamples);
     document.getElementById("resetAdsBtn2").addEventListener("click", resetSamples);
 
+    populateCategories("all");
+    populateBrands("all");
+    populateModels("all");
+    populateGenerationsAndYears("all", "all");
+    syncCascade("all");
     render();
   </script>
 </body>

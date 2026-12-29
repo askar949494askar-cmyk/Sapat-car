@@ -47,7 +47,8 @@
       background: rgba(244, 247, 245, 0.96); backdrop-filter: blur(8px);
       padding: 8px 0; display: grid; gap: 8px;
     }
-    body.chat-only .topbar { display: none; }
+    body.chat-only .topbar,
+    body.fav-only .topbar { display: none; }
 
     .search-row { display: flex; gap: 10px; align-items: center; }
     .search-wrap { position: relative; flex: 1; }
@@ -1071,6 +1072,7 @@
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.body.classList.toggle("chat-only", tabId === "tabChat");
+      document.body.classList.toggle("fav-only", tabId === "tabFav");
 
       if (tabId === "tabFav") renderFavs();
       if (tabId === "tabChat") {

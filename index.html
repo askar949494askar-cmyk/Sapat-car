@@ -139,6 +139,79 @@
     .meta { font-size: 12px; color: var(--muted); }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 4px; }
 
+    /* Compact Favorites Grid (5-8+ per screen in rows) */
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .fav-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+    }
+    .fav-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .fav-thumb {
+      position: relative;
+      aspect-ratio: 4/3;
+      background: #e5e7eb;
+    }
+    .fav-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fav-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .fav-body {
+      padding: 6px 7px;
+      display: grid;
+      gap: 2px;
+    }
+    .fav-title {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fav-price {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fav-sub {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* Buttons */
     .btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
@@ -407,7 +480,7 @@
     </section>
 
     <section id="tabFav" class="section">
-      <div id="favListings" class="grid"></div>
+      <div id="favListings" class="fav-grid"></div>
     </section>
 
     <section id="tabPost" class="section">
@@ -656,8 +729,6 @@
     let chatCar = JSON.parse(localStorage.getItem(CHAT_CAR_KEY) || "null");
     let chatRole = "buyer";
     let currentTab = "tabCatalog";
-    let previousTab = "tabCatalog";
-    let ignoreNextPopstate = false;
     let draftPhotos = [];
 
     let selectedMode = "all";
@@ -678,6 +749,10 @@
     let lbPhotos = [];
     let lbIdx = 0;
     let lbScale = 1;
+
+    try {
+      history.replaceState({ skaTab: "tabCatalog" }, "");
+    } catch (_) {}
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -826,6 +901,24 @@
       `;
     }
 
+    function favTileHTML(a) {
+      const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
+      const { usdText } = formatPricePair(a.price, true);
+      return `
+        <div class="fav-tile" data-open="${a.id}">
+          <div class="fav-thumb">
+            <img src="${escapeHtml(photo)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';" />
+            <button class="fav-remove" data-fav="${a.id}" type="button" title="Алып салуу">💚</button>
+          </div>
+          <div class="fav-body">
+            <div class="fav-title">${escapeHtml(a.title || `${a.brand} ${a.model}`)}</div>
+            <div class="fav-price">${usdText}</div>
+            <div class="fav-sub">${escapeHtml(a.year || "")} • ${escapeHtml(a.color || "")}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderFeed() {
       const qNorm = normalizeSearchText(searchQuery);
       currentPool = allItems().filter(a => {
@@ -856,12 +949,12 @@
       const box = document.getElementById("favListings");
       const list = allItems().filter(a => favs.has(Number(a.id)));
       if (!list.length) {
-        box.style.display = "block";
+        box.className = "";
         box.innerHTML = `<div class="fav-empty">Тандалган унаалар жок. Жүрөкчө (🤍) басыңыз.</div>`;
         return;
       }
-      box.style.display = "grid";
-      box.innerHTML = list.map(cardHTML).join("");
+      box.className = "fav-grid";
+      box.innerHTML = list.map(favTileHTML).join("");
       bindCardEvents(box);
     }
 
@@ -1065,8 +1158,7 @@
     }
 
     function switchTab(tabId, fromPopstate = false) {
-      const wasChat = currentTab === "tabChat";
-      if (tabId !== "tabChat") previousTab = tabId;
+      const wasTab = currentTab;
       currentTab = tabId;
 
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
@@ -1074,13 +1166,14 @@
       document.body.classList.toggle("chat-only", tabId === "tabChat");
       document.body.classList.toggle("fav-only", tabId === "tabFav");
 
+      if (tabId !== "tabCatalog" && wasTab !== tabId && !fromPopstate) {
+        try {
+          history.pushState({ skaTab: tabId }, "");
+        } catch (_) {}
+      }
+
       if (tabId === "tabFav") renderFavs();
       if (tabId === "tabChat") {
-        if (!wasChat && !fromPopstate) {
-          try {
-            history.pushState({ skaChat: true }, "");
-          } catch (_) {}
-        }
         renderChat();
         const log = document.getElementById("chatLog");
         if (log) log.scrollTop = log.scrollHeight;
@@ -1146,27 +1239,26 @@
     }
 
     window.addEventListener("popstate", () => {
-      if (ignoreNextPopstate) {
-        ignoreNextPopstate = false;
-        return;
-      }
       const lb = document.getElementById("lightbox");
       const sheet = document.getElementById("sheetBackdrop");
       const detail = document.getElementById("detailBackdrop");
       if (lb.classList.contains("open")) {
         lb.classList.remove("open");
+        try { history.pushState({ skaTab: currentTab }, ""); } catch (_) {}
         return;
       }
       if (sheet.classList.contains("open")) {
         sheet.classList.remove("open");
+        try { history.pushState({ skaTab: currentTab }, ""); } catch (_) {}
         return;
       }
       if (detail.classList.contains("open")) {
         detail.classList.remove("open");
+        try { history.pushState({ skaTab: currentTab }, ""); } catch (_) {}
         return;
       }
-      if (currentTab === "tabChat") {
-        switchTab(previousTab || "tabCatalog", true);
+      if (currentTab !== "tabCatalog") {
+        switchTab("tabCatalog", true);
       }
     });
 

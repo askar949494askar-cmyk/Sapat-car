@@ -141,9 +141,15 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 14px; box-shadow: var(--shadow);
     }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .sec-head h2 { margin: 0; font-size: 18px; }
-    .sec-link { font-size: 13px; color: var(--muted); cursor: pointer; border: 0; background: none; }
+    .sec-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sec-link { font-size: 13px; color: var(--muted); cursor: pointer; border: 0; background: none; padding: 4px 6px; }
+    .back-btn {
+      border: 1px solid var(--border); background: #f9fafb; color: var(--text);
+      border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .back-btn:hover { background: var(--soft); border-color: var(--green); }
 
     /* Categories rail */
     .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -413,7 +419,10 @@
     <section class="section hidden-view" id="viewFavs">
       <div class="sec-head">
         <h2>Избранное</h2>
-        <button class="sec-link" data-go="viewHome" type="button">Назад в ленту</button>
+        <div class="sec-nav">
+          <button class="back-btn" data-back type="button">← Назад</button>
+          <button class="sec-link" data-go="viewHome" type="button">Домой</button>
+        </div>
       </div>
       <div class="listings" id="favListings"></div>
     </section>
@@ -421,7 +430,10 @@
     <section class="section hidden-view" id="viewPost">
       <div class="sec-head">
         <h2>Добавить объявление о транспорте</h2>
-        <button class="sec-link" id="resetAdsBtn" type="button">Вернуть примеры</button>
+        <div class="sec-nav">
+          <button class="back-btn" data-back type="button">← Назад</button>
+          <button class="sec-link" id="resetAdsBtn" type="button">Вернуть примеры</button>
+        </div>
       </div>
       <form id="adForm" class="form-grid">
         <input name="brand" list="allBrandsList" required placeholder="Марка (напр. Toyota)" />
@@ -488,14 +500,23 @@
     <section class="section hidden-view" id="viewChats">
       <div class="sec-head">
         <h2>Чаты и онлайн-заявка</h2>
-        <button class="sec-link" data-go="viewHome" type="button">На главную</button>
+        <div class="sec-nav">
+          <button class="back-btn" data-back type="button">← Назад</button>
+          <button class="sec-link" data-go="viewHome" type="button">Домой</button>
+        </div>
       </div>
       <p class="meta">Нажмите <b>Написать</b> в любом объявлении, чтобы открыть чат. Ниже форма модерации/заявки:</p>
       <iframe src="https://docs.google.com/forms/d/e/ФОРМА_ID/viewform?embedded=true" loading="lazy"></iframe>
     </section>
 
     <section class="section hidden-view" id="viewProfile">
-      <h2>Профиль SKA Market</h2>
+      <div class="sec-head">
+        <h2>Профиль SKA Market</h2>
+        <div class="sec-nav">
+          <button class="back-btn" data-back type="button">← Назад</button>
+          <button class="sec-link" data-go="viewHome" type="button">Домой</button>
+        </div>
+      </div>
       <p class="meta">Объявления сохраняются в <b>localStorage</b> браузера.</p>
       <div class="actions">
         <button class="btn primary" type="button" data-go="viewPost">+ Добавить объявление</button>
@@ -505,7 +526,7 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-go="viewHome" type="button">🏠<span>Главная</span></button>
+    <button class="nav-btn active" data-go="viewHome" type="button">🏠<span>Домой</span></button>
     <button class="nav-btn" data-go="viewFavs" type="button">💚<span>Избранное</span></button>
     <button class="nav-plus" data-go="viewPost" type="button" aria-label="Добавить">+</button>
     <button class="nav-btn" data-go="viewChats" type="button">✉️<span>Чаты</span></button>
@@ -716,6 +737,8 @@
     let ads = loadJson(ADS_KEY, [...DEFAULT_ADS]);
     let favs = new Set(loadJson(FAV_KEY, []));
     let feedMode = "recommended";
+    let currentView = "viewHome";
+    const viewHistory = [];
     const openChats = new Set();
 
     function populateCategories(keepVal = "all") {
@@ -993,12 +1016,30 @@
       bindCardEvents(favListingsEl);
     }
 
-    function showView(viewId) {
+    function applyView(viewId) {
+      currentView = viewId;
       ["viewHome", "viewFavs", "viewPost", "viewChats", "viewProfile"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden-view", id !== viewId);
       });
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.go === viewId));
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showView(viewId, { recordHistory = true } = {}) {
+      if (viewId === "viewHome") {
+        viewHistory.length = 0;
+        applyView("viewHome");
+        return;
+      }
+      if (recordHistory && currentView && currentView !== viewId) {
+        viewHistory.push(currentView);
+      }
+      applyView(viewId);
+    }
+
+    function goBack() {
+      const prev = viewHistory.pop();
+      applyView(prev || "viewHome");
     }
 
     catSearchEl.addEventListener("input", () => { populateCategories(catSelEl.value); render(); });
@@ -1029,6 +1070,7 @@
     document.getElementById("resetSearchBtn").addEventListener("click", () => { searchEl.value = ""; suggestBox.classList.remove("open"); render(); });
 
     document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => showView(el.dataset.go)));
+    document.querySelectorAll("[data-back]").forEach(el => el.addEventListener("click", goBack));
     document.getElementById("bannerPostBtn").addEventListener("click", () => showView("viewPost"));
     document.getElementById("filterToggle").addEventListener("click", () => document.getElementById("filterPanel").classList.toggle("open"));
 

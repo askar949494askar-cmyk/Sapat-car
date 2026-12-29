@@ -158,6 +158,12 @@
       grid-template-rows: 1fr;
       gap: 0;
     }
+    .fav-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 36px 14px;
+    }
 
     .panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -400,7 +406,6 @@
     </section>
 
     <section id="tabFav" class="section">
-      <div class="panel"><strong>Избранное</strong></div>
       <div id="favListings" class="grid"></div>
     </section>
 
@@ -645,7 +650,7 @@
     });
 
     let userAds = JSON.parse(localStorage.getItem("ska_user_ads") || "[]");
-    let favs = new Set(JSON.parse(localStorage.getItem("ska_favs") || "[]"));
+    let favs = new Set(JSON.parse(localStorage.getItem("ska_favs") || "[]").map(Number));
     let chatHistory = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
     let chatCar = JSON.parse(localStorage.getItem(CHAT_CAR_KEY) || "null");
     let chatRole = "buyer";
@@ -794,7 +799,7 @@
 
     function cardHTML(a) {
       const photo = (a.photos && a.photos[0]) || PLACEHOLDER_IMG;
-      const favMark = favs.has(a.id) ? "💚" : "🤍";
+      const favMark = favs.has(Number(a.id)) ? "💚" : "🤍";
       const { usdText, kgsText } = formatPricePair(a.price, true);
       const actions = a.mine
         ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>
@@ -848,8 +853,14 @@
 
     function renderFavs() {
       const box = document.getElementById("favListings");
-      const list = allItems().filter(a => favs.has(a.id));
-      box.innerHTML = list.map(cardHTML).join("") || `<div class="panel">Избранное пусто.</div>`;
+      const list = allItems().filter(a => favs.has(Number(a.id)));
+      if (!list.length) {
+        box.style.display = "block";
+        box.innerHTML = `<div class="fav-empty">Тандалган унаалар жок. Жүрөкчө (🤍) басыңыз.</div>`;
+        return;
+      }
+      box.style.display = "grid";
+      box.innerHTML = list.map(cardHTML).join("");
       bindCardEvents(box);
     }
 
@@ -1061,6 +1072,7 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.body.classList.toggle("chat-only", tabId === "tabChat");
 
+      if (tabId === "tabFav") renderFavs();
       if (tabId === "tabChat") {
         if (!wasChat && !fromPopstate) {
           try {

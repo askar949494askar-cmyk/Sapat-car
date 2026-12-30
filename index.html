@@ -1198,6 +1198,7 @@
       document.getElementById("listings").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
+    /* Карточкада «Удалить» баскычы жок: «Написать» жана «Связь» гана */
     function cardHTML(raw) {
       const a = normalizeAd(raw);
       return `
@@ -1215,7 +1216,7 @@
               <div class="meta">📍 ${escapeHtml(a.city)}</div>
             </div>
             <div class="card-actions">
-              ${a.mine ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>` : `<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>`}
+              <button class="btn primary sm" data-chat="${a.id}" type="button">Написать</button>
               <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>
             </div>
           </div>
@@ -1242,30 +1243,49 @@
       const favList = allItems().filter(a => favs.has(Number(a.id)));
       document.getElementById("favListings").innerHTML = favList.length ? favList.map(cardHTML).join("") : `<div class="fav-empty">Тандалгандар бош.</div>`;
       [box, document.getElementById("favListings")].forEach(c => {
-        c.querySelectorAll("[data-photo]").forEach(el => el.onclick = () => { const list = allItems(); openFullscreenViewer(list, Math.max(0, list.findIndex(x => Number(x.id) === Number(el.dataset.photo))), 0); });
+        c.querySelectorAll("[data-photo]").forEach(el => el.onclick = () => openSingleCarFullscreen(el.dataset.photo, 0));
         c.querySelectorAll("[data-info]").forEach(el => el.onclick = () => openDetail(el.dataset.info, { expandMore: true }));
         c.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => { e.stopPropagation(); const id = Number(b.dataset.fav); favs.has(id)?favs.delete(id):favs.add(id); saveState(); renderFeed(); });
         c.querySelectorAll("[data-sheet]").forEach(b => b.onclick = e => { e.stopPropagation(); openSheet(b.dataset.sheet); });
         c.querySelectorAll("[data-chat]").forEach(b => b.onclick = e => { e.stopPropagation(); openChat(b.dataset.chat); });
-        c.querySelectorAll("[data-del]").forEach(b => b.onclick = e => { e.stopPropagation(); userAds = userAds.filter(x => Number(x.id)!==Number(b.dataset.del)); saveState(); renderFeed(); });
       });
     }
 
-    /* Fullscreen Viewer */
-    let fsCars = [], fsCarIndex = 0, fsPhotoIndex = 0;
+    /* Fullscreen Viewer: ошол эле жарыянын сүрөттөрү гана жылдырылат */
+    let fsCar = null, fsPhotoIndex = 0;
     const fsViewer = document.getElementById("fsViewer"), fsStage = document.getElementById("fsStage"), fsTrack = document.getElementById("fsTrack"), fsImg = document.getElementById("fsImg"), fsTitle = document.getElementById("fsTitle"), fsCounter = document.getElementById("fsCounter"), fsDots = document.getElementById("fsDots"), fsResetBtn = document.getElementById("btnResetFsZoom");
     const fsPointers = new Map(); let fsScale = 1, fsTx = 0, fsTy = 0, isPinching = false, pinchStartDist = 1, pinchStartScale = 1, pinchStartMidX = 0, pinchStartMidY = 0, pinchStartTx = 0, pinchStartTy = 0, dragStartX = 0, dragStartY = 0, dragStartTx = 0, dragStartTy = 0, lastTapTime = 0;
     function clampPan() { const r = fsStage.getBoundingClientRect(); if (fsScale <= 1.01) { fsTx = 0; fsTy = 0; return; } fsTx = Math.min(0, Math.max(r.width - r.width * fsScale, fsTx)); fsTy = Math.min(0, Math.max(r.height - r.height * fsScale, fsTy)); }
     function applyFsTransform(withAnim = false) { fsTrack.classList.toggle("anim", withAnim); fsTrack.style.transform = `translate3d(${fsTx}px, ${fsTy}px, 0) scale(${fsScale})`; fsResetBtn.textContent = fsScale > 1.05 ? `${fsScale.toFixed(1)}x` : "1x"; }
     function resetFsZoom(withAnim = true) { fsScale = 1; fsTx = 0; fsTy = 0; applyFsTransform(withAnim); }
-    function renderFsViewer() { const car = normalizeAd(fsCars[fsCarIndex] || {}); const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG]; fsPhotoIndex = Math.max(0, Math.min(fsPhotoIndex, photos.length - 1)); resetFsZoom(false); fsTitle.textContent = car.title; fsImg.src = photos[fsPhotoIndex]; fsCounter.textContent = `Унаа ${fsCarIndex + 1}/${fsCars.length} • Сүрөт ${fsPhotoIndex + 1}/${photos.length}`; fsDots.innerHTML = photos.map((_, i) => `<span class="fs-dot ${i === fsPhotoIndex ? "active" : ""}"></span>`).join(""); }
-    function openFullscreenViewer(cars, carIdx, photoIdx = 0) { fsCars = cars; fsCarIndex = carIdx; fsPhotoIndex = photoIdx; renderFsViewer(); if (!fsViewer.classList.contains("open")) { fsViewer.classList.add("open"); syncBodyLocks(); pushStep({ type: "fs" }); } }
+    function renderFsViewer() {
+      const car = normalizeAd(fsCar || {});
+      const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG];
+      fsPhotoIndex = (fsPhotoIndex + photos.length) % photos.length;
+      resetFsZoom(false);
+      fsTitle.textContent = car.title;
+      fsImg.src = photos[fsPhotoIndex];
+      fsCounter.textContent = `Сүрөт ${fsPhotoIndex + 1} / ${photos.length}`;
+      fsDots.innerHTML = photos.map((_, i) => `<span class="fs-dot ${i === fsPhotoIndex ? "active" : ""}"></span>`).join("");
+    }
+    function openSingleCarFullscreen(carId, photoIdx = 0) {
+      const car = findItem(carId);
+      if (!car) return;
+      fsCar = car;
+      fsPhotoIndex = photoIdx;
+      renderFsViewer();
+      if (!fsViewer.classList.contains("open")) { fsViewer.classList.add("open"); syncBodyLocks(); pushStep({ type: "fs" }); }
+    }
     fsResetBtn.onclick = () => resetFsZoom(true); document.getElementById("btnBackFs").onclick = backOneStep;
     const getTwoPoints = () => { const pts = [...fsPointers.values()]; return [pts[0], pts[1]]; }; const getDist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-    function stepNextOrPrev(dir) { const car = normalizeAd(fsCars[fsCarIndex] || {}); const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG]; if (dir > 0) { if (fsPhotoIndex < photos.length - 1) fsPhotoIndex++; else if (fsCars.length > 1) { fsCarIndex = (fsCarIndex + 1) % fsCars.length; fsPhotoIndex = 0; } } else { if (fsPhotoIndex > 0) fsPhotoIndex--; else if (fsCars.length > 1) { fsCarIndex = (fsCarIndex - 1 + fsCars.length) % fsCars.length; fsPhotoIndex = 0; } } renderFsViewer(); }
+    function stepPhotoOnly(dir) {
+      const photos = fsCar?.photos?.length ? fsCar.photos : [PLACEHOLDER_IMG];
+      fsPhotoIndex = (fsPhotoIndex + dir + photos.length) % photos.length;
+      renderFsViewer();
+    }
     fsStage.addEventListener("pointerdown", e => { fsStage.setPointerCapture(e.pointerId); fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); fsTrack.classList.remove("anim"); if (fsPointers.size === 2) { isPinching = true; const [a, b] = getTwoPoints(); const r = fsStage.getBoundingClientRect(); pinchStartDist = Math.max(1, getDist(a, b)); pinchStartScale = fsScale; pinchStartMidX = (a.x + b.x) / 2 - r.left; pinchStartMidY = (a.y + b.y) / 2 - r.top; pinchStartTx = fsTx; pinchStartTy = fsTy; } else if (fsPointers.size === 1) { isPinching = false; dragStartX = e.clientX; dragStartY = e.clientY; dragStartTx = fsTx; dragStartTy = fsTy; const now = Date.now(); if (now - lastTapTime < 260) { const r = fsStage.getBoundingClientRect(); if (fsScale > 1.05) resetFsZoom(true); else { const targetScale = 2.5, px = e.clientX - r.left, py = e.clientY - r.top; fsTx = px - px * targetScale; fsTy = py - py * targetScale; fsScale = targetScale; clampPan(); applyFsTransform(true); } lastTapTime = 0; } else lastTapTime = now; } });
     fsStage.addEventListener("pointermove", e => { if (!fsPointers.has(e.pointerId)) return; fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fsPointers.size === 2 && isPinching) { const [a, b] = getTwoPoints(); const r = fsStage.getBoundingClientRect(); const newDist = Math.max(1, getDist(a, b)); const newScale = Math.min(4.5, Math.max(1, pinchStartScale * (newDist / pinchStartDist))); const curMidX = (a.x + b.x) / 2 - r.left, curMidY = (a.y + b.y) / 2 - r.top, ratio = newScale / pinchStartScale; fsScale = newScale; fsTx = curMidX - (pinchStartMidX - pinchStartTx) * ratio; fsTy = curMidY - (pinchStartMidY - pinchStartTy) * ratio; clampPan(); applyFsTransform(false); } else if (fsPointers.size === 1 && !isPinching) { const dx = e.clientX - dragStartX; if (fsScale > 1.05) { fsTx = dragStartTx + dx; fsTy = dragStartTy + (e.clientY - dragStartY); clampPan(); applyFsTransform(false); } else { fsTx = dx * 0.85; fsTy = 0; applyFsTransform(false); } } });
-    const onFsPointerEnd = e => { if (!fsPointers.has(e.pointerId)) return; fsPointers.delete(e.pointerId); if (fsPointers.size === 1) { const [rem] = [...fsPointers.values()]; isPinching = false; dragStartX = rem.x; dragStartY = rem.y; dragStartTx = fsTx; dragStartTy = fsTy; return; } if (fsPointers.size === 0) { isPinching = false; if (fsScale <= 1.05) { const dx = e.clientX - dragStartX; if (Math.abs(dx) > 55) stepNextOrPrev(dx < 0 ? 1 : -1); else resetFsZoom(true); } else { clampPan(); applyFsTransform(true); } } };
+    const onFsPointerEnd = e => { if (!fsPointers.has(e.pointerId)) return; fsPointers.delete(e.pointerId); if (fsPointers.size === 1) { const [rem] = [...fsPointers.values()]; isPinching = false; dragStartX = rem.x; dragStartY = rem.y; dragStartTx = fsTx; dragStartTy = fsTy; return; } if (fsPointers.size === 0) { isPinching = false; if (fsScale <= 1.05) { const dx = e.clientX - dragStartX; if (Math.abs(dx) > 55) stepPhotoOnly(dx < 0 ? 1 : -1); else resetFsZoom(true); } else { clampPan(); applyFsTransform(true); } } };
     fsStage.addEventListener("pointerup", onFsPointerEnd); fsStage.addEventListener("pointercancel", onFsPointerEnd);
 
     /* Detail Modal (29 specs) */
@@ -1274,9 +1294,10 @@
       const phone = cleanPhone(a.sellerPhone);
       const usdText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада";
       const kgsText = a.priceUsd > 0 ? `≈ ${a.priceKgs.toLocaleString("ru-RU")} сом` : "";
+      const photoCount = a.photos?.length || 1;
       document.getElementById("detailModal").innerHTML = `
         <div class="detail-top"><button class="btn sm" id="btnBackDetail" type="button">← Назад</button><h3>${escapeHtml(a.title)}</h3></div>
-        <div class="gallery-stage" id="galleryStage"><img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" /><div class="gallery-badge">🔍 Толук экран / Zoom • ${idx + 1}/${itemsList.length}</div></div>
+        <div class="gallery-stage" id="galleryStage"><img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" /><div class="gallery-badge">🔍 Толук экран / Zoom • ${photoCount} сүрөт</div></div>
         <div class="detail-price-banner"><span class="detail-price-usd">${escapeHtml(usdText)}</span><span class="detail-price-kgs">${escapeHtml(kgsText)}</span></div>
         <button class="btn" id="btnToggleMoreSpecs" type="button" aria-expanded="${expandMore ? "true" : "false"}">${expandMore ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾"}</button>
         <div class="more-specs-wrap ${expandMore ? "open" : ""}" id="moreSpecsWrap">
@@ -1322,7 +1343,7 @@
         <div class="action-3"><button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button><a class="btn" href="tel:+${phone}">📞 Чалуу</a><a class="btn blue" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a></div>`;
       document.getElementById("btnBackDetail").onclick = backOneStep;
       document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); syncBodyLocks(); if (navStack[navStack.length - 1]?.type === "detail") navStack.pop(); openChat(a.id); };
-      document.getElementById("galleryStage").onclick = () => openFullscreenViewer(itemsList, idx, 0);
+      document.getElementById("galleryStage").onclick = () => openSingleCarFullscreen(a.id, 0);
       const moreBtn = document.getElementById("btnToggleMoreSpecs"), moreWrap = document.getElementById("moreSpecsWrap");
       moreBtn.onclick = () => { const opened = moreWrap.classList.toggle("open"); moreBtn.setAttribute("aria-expanded", String(opened)); moreBtn.textContent = opened ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾"; };
     }

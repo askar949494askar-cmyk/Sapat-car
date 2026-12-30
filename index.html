@@ -37,7 +37,7 @@
       color: var(--text);
     }
     body { padding-bottom: 84px; }
-    body.auth-locked { overflow: hidden; }
+    body.auth-locked, body.modal-open { overflow: hidden; }
     body.chat-only { padding-bottom: 64px; }
 
     .app {
@@ -110,7 +110,6 @@
       font-size: 15px; color: var(--text); padding: 0;
     }
 
-    /* Round Profile Button */
     .profile-gear-btn {
       width: 44px; height: 44px; flex: 0 0 44px;
       border-radius: 999px;
@@ -181,14 +180,15 @@
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fav-btn { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.92); font-size: 17px; cursor: pointer; }
     .card-body { padding: 12px; display: grid; gap: 6px; flex: 1; }
-    .title { font-weight: 700; font-size: 15px; }
+    .title { font-weight: 800; font-size: 15px; cursor: pointer; }
     .price { font-weight: 800; color: var(--red-dark); font-size: 16px; }
     .price-kgs { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .specs-line { font-size: 12.5px; color: #374151; line-height: 1.35; background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; }
     .meta { font-size: 12px; color: var(--muted); }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 4px; }
 
     /* Favorites Grid */
-    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .fav-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 36px 14px; }
 
     /* Buttons */
@@ -294,18 +294,25 @@
     .nav-btn.active { color: #fff; background: linear-gradient(135deg, var(--red) 0%, #7f1d1d 100%); font-weight: 800; }
     .nav-logo { width: 22px; height: 22px; object-fit: contain; border-radius: 6px; background: #000; }
 
-    /* Modals */
+    /* Detail Modal */
     .backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.72); overflow-y: auto; padding: 12px; }
     .backdrop.open { display: block; }
-    .modal { width: 100%; max-width: 560px; margin: 12px auto; background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 12px; }
-    .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .detail-top h3 { margin: 0; font-size: 18px; }
+    .modal { width: 100%; max-width: 560px; margin: 12px auto 28px; background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 12px; }
+    .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .detail-top h3 { margin: 0; font-size: 17px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .gallery-stage { position: relative; border-radius: 14px; overflow: hidden; background: #111827; aspect-ratio: 16/10; }
     .gallery-main { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-price-banner {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--red-soft); border: 1px solid #fecaca; border-radius: 12px; padding: 10px 12px;
+    }
+    .detail-price-usd { font-size: 20px; font-weight: 900; color: var(--red-dark); }
+    .detail-price-kgs { font-size: 13px; font-weight: 700; color: var(--muted); }
     .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .detail-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .detail-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
     .detail-card span { display: block; font-size: 11px; color: var(--muted); }
-    .desc-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.45; }
+    .detail-card b { font-size: 13.5px; color: var(--text); word-break: break-word; }
+    .desc-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13.5px; line-height: 1.5; }
     .action-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 600px) { .action-3 { grid-template-columns: 1fr; } }
   </style>
@@ -457,10 +464,39 @@
             </div>
           </div>
           <div class="field"><label>Год</label><select name="year" id="postYearSelect"></select></div>
+          <div class="field"><label>Цвет (Түсү)</label><input name="color" required value="Серебристый" placeholder="Мисалы: Ак, Кара, Боз" /></div>
+          <div class="field"><label>Объём двигателя</label><input name="engine" required value="2.5 л" placeholder="Мисалы: 2.0 л, 2.5 л" /></div>
+          <div class="field">
+            <label>Коробка</label>
+            <select name="gearbox">
+              <option value="Автомат" selected>Автомат</option>
+              <option value="Механика">Механика</option>
+              <option value="Вариатор">Вариатор</option>
+              <option value="Робот">Робот</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Руль</label>
+            <select name="steering">
+              <option value="Сол" selected>Сол (Левый)</option>
+              <option value="Оң">Оң (Правый)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Топливо</label>
+            <select name="fuel">
+              <option value="Бензин" selected>Бензин</option>
+              <option value="Бензин/Газ">Бензин/Газ</option>
+              <option value="Дизель">Дизель</option>
+              <option value="Гибрид">Гибрид</option>
+              <option value="Электро">Электро</option>
+            </select>
+          </div>
+          <div class="field"><label>Пробег (км)</label><input name="mileage" type="number" min="0" value="45000" placeholder="45000" /></div>
           <div class="field"><label>Город</label><input name="city" required value="Бишкек" /></div>
           <div class="field"><label>Телефон</label><input name="sellerPhone" value="996555000111" /></div>
         </div>
-        <div class="field"><label>Описание</label><textarea name="desc" rows="3"></textarea></div>
+        <div class="field"><label>Описание (Кененирээк маалымат)</label><textarea name="desc" rows="3" placeholder="Абалы, документтери, кошумча жабдуулары..."></textarea></div>
         <button class="btn primary" type="submit">Опубликовать</button>
       </form>
     </section>
@@ -487,7 +523,6 @@
       </div>
     </section>
 
-    <!-- Full Page: Profile / Settings -->
     <section id="tabProfile" class="section">
       <div class="page-bar">
         <span class="page-bar-title">⚙️ Профиль</span>
@@ -582,30 +617,38 @@
       if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
     });
 
-    /* Safe Number Helpers (fixes "не число $" bug) */
+    /* Safe Number Helpers (prevents "не число $") */
     function toSafeNum(val, fallback = 0) {
       if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
       const cleaned = String(val ?? "").replace(/[^\d.-]/g, "");
       const n = Number(cleaned);
       return Number.isFinite(n) ? n : fallback;
     }
+
     function normalizeAd(a) {
-      const priceUsd = toSafeNum(a?.priceUsd, 0);
-      const priceKgs = toSafeNum(a?.priceKgs, Math.round(priceUsd * USD_TO_KGS));
+      const rawUsd = a?.priceUsd ?? a?.price ?? 0;
+      const priceUsd = Math.max(0, toSafeNum(rawUsd, 0));
+      const priceKgs = Math.max(0, toSafeNum(a?.priceKgs, Math.round(priceUsd * USD_TO_KGS)));
       return {
         ...a,
         id: toSafeNum(a?.id, Date.now()),
-        year: toSafeNum(a?.year, 2020),
+        year: toSafeNum(a?.year, 2022),
         priceUsd,
         priceKgs,
+        color: String(a?.color || "Көрсөтүлгөн эмес"),
+        engine: String(a?.engine || "2.0 л"),
+        gearbox: String(a?.gearbox || "Автомат"),
+        steering: String(a?.steering || "Сол"),
+        fuel: String(a?.fuel || "Бензин"),
+        mileage: Math.max(0, toSafeNum(a?.mileage, 0)),
         city: String(a?.city || "Бишкек"),
         title: String(a?.title || `${a?.brand || "Авто"} ${a?.model || ""}`.trim()),
-        desc: String(a?.desc || "Проверенное авто в каталоге SKA Market."),
+        desc: String(a?.desc || "Абалы жакшы, документтери таза. Текшерип көрүп алса болот."),
         photos: Array.isArray(a?.photos) && a.photos.length ? a.photos : [PLACEHOLDER_IMG]
       };
     }
 
-    /* 1-step Back Navigation Stack */
+    /* 1-step Back Navigation (pages + modals) */
     let currentTab = "tabHome";
     const navStack = [];
 
@@ -623,20 +666,27 @@
     function navigateTo(tabId) {
       if (tabId === currentTab) return;
       navStack.push(currentTab);
-      try { history.pushState({ skaTab: tabId }, ""); } catch (_) {}
+      try { history.pushState({ skaView: tabId }, ""); } catch (_) {}
       applyTabView(tabId);
     }
 
-    function goBackOneStep() {
+    function closeModalsOnly() {
       const detail = document.getElementById("detailBackdrop");
       const sheet = document.getElementById("sheetBackdrop");
-      if (sheet.classList.contains("open")) { sheet.classList.remove("open"); return; }
-      if (detail.classList.contains("open")) { detail.classList.remove("open"); return; }
+      let closed = false;
+      if (sheet.classList.contains("open")) { sheet.classList.remove("open"); closed = true; }
+      else if (detail.classList.contains("open")) { detail.classList.remove("open"); closed = true; }
+      document.body.classList.toggle("modal-open", detail.classList.contains("open") || sheet.classList.contains("open"));
+      return closed;
+    }
+
+    function goBackOneStep() {
+      if (closeModalsOnly()) return;
       const prev = navStack.length ? navStack.pop() : "tabHome";
       applyTabView(prev);
     }
 
-    try { history.replaceState({ skaTab: "tabHome" }, ""); } catch (_) {}
+    try { history.replaceState({ skaView: "tabHome" }, ""); } catch (_) {}
     window.addEventListener("popstate", () => goBackOneStep());
     document.querySelectorAll(".btnBackOne").forEach(btn => btn.onclick = () => {
       if (history.length > 1 && navStack.length) history.back();
@@ -747,7 +797,7 @@
     };
     document.getElementById("btnProfileLogout").onclick = () => { navStack.length = 0; applyTabView("tabHome"); setSession(null); authMode = "login"; syncAuthUI(); applyAuthState(); };
 
-    /* Catalog */
+    /* Catalog with full specs */
     const POPULAR_BRANDS = [
       { id: "Toyota", label: "Toyota", models: ["Camry", "Corolla", "RAV4", "Prius", "Aqua"] },
       { id: "Honda", label: "Honda", models: ["Fit", "Stepwgn", "CR-V"] },
@@ -757,14 +807,41 @@
       { id: "Audi", label: "Audi", models: ["A4", "A6", "Q7"] },
       { id: "BYD", label: "BYD", models: ["e2", "Song Plus"] }
     ];
+    const COLORS = ["Серебристый", "Чёрный", "Белый", "Серый металлик", "Тёмно-синий", "Красный"];
+    const ENGINES = ["1.5 л", "2.0 л", "2.5 л", "3.0 л", "Электро"];
+    const GEARBOXES = ["Автомат", "Вариатор", "Механика", "Робот"];
+    const FUELS = ["Бензин", "Бензин/Газ", "Гибрид", "Дизель", "Электро"];
     const YEARS_LIST = Array.from({ length: 2026 - 1985 + 1 }, (_, i) => 2026 - i);
     const PHOTO_POOL = [
       "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=900&q=80",
       "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=900&q=80"
     ];
     const seedAds = Array.from({ length: 24 }, (_, i) => {
-      const b = POPULAR_BRANDS[i % POPULAR_BRANDS.length], m = b.models[i % b.models.length], y = 1990 + (i * 3) % 36, usd = 4500 + i * 700;
-      return normalizeAd({ id: 1001 + i, brand: b.id, model: m, title: `${b.id} ${m} ${y}`, priceUsd: usd, priceKgs: Math.round(usd * USD_TO_KGS), year: y, city: i % 2 ? "Ош" : "Бишкек", gearbox: "Автомат", sellerPhone: "996555123456", mine: false, desc: "Проверенное авто в каталоге SKA Market.", photos: [PHOTO_POOL[i % PHOTO_POOL.length]] });
+      const b = POPULAR_BRANDS[i % POPULAR_BRANDS.length];
+      const m = b.models[i % b.models.length];
+      const y = 1995 + (i * 3) % 31;
+      const usd = 4500 + i * 700;
+      const isEv = b.id === "BYD";
+      return normalizeAd({
+        id: 1001 + i,
+        brand: b.id,
+        model: m,
+        title: `${b.id} ${m} ${y}`,
+        priceUsd: usd,
+        priceKgs: Math.round(usd * USD_TO_KGS),
+        year: y,
+        color: COLORS[i % COLORS.length],
+        engine: isEv ? "Электро" : ENGINES[i % 4],
+        gearbox: GEARBOXES[i % GEARBOXES.length],
+        steering: i % 5 === 0 ? "Оң" : "Сол",
+        fuel: isEv ? "Электро" : FUELS[i % 4],
+        mileage: 30000 + (i * 12500) % 180000,
+        city: i % 2 ? "Ош" : "Бишкек",
+        sellerPhone: "996555123456",
+        mine: false,
+        desc: "Кузов таза, кыймылдаткыч жана коробка эң жакшы абалда. Бардык документтери түгөл, каалаган текшерүүдөн өткөрсө болот.",
+        photos: [PHOTO_POOL[i % PHOTO_POOL.length]]
+      });
     });
     document.getElementById("postYearSelect").innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
 
@@ -815,11 +892,30 @@
     document.getElementById("btnToggleModels").onclick = () => { openDrawer = openDrawer==="models"?null:"models"; updateFilterTrioUI(); };
     document.getElementById("btnToggleYears").onclick = () => { openDrawer = openDrawer==="years"?null:"years"; updateFilterTrioUI(); };
 
+    /* Card with short summary (color, price, engine, year, gearbox, steering) */
     function cardHTML(raw) {
       const a = normalizeAd(raw);
       const usd = a.priceUsd, kgs = a.priceKgs;
-      return `<article class="card"><div class="thumb-wrap" data-open="${a.id}"><img src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="" /><button class="fav-btn" data-fav="${a.id}" type="button">${favs.has(Number(a.id))?"❤️":"🤍"}</button></div><div class="card-body"><div class="title">${escapeHtml(a.title)}</div><div class="price">${usd > 0 ? `${usd.toLocaleString("ru-RU")} $` : "Баасы келишимде"}</div><div class="price-kgs">${usd > 0 ? `≈ ${kgs.toLocaleString("ru-RU")} сом` : ""}</div><div class="meta">${a.year} г. • ${escapeHtml(a.city)}</div><div class="card-actions">${a.mine?`<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>`:`<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>`}<button class="btn sm" data-sheet="${a.id}" type="button">Связь</button></div></div></article>`;
+      return `
+        <article class="card">
+          <div class="thumb-wrap" data-open="${a.id}">
+            <img src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" />
+            <button class="fav-btn" data-fav="${a.id}" type="button">${favs.has(Number(a.id))?"❤️":"🤍"}</button>
+          </div>
+          <div class="card-body">
+            <div class="title" data-open="${a.id}">${escapeHtml(a.title)}</div>
+            <div class="price">${usd > 0 ? `${usd.toLocaleString("ru-RU")} $` : "Келишим баада"}</div>
+            <div class="price-kgs">${usd > 0 ? `≈ ${kgs.toLocaleString("ru-RU")} сом` : ""}</div>
+            <div class="specs-line">${a.year} г. • ${escapeHtml(a.engine)} • ${escapeHtml(a.gearbox)} • ${escapeHtml(a.steering)} руль • ${escapeHtml(a.color)}</div>
+            <div class="meta">📍 ${escapeHtml(a.city)}</div>
+            <div class="card-actions">
+              ${a.mine ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>` : `<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>`}
+              <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>
+            </div>
+          </div>
+        </article>`;
     }
+
     function renderFeed() {
       const q = searchQuery.trim().toLowerCase();
       const minV = toSafeNum(document.getElementById("priceMinInput").value, 0), maxV = toSafeNum(document.getElementById("priceMaxInput").value, 0);
@@ -831,7 +927,7 @@
         if (feedMode === "mine" && !a.mine) return false;
         if (minV && a.priceUsd < minV) return false;
         if (maxV && a.priceUsd > maxV) return false;
-        return !q || `${a.title} ${a.city}`.toLowerCase().includes(q);
+        return !q || `${a.title} ${a.city} ${a.color} ${a.gearbox}`.toLowerCase().includes(q);
       });
       if (feedMode === "new") pool.sort((a, b) => b.id - a.id);
       const box = document.getElementById("listings");
@@ -847,34 +943,68 @@
         c.querySelectorAll("[data-del]").forEach(b => b.onclick = e => { e.stopPropagation(); userAds = userAds.filter(x => Number(x.id)!==Number(b.dataset.del)); saveState(); renderFeed(); });
       });
     }
+
+    /* Detail Modal with full car info + 1-step Back */
     function openDetail(id) {
       const a = findItem(id); if (!a) return;
       const phone = cleanPhone(a.sellerPhone);
-      const priceText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $ (≈ ${a.priceKgs.toLocaleString("ru-RU")} сом)` : "Келишим баада";
+      const usdText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада";
+      const kgsText = a.priceUsd > 0 ? `≈ ${a.priceKgs.toLocaleString("ru-RU")} сом` : "";
       document.getElementById("detailModal").innerHTML = `
-        <div class="detail-top"><h3>${escapeHtml(a.title)}</h3><button class="btn sm" id="btnCloseDetail" type="button">✕</button></div>
-        <div class="gallery-stage"><img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="" /></div>
-        <div class="detail-grid">
-          <div class="detail-card"><span>Шаар</span><b>${escapeHtml(a.city)}</b></div>
-          <div class="detail-card"><span>Баасы</span><b>${escapeHtml(priceText)}</b></div>
+        <div class="detail-top">
+          <button class="btn sm" id="btnBackDetail" type="button">← Назад</button>
+          <h3>${escapeHtml(a.title)}</h3>
+          <button class="btn sm" id="btnCloseDetail" type="button">✕</button>
         </div>
-        <div class="desc-card">${escapeHtml(a.desc)}</div>
+        <div class="gallery-stage">
+          <img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" />
+        </div>
+        <div class="detail-price-banner">
+          <span class="detail-price-usd">${escapeHtml(usdText)}</span>
+          <span class="detail-price-kgs">${escapeHtml(kgsText)}</span>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-card"><span>Жылы (Год)</span><b>${a.year} г.</b></div>
+          <div class="detail-card"><span>Түсү (Цвет)</span><b>${escapeHtml(a.color)}</b></div>
+          <div class="detail-card"><span>Көлөмү (Объём)</span><b>${escapeHtml(a.engine)}</b></div>
+          <div class="detail-card"><span>Коробка</span><b>${escapeHtml(a.gearbox)}</b></div>
+          <div class="detail-card"><span>Руль</span><b>${escapeHtml(a.steering)}</b></div>
+          <div class="detail-card"><span>Күйүүчү май</span><b>${escapeHtml(a.fuel)}</b></div>
+          <div class="detail-card"><span>Пробег</span><b>${a.mileage > 0 ? `${a.mileage.toLocaleString("ru-RU")} км` : "Көрсөтүлгөн эмес"}</b></div>
+          <div class="detail-card"><span>Шаары</span><b>${escapeHtml(a.city)}</b></div>
+        </div>
+        <div class="desc-card"><strong>Толук маалымат:</strong><br/>${escapeHtml(a.desc)}</div>
         <div class="action-3">
           <button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button>
           <a class="btn" href="tel:+${phone}">📞 Чалуу</a>
           <a class="btn blue" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
         </div>`;
-      document.getElementById("btnCloseDetail").onclick = () => document.getElementById("detailBackdrop").classList.remove("open");
-      document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); openChat(a.id); };
+
+      const closeDetailOneStep = () => {
+        if (history.state?.skaModal === "detail") history.back();
+        else closeModalsOnly();
+      };
+      document.getElementById("btnBackDetail").onclick = closeDetailOneStep;
+      document.getElementById("btnCloseDetail").onclick = closeDetailOneStep;
+      document.getElementById("dChatBtn").onclick = () => {
+        closeModalsOnly();
+        openChat(a.id);
+      };
       document.getElementById("detailBackdrop").classList.add("open");
+      document.body.classList.add("modal-open");
+      try { history.pushState({ skaModal: "detail" }, ""); } catch (_) {}
     }
+
     function openSheet(id) {
       const a = findItem(id); if (!a) return;
       const phone = cleanPhone(a.sellerPhone);
       document.getElementById("sheetTitle").textContent = a.title;
       document.getElementById("sheetBody").innerHTML = `<a class="btn primary" href="tel:+${phone}">📞 +${phone}</a><a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
       document.getElementById("sheetBackdrop").classList.add("open");
+      document.body.classList.add("modal-open");
+      try { history.pushState({ skaModal: "sheet" }, ""); } catch (_) {}
     }
+
     function openChat(id) { const a = findItem(id); if (a) chatCar = a; navigateTo("tabChat"); }
     function renderChat() {
       const c = normalizeAd(chatCar || allItems()[0] || {});
@@ -910,11 +1040,42 @@
       document.getElementById("postPhotoPreview").innerHTML = draftPhotos.map(src => `<div class="photo-item"><img src="${src}" alt="" /></div>`).join("");
     };
     document.getElementById("postForm").onsubmit = e => {
-      e.preventDefault(); const fd = new FormData(e.target), price = Math.max(0, toSafeNum(fd.get("price"), 0)), isKgs = fd.get("priceCurrency")==="KGS";
-      userAds.unshift(normalizeAd({ id: Date.now(), brand: fd.get("brand"), model: fd.get("model"), title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`, priceUsd: isKgs?Math.round(price/USD_TO_KGS):price, priceKgs: isKgs?price:Math.round(price*USD_TO_KGS), year: toSafeNum(fd.get("year"), 2022), city: fd.get("city"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true, photos: draftPhotos.length?[...draftPhotos]:[PHOTO_POOL[0]] }));
-      draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); navStack.length = 0; applyTabView("tabHome"); renderFeed();
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const price = Math.max(0, toSafeNum(fd.get("price"), 0));
+      const isKgs = fd.get("priceCurrency") === "KGS";
+      userAds.unshift(normalizeAd({
+        id: Date.now(),
+        brand: fd.get("brand"),
+        model: fd.get("model"),
+        title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`,
+        priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price,
+        priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS),
+        year: toSafeNum(fd.get("year"), 2022),
+        color: fd.get("color"),
+        engine: fd.get("engine"),
+        gearbox: fd.get("gearbox"),
+        steering: fd.get("steering"),
+        fuel: fd.get("fuel"),
+        mileage: toSafeNum(fd.get("mileage"), 0),
+        city: fd.get("city"),
+        sellerPhone: fd.get("sellerPhone"),
+        desc: fd.get("desc"),
+        mine: true,
+        photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]]
+      }));
+      draftPhotos = [];
+      document.getElementById("postPhotoPreview").innerHTML = "";
+      saveState();
+      e.target.reset();
+      navStack.length = 0;
+      applyTabView("tabHome");
+      renderFeed();
     };
-    document.getElementById("btnCloseSheet").onclick = () => document.getElementById("sheetBackdrop").classList.remove("open");
+    document.getElementById("btnCloseSheet").onclick = () => {
+      if (history.state?.skaModal === "sheet") history.back();
+      else closeModalsOnly();
+    };
 
     syncAuthUI(); applyAuthState(); renderFilters(); renderFeed(); renderChat();
   </script>

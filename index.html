@@ -191,6 +191,7 @@
     .price { font-weight: 800; color: var(--red-dark); font-size: 16px; }
     .price-kgs { font-size: 12px; font-weight: 600; color: var(--muted); }
     .specs-line { font-size: 12.5px; color: #374151; line-height: 1.35; background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; overflow-wrap: anywhere; }
+    .specs-line.ev { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
     .meta { font-size: 12px; color: var(--muted); }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 4px; }
 
@@ -233,6 +234,13 @@
     .price-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
     .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
+
+    .ev-fields-box {
+      display: none; gap: 10px; padding: 12px; border-radius: 14px;
+      background: #ecfdf5; border: 1px solid #a7f3d0;
+    }
+    .ev-fields-box.open { display: grid; }
+    .ev-box-title { font-size: 13px; font-weight: 800; color: #065f46; }
 
     /* Multi-Thread Chat */
     .chat-list-view { display: grid; grid-template-rows: auto auto 1fr; gap: 8px; height: 100%; min-height: 0; }
@@ -341,7 +349,7 @@
     }
     .nav-badge.show { display: inline-flex; }
 
-    /* Detail Modal — оңдолгон: туурасы эч качан экрандан чыкпайт */
+    /* Detail Modal */
     .backdrop {
       display: none; position: fixed; inset: 0; z-index: 60;
       background: rgba(15, 23, 42, 0.78); overflow-y: auto; overflow-x: clip;
@@ -460,7 +468,7 @@
         <form id="mainSearchForm" class="search-form" role="search">
           <div class="search-box">
             <span>🔎</span>
-            <input id="searchInput" type="search" enterkeyhint="search" placeholder="Марка (ауди, мерс, toyota, byd, ниссан)..." autocomplete="off" />
+            <input id="searchInput" type="search" enterkeyhint="search" placeholder="Марка (ауди, мерс, toyota, byd, zeekr)..." autocomplete="off" />
             <button id="btnSearchSubmit" class="search-go-btn" type="submit">Поиск</button>
           </div>
         </form>
@@ -483,7 +491,7 @@
         <div id="brandDrawer" class="filter-drawer collapsed">
           <div class="drawer-search-row">
             <span>🔍</span>
-            <input id="brandSearchInput" type="search" enterkeyhint="search" placeholder="Марканы издөө (ниссан, мерс, BYD, Rivian...)" autocomplete="off" />
+            <input id="brandSearchInput" type="search" enterkeyhint="search" placeholder="Марканы издөө (ниссан, мерс, BYD, Zeekr, Yangwang...)" autocomplete="off" />
             <span id="brandCountBadge" class="drawer-count">0</span>
           </div>
           <div id="brandPills" class="drawer-pills"></div>
@@ -492,7 +500,7 @@
         <div id="modelDrawer" class="filter-drawer collapsed">
           <div class="drawer-search-row">
             <span>🔍</span>
-            <input id="modelSearchInput" type="search" enterkeyhint="search" placeholder="Марка же модель жазыңыз (мис. Ниссан, Patrol)..." autocomplete="off" />
+            <input id="modelSearchInput" type="search" enterkeyhint="search" placeholder="Марка же модель жазыңыз (мис. BYD, Seal, bZ4X)..." autocomplete="off" />
             <span id="modelCountBadge" class="drawer-count">0</span>
           </div>
           <div id="modelHint" class="drawer-hint" style="display:none;"></div>
@@ -502,7 +510,7 @@
         <div id="yearDrawer" class="filter-drawer collapsed">
           <div class="drawer-search-row">
             <span>🔍</span>
-            <input id="yearSearchInput" type="search" enterkeyhint="search" inputmode="numeric" placeholder="Жылын издөө (мис. 2022, 1989)..." autocomplete="off" />
+            <input id="yearSearchInput" type="search" enterkeyhint="search" inputmode="numeric" placeholder="Жылын издөө (мис. 2026, 2024)..." autocomplete="off" />
             <span id="yearCountBadge" class="drawer-count">0</span>
           </div>
           <div id="yearPills" class="drawer-pills"></div>
@@ -573,11 +581,15 @@
           </div>
           <div class="field"><label>Год</label><select name="year" id="postYearSelect"></select></div>
           <div class="field"><label>Цвет (Түсү)</label><input name="color" required value="Серебристый" /></div>
-          <div class="field"><label>Объём двигателя</label><input name="engine" required value="2.5 л" /></div>
+          <div class="field">
+            <label id="engineFieldLabel">Объём двигателя</label>
+            <input name="engine" id="postEngineInput" required value="2.5 л" />
+          </div>
           <div class="field">
             <label>Коробка</label>
-            <select name="gearbox">
+            <select name="gearbox" id="postGearboxSelect">
               <option value="Автомат" selected>Автомат</option>
+              <option value="Редуктор (1-ст. EV)">Редуктор (1-ст. EV)</option>
               <option value="Механика">Механика</option>
               <option value="Вариатор">Вариатор</option>
               <option value="Робот">Робот</option>
@@ -592,7 +604,7 @@
           </div>
           <div class="field">
             <label>Топливо</label>
-            <select name="fuel">
+            <select name="fuel" id="postFuelSelect">
               <option value="Бензин" selected>Бензин</option>
               <option value="Бензин/Газ">Бензин/Газ</option>
               <option value="Дизель">Дизель</option>
@@ -604,7 +616,19 @@
           <div class="field"><label>Город</label><input name="city" required value="Бишкек" /></div>
           <div class="field"><label>Телефон</label><input name="sellerPhone" value="996555000111" /></div>
         </div>
-        <div class="field"><label>Описание</label><textarea name="desc" rows="3"></textarea></div>
+
+        <!-- Электромобилге атайын талаалар -->
+        <div id="evFieldsBox" class="ev-fields-box">
+          <div class="ev-box-title">⚡ Электромобилдин өзгөчө маалыматтары</div>
+          <div class="form-grid-2">
+            <div class="field"><label>Батарея сыйымдуулугу (кВт⋅саат)</label><input name="batteryKwh" id="evBatteryKwh" value="71.4 кВт⋅ч" placeholder="Мис. 82.5 кВт⋅ч" /></div>
+            <div class="field"><label>Жүрүү запасы (CLTC / WLTP)</label><input name="rangeKm" id="evRangeKm" value="550 км" placeholder="Мис. 605 км" /></div>
+            <div class="field"><label>Заряддоо порту</label><input name="chargePort" id="evChargePort" value="GB/T (DC + AC)" placeholder="CCS2 / Type 2 / NACS" /></div>
+            <div class="field"><label>SOH / Батарея абалы</label><input name="batteryHealth" id="evBatteryHealth" value="99% (Оригинал)" placeholder="Мис. 97%" /></div>
+          </div>
+        </div>
+
+        <div class="field"><label>Описание</label><textarea name="desc" id="postDescInput" rows="3"></textarea></div>
         <button class="btn primary" type="submit">Опубликовать</button>
       </form>
       <datalist id="allBrandsDatalist"></datalist>
@@ -754,15 +778,16 @@
       if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
     });
 
-    /* Full Global Car Brands & Models Database (115+ makes, 500+ models) */
+    /* Full Global Car & EV Brands & Models Database */
     const CAR_CATALOG = {
       "Abarth": ["500", "595", "695", "124 Spider", "Punto Evo"],
       "Acura": ["ILX", "Integra", "MDX", "NSX", "RDX", "RLX", "TLX", "TSX", "ZDX"],
       "Aiways": ["U5", "U6"],
+      "Aito": ["M5 EV", "M7", "M8", "M9"],
       "Alfa Romeo": ["147", "156", "159", "166", "4C", "Brera", "Giulia", "Giulietta", "GT", "GTV", "Junior", "MiTo", "Spider", "Stelvio", "Tonale"],
       "Alpina": ["B3", "B4", "B5", "B6", "B7", "B8", "D3", "D4", "D5", "XD3", "XD4", "XB7"],
       "Alpine": ["A110", "A290", "A310"],
-      "Arcfox": ["Alpha S", "Alpha T", "Kaola"],
+      "Arcfox": ["Alpha S", "Alpha S5", "Alpha T", "Alpha T5", "Kaola"],
       "Aston Martin": ["DB7", "DB9", "DB11", "DB12", "DBS", "DBX", "Rapide", "V8 Vantage", "Valhalla", "Valkyrie", "Vanquish", "Virage"],
       "Audi": ["80", "90", "100", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "e-tron", "e-tron GT", "Q2", "Q3", "Q4 e-tron", "Q5", "Q6 e-tron", "Q7", "Q8", "R8", "RS3", "RS4", "RS5", "RS6", "RS7", "RS Q8", "S3", "S4", "S5", "S6", "S7", "S8", "TT"],
       "Avatr": ["011", "07", "11", "12"],
@@ -774,8 +799,8 @@
       "Brilliance": ["H530", "V3", "V5", "V7"],
       "Bugatti": ["Chiron", "EB110", "Mistral", "Tourbillon", "Veyron"],
       "Buick": ["Enclave", "Encore", "Encore GX", "Envision", "Envista", "LaCrosse", "LeSabre", "Lucerne", "Regal", "Riviera"],
-      "BYD": ["Atto 3", "Dolphin", "e2", "Han", "Qin Plus", "Seal", "Seal U", "Seagull", "Song L", "Song Plus", "Tang", "Yuan Plus"],
-      "Cadillac": ["ATS", "CT4", "CT5", "CTS", "DeVille", "ELR", "Escalade", "Escalade IQ", "Lyriq", "SRX", "XT4", "XT5", "XT6", "XTS"],
+      "BYD": ["Atto 3", "Dolphin", "e2", "Han", "Qin Plus", "Seal", "Seal 07 EV", "Seal U", "Seagull", "Song L", "Song Plus", "Tang", "Yuan Plus"],
+      "Cadillac": ["ATS", "CT4", "CT5", "CTS", "DeVille", "ELR", "Escalade", "Escalade IQ", "Escalade IQL", "Lyriq", "Optiq", "SRX", "Vistiq", "XT4", "XT5", "XT6", "XTS"],
       "Changan": ["Alsvin", "CS35 Plus", "CS55 Plus", "CS75 Plus", "CS85 Coupe", "CS95", "Eado", "Hunter", "Lamore", "UNI-K", "UNI-T", "UNI-V"],
       "Chery": ["Arrizo 5", "Arrizo 8", "Tiggo 2 Pro", "Tiggo 4 Pro", "Tiggo 7 Pro", "Tiggo 8", "Tiggo 8 Pro Max", "Tiggo 9"],
       "Chevrolet": ["Aveo", "Blazer", "Bolt", "Camaro", "Captiva", "Cobalt", "Colorado", "Corvette", "Cruze", "Damas", "Equinox", "Impala", "Labo", "Lacetti", "Malibu", "Matiz", "Monza", "Nexia", "Niva", "Onix", "Orlando", "Silverado", "Spark", "Suburban", "Tahoe", "Tracker", "Trailblazer", "Traverse", "Trax"],
@@ -791,6 +816,8 @@
       "Dongfeng": ["Aeolus", "Box", "E70", "Fengon 500", "Fengon 580", "H30 Cross", "Huge", "Mage", "Nammi", "Rich 6", "SX6", "Voyah Free"],
       "DS Automobiles": ["DS 3", "DS 4", "DS 7", "DS 9"],
       "Exeede": ["LX", "RX", "TXL", "VX"],
+      "Fang Cheng Bao": ["Bao 5", "Bao 8", "Tai 3"],
+      "Farizon": ["SuperVAN", "SV"],
       "Ferrari": ["296 GTB", "296 GTS", "360", "458 Italia", "488", "812 Superfast", "California", "Daytona SP3", "Enzo", "F8 Tributo", "F40", "F50", "FF", "GTC4Lusso", "LaFerrari", "Portofino", "Purosangue", "Roma", "SF90 Stradale", "Testarossa"],
       "Fiat": ["124 Spider", "500", "500e", "500X", "Albea", "Bravo", "Doblo", "Ducato", "Freemont", "Grande Punto", "Linea", "Panda", "Punto", "Qubo", "Tipo", "Uno"],
       "Fisker": ["Karma", "Ocean"],
@@ -806,7 +833,8 @@
       "Honda": ["Accord", "Acty", "Civic", "CR-V", "CR-Z", "Element", "Fit", "HR-V", "Insight", "Inspire", "Jazz", "Legend", "N-Box", "Odyssey", "Passport", "Pilot", "Prelude", "Ridgeline", "S2000", "Stepwgn", "Stream", "ZR-V"],
       "Hongqi": ["E-HS9", "H5", "H7", "H9", "HS3", "HS5", "HS7", "HQ9"],
       "Hummer": ["H1", "H2", "H3", "EV"],
-      "Hyundai": ["Accent", "Avante", "Azera", "Bayon", "Creta", "Elantra", "Entourage", "Equus", "Genesis Coupe", "Getz", "Grandeur", "H-1", "i20", "i30", "i40", "Ioniq", "Ioniq 5", "Ioniq 6", "ix35", "Kona", "Matrix", "Palisade", "Santa Fe", "Solaris", "Sonata", "Starex", "Staria", "Terracan", "Tucson", "Veloster", "Venue", "Veracruz"],
+      "Hyundai": ["Accent", "Avante", "Azera", "Bayon", "Creta", "Elantra", "Entourage", "Equus", "Genesis Coupe", "Getz", "Grandeur", "H-1", "i20", "i30", "i40", "Ioniq", "Ioniq 5", "Ioniq 6", "Ioniq 9", "ix35", "Kona", "Matrix", "Palisade", "Santa Fe", "Solaris", "Sonata", "Starex", "Staria", "Terracan", "Tucson", "Veloster", "Venue", "Veracruz"],
+      "Hyptec": ["GT", "HT", "SSR"],
       "Isuzu": ["D-Max", "MU-X", "Trooper", "VehiCROSS"],
       "IM Motors": ["L6", "L7", "LS6", "LS7"],
       "Infiniti": ["EX35", "FX35", "FX37", "FX50", "G25", "G35", "G37", "JX35", "M35", "M37", "Q30", "Q50", "Q60", "Q70", "QX30", "QX50", "QX55", "QX56", "QX60", "QX70", "QX80"],
@@ -817,7 +845,7 @@
       "JMC": ["Vigus", "Yuhu"],
       "Kaiyi": ["E5", "X3", "X3 Pro", "X7"],
       "KG Mobility (SsangYong)": ["Actyon", "Chairman", "Korando", "Kyron", "Musso", "Rexton", "Rodius", "Tivoli", "Torres"],
-      "Kia": ["Bongo", "Cadenza", "Carens", "Carnival", "Ceed", "Cerato", "EV5", "EV6", "EV9", "Forte", "K3", "K5", "K8", "K9", "Mohave", "Niro", "Optima", "Picanto", "Rio", "Seltos", "Sorento", "Soul", "Sportage", "Stinger", "Stonic", "Telluride", "XCeed"],
+      "Kia": ["Bongo", "Cadenza", "Carens", "Carnival", "Ceed", "Cerato", "EV3", "EV5", "EV6", "EV9", "Forte", "K3", "K5", "K8", "K9", "Mohave", "Niro", "Optima", "Picanto", "Rio", "Seltos", "Sorento", "Soul", "Sportage", "Stinger", "Stonic", "Telluride", "XCeed"],
       "Koenigsegg": ["Agera", "CC850", "Gemera", "Jesko", "Regera"],
       "Lada (ВАЗ)": ["2101", "2104", "2105", "2106", "2107", "2108", "2109", "2110", "2112", "2114", "2115", "Granta", "Kalina", "Largus", "Niva", "Niva Legend", "Niva Travel", "Priora", "Vesta", "XRAY"],
       "Lamborghini": ["Aventador", "Countach", "Diablo", "Gallardo", "Huracán", "Murciélago", "Revuelto", "Temerario", "Urus"],
@@ -852,6 +880,7 @@
       "Pontiac": ["Firebird", "G6", "GTO", "Solstice", "Torrent", "Vibe"],
       "Porsche": ["356", "718 Boxster", "718 Cayman", "911", "924", "928", "944", "959", "968", "Carrera GT", "Cayenne", "Macan", "Panamera", "Taycan"],
       "Proton": ["Persona", "Saga", "X50", "X70", "X90"],
+      "Radar / Riddara": ["RD6", "Horizon"],
       "RAM": ["1500", "2500", "3500", "ProMaster", "TRX"],
       "Ravon": ["Gentra", "Matiz", "Nexia R3", "R2", "R3", "R4"],
       "Renault": ["Arkana", "Captur", "Clio", "Duster", "Espace", "Fluence", "Kadjar", "Kangoo", "Koleos", "Laguna", "Logan", "Master", "Megane", "Sandero", "Scenic", "Symbol", "Taliant", "Trafic", "Twingo", "Zoe"],
@@ -872,7 +901,7 @@
       "Tank": ["300", "400", "500", "700"],
       "Tata": ["Harrier", "Nexon", "Punch", "Safari", "Tiago"],
       "Tesla": ["Cybertruck", "Model 3", "Model S", "Model X", "Model Y", "Roadster"],
-      "Toyota": ["4Runner", "Alphard", "Altezza", "Aqua", "Aurion", "Auris", "Avalon", "Avensis", "bZ4X", "C-HR", "Caldina", "Camry", "Carina", "Celica", "Century", "Chaser", "Corolla", "Corolla Cross", "Corolla Fielder", "Crown", "Crown Kluger", "Echo", "Estima", "FJ Cruiser", "Fortuner", "FunCargo", "GR86", "Harrier", "HiAce", "Highlander", "Hilux", "iQ", "ipsum", "ist", "Kluger", "Land Cruiser", "Land Cruiser Prado", "Mark II", "Mark X", "Matrix", "MR2", "Noah", "Passo", "Picnic", "Platz", "Porte", "Premio", "Previa", "Prius", "Prius c", "Prius v", "Probox", "RAV4", "Rush", "Sai", "Sequoia", "Sienna", "Sienta", "Soarer", "Solara", "Spade", "Supra", "Tacoma", "Tercel", "Tundra", "Urban Cruiser", "Vanguard", "Vellfire", "Venza", "Verossa", "Vitz", "Voltz", "VOXY", "Will VS", "Windom", "Wish", "Yaris", "Yaris Cross"],
+      "Toyota": ["4Runner", "Alphard", "Altezza", "Aqua", "Aurion", "Auris", "Avalon", "Avensis", "bZ", "bZ Woodland", "bZ4X", "C-HR", "C-HR EV", "Caldina", "Camry", "Carina", "Celica", "Century", "Chaser", "Corolla", "Corolla Cross", "Corolla Fielder", "Crown", "Crown Kluger", "Echo", "Estima", "FJ Cruiser", "Fortuner", "FunCargo", "GR86", "Harrier", "HiAce", "Highlander", "Highlander EV", "Hilux", "iQ", "ipsum", "ist", "Kluger", "Land Cruiser", "Land Cruiser Prado", "Mark II", "Mark X", "Matrix", "MR2", "Noah", "Passo", "Picnic", "Platz", "Porte", "Premio", "Previa", "Prius", "Prius c", "Prius v", "Probox", "RAV4", "Rush", "Sai", "Sequoia", "Sienna", "Sienta", "Soarer", "Solara", "Spade", "Supra", "Tacoma", "Tercel", "Tundra", "Urban Cruiser", "Vanguard", "Vellfire", "Venza", "Verossa", "Vitz", "Voltz", "VOXY", "Will VS", "Windom", "Wish", "Yaris", "Yaris Cross"],
       "UAZ (УАЗ)": ["452 (Буханка)", "469", "Hunter", "Patriot", "Pickup", "Profi"],
       "Vauxhall": ["Astra", "Corsa", "Insignia", "Mokka", "Zafira"],
       "VinFast": ["VF 3", "VF 5", "VF 6", "VF 7", "VF 8", "VF 9"],
@@ -882,6 +911,7 @@
       "Wuling": ["Bingo", "Hongguang Mini EV", "Jiaochen", "Starlight"],
       "Xiaomi": ["SU7", "YU7"],
       "XPeng": ["G3", "G6", "G9", "M03", "P5", "P7", "X9"],
+      "Yangwang": ["U7", "U8", "U9"],
       "Zeekr": ["001", "007", "009", "7X", "Mix", "X"],
       "Zotye": ["Coupa", "SR7", "SR9", "T600", "T700"],
       "ГАЗ": ["21 (Волга)", "24 (Волга)", "3102", "3110", "31105", "ГАЗель", "Соболь"],
@@ -907,7 +937,10 @@
       "мазда": "Mazda", "mazda": "Mazda",
       "хонда": "Honda", "honda": "Honda",
       "тесла": "Tesla", "tesla": "Tesla",
-      "порше": "Porsche", "porsche": "Porsche"
+      "порше": "Porsche", "porsche": "Porsche",
+      "зикр": "Zeekr", "zeekr": "Zeekr",
+      "бид": "BYD", "byd": "BYD",
+      "сяоми": "Xiaomi", "xiaomi": "Xiaomi"
     };
 
     function resolveBrandFromText(raw) {
@@ -931,11 +964,24 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
+    function isEvAd(a) {
+      return String(a?.fuel || "").toLowerCase().includes("электр") || String(a?.engine || "").toLowerCase().includes("электр");
+    }
+
+    function buildDefaultDesc(a) {
+      if (isEvAd(a)) {
+        return `Электромобиль ${a.title} (${a.city}). Батарея: ${a.batteryKwh}, жүрүү запасы: ${a.rangeKm}, порт: ${a.chargePort}, SOH: ${a.batteryHealth}. Түсү: ${a.color}, пробег: ${Number(a.mileage || 0).toLocaleString("ru-RU")} км. Заряддоо системасы жана жүрүш бөлүгү текшерилген.`;
+      }
+      return "Кузов таза, кыймылдаткыч жана коробка эң жакшы абалда. Бардык документтери түгөл.";
+    }
+
     function normalizeAd(a) {
       const rawUsd = a?.priceUsd ?? a?.price ?? 0;
       const priceUsd = Math.max(0, toSafeNum(rawUsd, 0));
       const priceKgs = Math.max(0, toSafeNum(a?.priceKgs, Math.round(priceUsd * USD_TO_KGS)));
-      return {
+      const fuelStr = String(a?.fuel || "Бензин");
+      const ev = fuelStr.toLowerCase().includes("электр");
+      const normalized = {
         ...a,
         id: toSafeNum(a?.id, Date.now()),
         year: toSafeNum(a?.year, 2022),
@@ -944,18 +990,22 @@
         brand: String(a?.brand || "Toyota"),
         model: String(a?.model || "Camry"),
         color: String(a?.color || "Көрсөтүлгөн эмес"),
-        engine: String(a?.engine || "2.5 л"),
-        gearbox: String(a?.gearbox || "Автомат"),
+        engine: String(a?.engine || (ev ? "Электро (150 кВт)" : "2.5 л")),
+        gearbox: String(a?.gearbox || (ev ? "Редуктор (1-ст. EV)" : "Автомат")),
         steering: String(a?.steering || "Сол"),
-        fuel: String(a?.fuel || "Бензин"),
+        fuel: fuelStr,
         mileage: Math.max(0, toSafeNum(a?.mileage, 0)),
         city: String(a?.city || "Бишкек"),
         sellerPhone: String(a?.sellerPhone || "996555000000"),
         sellerName: String(a?.sellerName || `Сатуучу • ${String(a?.sellerPhone || "996555000000").slice(-4)}`),
-        bodyType: String(a?.bodyType || "Седан"),
-        drive: String(a?.drive || "Передний"),
-        powerHp: String(a?.powerHp || "181 л.с."),
-        cylinders: String(a?.cylinders || "4"),
+        bodyType: String(a?.bodyType || (ev ? "Кроссовер / EV" : "Седан")),
+        drive: String(a?.drive || (ev ? "Полный / Задний EV" : "Передний")),
+        powerHp: String(a?.powerHp || (ev ? "204 л.с. (150 кВт)" : "181 л.с.")),
+        cylinders: String(a?.cylinders || (ev ? "Электромотор" : "4")),
+        batteryKwh: String(a?.batteryKwh || (ev ? "71.4 кВт⋅ч" : "—")),
+        rangeKm: String(a?.rangeKm || (ev ? "550 км" : "—")),
+        chargePort: String(a?.chargePort || (ev ? "GB/T (DC + AC)" : "—")),
+        batteryHealth: String(a?.batteryHealth || (ev ? "99%" : "—")),
         interior: String(a?.interior || "Кожа / Тёмный"),
         vin: String(a?.vin || "4T1*******U"),
         customs: String(a?.customs || "Растаможен"),
@@ -972,9 +1022,10 @@
         regPlate: String(a?.regPlate || "КР / Кыргызстан"),
         exchange: String(a?.exchange || "Каралат"),
         title: String(a?.title || `${a?.brand || "Авто"} ${a?.model || ""}`.trim()),
-        desc: String(a?.desc || "Кузов таза, кыймылдаткыч жана коробка эң жакшы абалда. Бардык документтери түгөл."),
         photos: Array.isArray(a?.photos) && a.photos.length ? a.photos : [PLACEHOLDER_IMG]
       };
+      normalized.desc = String(a?.desc || buildDefaultDesc(normalized));
+      return normalized;
     }
 
     /* Unified 1-step Back Navigation Stack */
@@ -1139,23 +1190,27 @@
       "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=1200&q=85"
     ];
 
-    const POPULAR_SEED = ["Toyota", "Honda", "Lexus", "Mercedes-Benz", "BMW", "Audi", "BYD", "Hyundai", "Kia", "Volkswagen", "Chevrolet", "Nissan"];
+    const POPULAR_SEED = ["Toyota", "Honda", "Lexus", "Mercedes-Benz", "BMW", "Audi", "BYD", "Zeekr", "Tesla", "Xiaomi", "Li Auto (Lixiang)", "Hyundai"];
     const seedAds = Array.from({ length: 24 }, (_, i) => {
       const b = POPULAR_SEED[i % POPULAR_SEED.length];
       const models = CAR_CATALOG[b] || ["Model"];
       const m = models[i % models.length];
       const y = 1995 + (i * 3) % 31;
       const usd = 4500 + i * 700;
-      const isEv = b === "BYD";
+      const isEv = ["BYD", "Zeekr", "Tesla", "Xiaomi"].includes(b);
       const phone = `996555${String(100000 + i * 731).slice(-6)}`;
       return normalizeAd({
         id: 1001 + i, brand: b, model: m, title: `${b} ${m} ${y}`,
         priceUsd: usd, priceKgs: Math.round(usd * USD_TO_KGS),
         year: y, color: COLORS[i % COLORS.length],
-        engine: isEv ? "Электро" : ENGINES[i % 4],
-        gearbox: GEARBOXES[i % GEARBOXES.length],
+        engine: isEv ? "Электро (180 кВт)" : ENGINES[i % 4],
+        gearbox: isEv ? "Редуктор (1-ст. EV)" : GEARBOXES[i % GEARBOXES.length],
         steering: i % 5 === 0 ? "Оң" : "Сол",
         fuel: isEv ? "Электро" : FUELS[i % 4],
+        batteryKwh: isEv ? "75.6 кВт⋅ч" : "—",
+        rangeKm: isEv ? "580 км" : "—",
+        chargePort: isEv ? "GB/T (DC + AC)" : "—",
+        batteryHealth: isEv ? "99%" : "—",
         mileage: 30000 + (i * 12500) % 180000,
         city: i % 2 ? "Ош" : "Бишкек", sellerPhone: phone, sellerName: `Сатуучу #${i + 1}`, mine: false,
         photos: [PHOTO_POOL[i % PHOTO_POOL.length], PHOTO_POOL[(i + 1) % PHOTO_POOL.length]]
@@ -1388,7 +1443,7 @@
       const filtered = pool.filter(item => !q || item.model.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q) || item.brand === resolvedBrand);
       document.getElementById("modelCountBadge").textContent = `${filtered.length}`;
       const head = !q ? `<button class="pill ${selectedModel==="all"?"active":""}" data-m="all" data-mb="all">Все модели</button>` : "";
-      document.getElementById("modelPills").innerHTML = head + filtered.slice(0, 140).map(item =>
+      document.getElementById("modelPills").innerHTML = head + filtered.slice(0, 260).map(item =>
         `<button class="pill ${selectedModel===item.model?"active":""}" data-m="${escapeHtml(item.model)}" data-mb="${escapeHtml(item.brand)}">${escapeHtml(item.model)}${!resolvedBrand ? ` <small style="opacity:.65;margin-left:4px;">${escapeHtml(item.brand)}</small>` : ""}</button>`
       ).join("");
 
@@ -1446,9 +1501,41 @@
       document.getElementById("listings").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
+    /* Post Form Fuel -> EV Adaptation */
+    function syncPostFuelMode() {
+      const fuelVal = document.getElementById("postFuelSelect").value;
+      const isEv = fuelVal === "Электро";
+      document.getElementById("evFieldsBox").classList.toggle("open", isEv);
+      const engineLabel = document.getElementById("engineFieldLabel");
+      const engineInput = document.getElementById("postEngineInput");
+      const gearboxSelect = document.getElementById("postGearboxSelect");
+      const descInput = document.getElementById("postDescInput");
+      if (isEv) {
+        engineLabel.textContent = "Кубаттуулук / Электромотор (кВт)";
+        if (!engineInput.value.toLowerCase().includes("квт") && !engineInput.value.toLowerCase().includes("электр")) {
+          engineInput.value = "Электро (150 кВт)";
+        }
+        gearboxSelect.value = "Редуктор (1-ст. EV)";
+        if (!descInput.value.trim()) {
+          descInput.value = "Электромобиль эң жакшы абалда. Батарея, заряддоо порту жана жүрүш запасы текшерилген.";
+        }
+      } else {
+        engineLabel.textContent = "Объём двигателя";
+        if (engineInput.value.toLowerCase().includes("квт") || engineInput.value.toLowerCase().includes("электр")) {
+          engineInput.value = "2.5 л";
+        }
+        if (gearboxSelect.value === "Редуктор (1-ст. EV)") gearboxSelect.value = "Автомат";
+      }
+    }
+    document.getElementById("postFuelSelect").addEventListener("change", syncPostFuelMode);
+
     /* Карточкада «Удалить» баскычы жок: «Написать» жана «Связь» гана */
     function cardHTML(raw) {
       const a = normalizeAd(raw);
+      const ev = isEvAd(a);
+      const specLine = ev
+        ? `⚡ ${escapeHtml(a.engine)} • ${escapeHtml(a.batteryKwh)} • Запас: ${escapeHtml(a.rangeKm)} • ${escapeHtml(a.chargePort)}`
+        : `${a.year} г. • ${escapeHtml(a.engine)} • ${escapeHtml(a.gearbox)} • ${escapeHtml(a.steering)} руль • ${escapeHtml(a.color)}`;
       return `
         <article class="card">
           <div class="thumb-wrap" data-photo="${a.id}">
@@ -1460,7 +1547,7 @@
               <div class="title">${escapeHtml(a.title)}</div>
               <div class="price">${a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада"}</div>
               <div class="price-kgs">${a.priceUsd > 0 ? `≈ ${a.priceKgs.toLocaleString("ru-RU")} сом` : ""}</div>
-              <div class="specs-line">${a.year} г. • ${escapeHtml(a.engine)} • ${escapeHtml(a.gearbox)} • ${escapeHtml(a.steering)} руль • ${escapeHtml(a.color)}</div>
+              <div class="specs-line ${ev ? "ev" : ""}">${specLine}</div>
               <div class="meta">📍 ${escapeHtml(a.city)}</div>
             </div>
             <div class="card-actions">
@@ -1483,7 +1570,7 @@
         if (minV && a.priceUsd < minV) return false;
         if (maxV && a.priceUsd > maxV) return false;
         if (!q) return true;
-        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.color} ${a.gearbox}`.toLowerCase().includes(q) || (resolvedBrand && a.brand === resolvedBrand);
+        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.color} ${a.gearbox} ${a.fuel} ${a.batteryKwh} ${a.rangeKm}`.toLowerCase().includes(q) || (resolvedBrand && a.brand === resolvedBrand);
       });
       const box = document.getElementById("listings");
       box.innerHTML = pool.slice(0, shownLimit).map(cardHTML).join("") || `<div class="panel">Ничего не найдено.</div>`;
@@ -1536,24 +1623,34 @@
     const onFsPointerEnd = e => { if (!fsPointers.has(e.pointerId)) return; fsPointers.delete(e.pointerId); if (fsPointers.size === 1) { const [rem] = [...fsPointers.values()]; isPinching = false; dragStartX = rem.x; dragStartY = rem.y; dragStartTx = fsTx; dragStartTy = fsTy; return; } if (fsPointers.size === 0) { isPinching = false; if (fsScale <= 1.05) { const dx = e.clientX - dragStartX; if (Math.abs(dx) > 55) stepPhotoOnly(dx < 0 ? 1 : -1); else resetFsZoom(true); } else { clampPan(); applyFsTransform(true); } } };
     fsStage.addEventListener("pointerup", onFsPointerEnd); fsStage.addEventListener("pointercancel", onFsPointerEnd);
 
-    /* Detail Modal (29 specs) */
+    /* Detail Modal (29+ specs, EV-aware) */
     function renderDetailModal(a, itemsList, expandMore = false) {
       const phone = cleanPhone(a.sellerPhone);
       const usdText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада";
       const kgsText = a.priceUsd > 0 ? `≈ ${a.priceKgs.toLocaleString("ru-RU")} сом` : "";
       const photoCount = a.photos?.length || 1;
+      const ev = isEvAd(a);
+      const evBlockHtml = ev ? `
+        <div class="specs-group-title">⚡ Электромобиль маалыматтары</div>
+        <div class="detail-grid">
+          <div class="detail-card"><span>Батарея (кВт⋅ч)</span><b>${escapeHtml(a.batteryKwh)}</b></div>
+          <div class="detail-card"><span>Жүрүү запасы</span><b>${escapeHtml(a.rangeKm)}</b></div>
+          <div class="detail-card"><span>Заряддоо порту</span><b>${escapeHtml(a.chargePort)}</b></div>
+          <div class="detail-card"><span>SOH / Абалы</span><b>${escapeHtml(a.batteryHealth)}</b></div>
+        </div>` : "";
       document.getElementById("detailModal").innerHTML = `
         <div class="detail-top"><button class="btn sm" id="btnBackDetail" type="button">← Назад</button><h3>${escapeHtml(a.title)}</h3></div>
         <div class="gallery-stage" id="galleryStage"><img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" /><div class="gallery-badge">🔍 Толук экран / Zoom • ${photoCount} сүрөт</div></div>
         <div class="detail-price-banner"><span class="detail-price-usd">${escapeHtml(usdText)}</span><span class="detail-price-kgs">${escapeHtml(kgsText)}</span></div>
         <button class="btn" id="btnToggleMoreSpecs" type="button" aria-expanded="${expandMore ? "true" : "false"}">${expandMore ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾"}</button>
         <div class="more-specs-wrap ${expandMore ? "open" : ""}" id="moreSpecsWrap">
+          ${evBlockHtml}
           <div class="specs-group-title">Негизги маалыматтар</div>
           <div class="detail-grid">
             <div class="detail-card"><span>1. Марка / Модель</span><b>${escapeHtml(a.title)}</b></div>
             <div class="detail-card"><span>2. Жылы (Год)</span><b>${a.year} г.</b></div>
             <div class="detail-card"><span>3. Түсү (Цвет)</span><b>${escapeHtml(a.color)}</b></div>
-            <div class="detail-card"><span>4. Көлөмү (Объём)</span><b>${escapeHtml(a.engine)}</b></div>
+            <div class="detail-card"><span>4. ${ev ? "Кубаттуулук / Мотор" : "Көлөмү (Объём)"}</span><b>${escapeHtml(a.engine)}</b></div>
             <div class="detail-card"><span>5. Коробка</span><b>${escapeHtml(a.gearbox)}</b></div>
             <div class="detail-card"><span>6. Руль</span><b>${escapeHtml(a.steering)}</b></div>
             <div class="detail-card"><span>7. Күйүүчү май</span><b>${escapeHtml(a.fuel)}</b></div>
@@ -1625,10 +1722,32 @@
     document.getElementById("btnLoadMore").onclick = () => { shownLimit += 18; renderFeed(); };
     document.getElementById("btnPickPhotos").onclick = () => document.getElementById("postPhotosInput").click();
     document.getElementById("postPhotosInput").onchange = async e => { for (const f of Array.from(e.target.files||[]).slice(0, MAX_POST_PHOTOS - draftPhotos.length)) { const r = new FileReader(); await new Promise(res => { r.onload = () => { draftPhotos.push(r.result); res(); }; r.readAsDataURL(f); }); } document.getElementById("postPhotoPreview").innerHTML = draftPhotos.map(src => `<div class="photo-item"><img src="${src}" alt="" /></div>`).join(""); };
-    document.getElementById("postForm").onsubmit = e => { e.preventDefault(); const fd = new FormData(e.target), price = Math.max(0, toSafeNum(fd.get("price"), 0)), isKgs = fd.get("priceCurrency") === "KGS"; userAds.unshift(normalizeAd({ id: Date.now(), brand: fd.get("brand"), model: fd.get("model"), title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`, priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price, priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS), year: toSafeNum(fd.get("year"), 2022), color: fd.get("color"), engine: fd.get("engine"), gearbox: fd.get("gearbox"), steering: fd.get("steering"), fuel: fd.get("fuel"), mileage: toSafeNum(fd.get("mileage"), 0), city: fd.get("city"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true, photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]] })); draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); navStack.length = 0; applyTabView("tabHome"); renderFeed(); };
+    document.getElementById("postForm").onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(e.target), price = Math.max(0, toSafeNum(fd.get("price"), 0)), isKgs = fd.get("priceCurrency") === "KGS";
+      const fuelVal = String(fd.get("fuel") || "Бензин");
+      const ev = fuelVal === "Электро";
+      userAds.unshift(normalizeAd({
+        id: Date.now(), brand: fd.get("brand"), model: fd.get("model"),
+        title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`,
+        priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price,
+        priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS),
+        year: toSafeNum(fd.get("year"), 2022), color: fd.get("color"),
+        engine: fd.get("engine"), gearbox: fd.get("gearbox"), steering: fd.get("steering"),
+        fuel: fuelVal,
+        batteryKwh: ev ? (fd.get("batteryKwh") || "71.4 кВт⋅ч") : "—",
+        rangeKm: ev ? (fd.get("rangeKm") || "550 км") : "—",
+        chargePort: ev ? (fd.get("chargePort") || "GB/T (DC + AC)") : "—",
+        batteryHealth: ev ? (fd.get("batteryHealth") || "99%") : "—",
+        mileage: toSafeNum(fd.get("mileage"), 0), city: fd.get("city"),
+        sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true,
+        photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]]
+      }));
+      draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); syncPostFuelMode(); navStack.length = 0; applyTabView("tabHome"); renderFeed();
+    };
     document.getElementById("btnBackSheet").onclick = backOneStep;
 
-    syncAuthUI(); applyAuthState(); renderFilters(); renderFeed(); renderChatTab();
+    syncAuthUI(); applyAuthState(); syncPostFuelMode(); renderFilters(); renderFeed(); renderChatTab();
   </script>
 </body>
 </html>

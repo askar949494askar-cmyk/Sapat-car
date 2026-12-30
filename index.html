@@ -151,16 +151,6 @@
     }
     .pill.active { background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%); color: #fff; border-color: var(--red); font-weight: 700; }
 
-    /* Home Strip */
-    .home-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .home-strip-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-    .home-strip-title { font-size: 14px; font-weight: 800; color: var(--black); }
-    .user-chip {
-      font-size: 12px; color: var(--muted); background: var(--surface);
-      border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
-      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-
     /* Price Bar */
     .price-bar {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 6px; align-items: center;
@@ -180,7 +170,8 @@
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fav-btn { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.92); font-size: 17px; cursor: pointer; }
     .card-body { padding: 12px; display: grid; gap: 6px; flex: 1; }
-    .title { font-weight: 800; font-size: 15px; cursor: pointer; }
+    .info-hit { display: grid; gap: 5px; cursor: pointer; }
+    .title { font-weight: 800; font-size: 15px; }
     .price { font-weight: 800; color: var(--red-dark); font-size: 16px; }
     .price-kgs { font-size: 12px; font-weight: 600; color: var(--muted); }
     .specs-line { font-size: 12.5px; color: #374151; line-height: 1.35; background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; }
@@ -465,18 +456,6 @@
     </header>
 
     <section id="tabHome" class="section active">
-      <div class="home-strip">
-        <div class="home-strip-left">
-          <span class="home-strip-title">Главная</span>
-          <span id="userChip" class="user-chip"></span>
-        </div>
-        <div class="scroll-row">
-          <button class="pill active" data-feed="all">Все объявления</button>
-          <button class="pill" data-feed="new">Сначала новые</button>
-          <button class="pill" data-feed="mine">Мои</button>
-        </div>
-      </div>
-
       <div id="listings" class="grid"></div>
       <button id="btnLoadMore" class="btn primary" type="button">Показать ещё</button>
     </section>
@@ -731,9 +710,18 @@
       };
     }
 
-    /* 1-step Back Navigation */
+    /* Unified 1-step Back Navigation Stack */
     let currentTab = "tabHome";
     const navStack = [];
+    let ignorePopState = false;
+
+    function syncBodyLocks() {
+      const fsOpen = document.getElementById("fsViewer").classList.contains("open");
+      const detailOpen = document.getElementById("detailBackdrop").classList.contains("open");
+      const sheetOpen = document.getElementById("sheetBackdrop").classList.contains("open");
+      document.body.classList.toggle("fs-open", fsOpen);
+      document.body.classList.toggle("modal-open", detailOpen || sheetOpen);
+    }
 
     function applyTabView(tabId) {
       currentTab = tabId;
@@ -746,38 +734,60 @@
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
+    function pushStep(entry) {
+      navStack.push(entry);
+      try { history.pushState({ skaStep: navStack.length }, ""); } catch (_) {}
+    }
+
     function navigateTo(tabId) {
       if (tabId === currentTab) return;
-      navStack.push(currentTab);
-      try { history.pushState({ skaView: tabId }, ""); } catch (_) {}
+      const prevTab = currentTab;
+      pushStep({ type: "tab", tab: prevTab });
       applyTabView(tabId);
     }
 
-    function closeTopOverlayOnly() {
-      const fs = document.getElementById("fsViewer");
-      const sheet = document.getElementById("sheetBackdrop");
-      const detail = document.getElementById("detailBackdrop");
-      let closed = false;
-      if (fs.classList.contains("open")) { fs.classList.remove("open"); closed = true; }
-      else if (sheet.classList.contains("open")) { sheet.classList.remove("open"); closed = true; }
-      else if (detail.classList.contains("open")) { detail.classList.remove("open"); closed = true; }
-      document.body.classList.toggle("fs-open", fs.classList.contains("open"));
-      document.body.classList.toggle("modal-open", detail.classList.contains("open") || sheet.classList.contains("open"));
-      return closed;
+    function closeOverlayEntry(entry) {
+      if (entry.type === "fs") document.getElementById("fsViewer").classList.remove("open");
+      if (entry.type === "detail") document.getElementById("detailBackdrop").classList.remove("open");
+      if (entry.type === "sheet") document.getElementById("sheetBackdrop").classList.remove("open");
+      syncBodyLocks();
     }
 
-    function goBackOneStep() {
-      if (closeTopOverlayOnly()) return;
-      const prev = navStack.length ? navStack.pop() : "tabHome";
-      applyTabView(prev);
+    function popOneStepLocal() {
+      const entry = navStack.pop();
+      if (!entry) {
+        document.getElementById("fsViewer").classList.remove("open");
+        document.getElementById("sheetBackdrop").classList.remove("open");
+        document.getElementById("detailBackdrop").classList.remove("open");
+        syncBodyLocks();
+        applyTabView("tabHome");
+        return;
+      }
+      if (entry.type === "tab") applyTabView(entry.tab);
+      else closeOverlayEntry(entry);
     }
 
-    try { history.replaceState({ skaView: "tabHome" }, ""); } catch (_) {}
-    window.addEventListener("popstate", () => goBackOneStep());
-    document.querySelectorAll(".btnBackOne").forEach(btn => btn.onclick = () => {
-      if (history.length > 1 && navStack.length) history.back();
-      else goBackOneStep();
+    function backOneStep() {
+      if (!navStack.length) {
+        popOneStepLocal();
+        return;
+      }
+      ignorePopState = true;
+      try { history.back(); } catch (_) { ignorePopState = false; }
+      setTimeout(() => {
+        if (ignorePopState) {
+          ignorePopState = false;
+          popOneStepLocal();
+        }
+      }, 60);
+    }
+
+    try { history.replaceState({ skaStep: 0 }, ""); } catch (_) {}
+    window.addEventListener("popstate", () => {
+      ignorePopState = false;
+      popOneStepLocal();
     });
+    document.querySelectorAll(".btnBackOne").forEach(btn => btn.onclick = backOneStep);
 
     /* Auth & Profile */
     async function sha256Hex(text) {
@@ -811,10 +821,6 @@
       const s = getSession();
       return s ? (loadUsers().find(u => u.email === s.email) || s) : null;
     }
-    function updateUserChip() {
-      const u = getCurrentUserRecord();
-      document.getElementById("userChip").textContent = u ? `👤 ${u.login || u.email}${u.phone ? ` • ${u.phone}` : ""}` : "";
-    }
     function syncTopupLink() {
       const u = getCurrentUserRecord();
       const amt = Math.max(100, toSafeNum(document.getElementById("topupAmountInput").value, 1000));
@@ -837,7 +843,6 @@
       const locked = !getSession();
       authGate.classList.toggle("open", locked);
       document.body.classList.toggle("auth-locked", locked);
-      updateUserChip();
       if (!locked) syncProfileModal();
     }
 
@@ -868,7 +873,7 @@
       const users = loadUsers(), idx = users.findIndex(u => u.email === s.email);
       const next = { login: document.getElementById("profLogin").value.trim().toLowerCase(), email: document.getElementById("profEmail").value.trim().toLowerCase(), phone: document.getElementById("profPhone").value.trim() };
       if (idx >= 0) Object.assign(users[idx], next);
-      saveUsers(users); setSession({ ...s, ...next }); updateUserChip(); syncProfileModal();
+      saveUsers(users); setSession({ ...s, ...next }); syncProfileModal();
       document.getElementById("profileStatus").textContent = "Личный маалыматтар сакталды.";
     };
     document.getElementById("topupAmountInput").addEventListener("input", syncTopupLink);
@@ -937,7 +942,7 @@
     let favs = new Set((() => { try { return JSON.parse(localStorage.getItem("ska_favs") || "[]"); } catch (_) { return []; } })().map(Number));
     let chatHistory = (() => { try { return JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]"); } catch (_) { return []; } })();
     let chatCar = (() => { try { const c = JSON.parse(localStorage.getItem(CHAT_CAR_KEY) || "null"); return c ? normalizeAd(c) : null; } catch (_) { return null; } })();
-    let chatRole = "buyer", draftPhotos = [], selectedBrand = "all", selectedModel = "all", selectedYear = "all", openDrawer = null, feedMode = "all", searchQuery = "", shownLimit = 18;
+    let chatRole = "buyer", draftPhotos = [], selectedBrand = "all", selectedModel = "all", selectedYear = "all", openDrawer = null, searchQuery = "", shownLimit = 18;
 
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const cleanPhone = p => String(p || "996555000000").replace(/\D/g, "");
@@ -982,16 +987,18 @@
       const usd = a.priceUsd, kgs = a.priceKgs;
       return `
         <article class="card">
-          <div class="thumb-wrap" data-open="${a.id}">
+          <div class="thumb-wrap" data-photo="${a.id}">
             <img src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" />
             <button class="fav-btn" data-fav="${a.id}" type="button">${favs.has(Number(a.id))?"❤️":"🤍"}</button>
           </div>
           <div class="card-body">
-            <div class="title" data-open="${a.id}">${escapeHtml(a.title)}</div>
-            <div class="price">${usd > 0 ? `${usd.toLocaleString("ru-RU")} $` : "Келишим баада"}</div>
-            <div class="price-kgs">${usd > 0 ? `≈ ${kgs.toLocaleString("ru-RU")} сом` : ""}</div>
-            <div class="specs-line">${a.year} г. • ${escapeHtml(a.engine)} • ${escapeHtml(a.gearbox)} • ${escapeHtml(a.steering)} руль • ${escapeHtml(a.color)}</div>
-            <div class="meta">📍 ${escapeHtml(a.city)}</div>
+            <div class="info-hit" data-info="${a.id}">
+              <div class="title">${escapeHtml(a.title)}</div>
+              <div class="price">${usd > 0 ? `${usd.toLocaleString("ru-RU")} $` : "Келишим баада"}</div>
+              <div class="price-kgs">${usd > 0 ? `≈ ${kgs.toLocaleString("ru-RU")} сом` : ""}</div>
+              <div class="specs-line">${a.year} г. • ${escapeHtml(a.engine)} • ${escapeHtml(a.gearbox)} • ${escapeHtml(a.steering)} руль • ${escapeHtml(a.color)}</div>
+              <div class="meta">📍 ${escapeHtml(a.city)}</div>
+            </div>
             <div class="card-actions">
               ${a.mine ? `<button class="btn danger sm" data-del="${a.id}" type="button">Удалить</button>` : `<button class="btn primary sm" data-chat="${a.id}" type="button">Чат</button>`}
               <button class="btn sm" data-sheet="${a.id}" type="button">Связь</button>
@@ -1008,19 +1015,22 @@
         if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
         if (selectedModel !== "all" && !String(a.model).toLowerCase().includes(selectedModel.toLowerCase())) return false;
         if (selectedYear !== "all" && Number(a.year) !== Number(selectedYear)) return false;
-        if (feedMode === "mine" && !a.mine) return false;
         if (minV && a.priceUsd < minV) return false;
         if (maxV && a.priceUsd > maxV) return false;
         return !q || `${a.title} ${a.city} ${a.color} ${a.gearbox}`.toLowerCase().includes(q);
       });
-      if (feedMode === "new") pool.sort((a, b) => b.id - a.id);
       const box = document.getElementById("listings");
       box.innerHTML = pool.slice(0, shownLimit).map(cardHTML).join("") || `<div class="panel">Ничего не найдено.</div>`;
       document.getElementById("btnLoadMore").style.display = pool.length > shownLimit ? "inline-flex" : "none";
       const favList = allItems().filter(a => favs.has(Number(a.id)));
       document.getElementById("favListings").innerHTML = favList.length ? favList.map(cardHTML).join("") : `<div class="fav-empty">Тандалгандар бош.</div>`;
       [box, document.getElementById("favListings")].forEach(c => {
-        c.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openDetail(el.dataset.open));
+        c.querySelectorAll("[data-photo]").forEach(el => el.onclick = () => {
+          const list = allItems();
+          const idx = Math.max(0, list.findIndex(x => Number(x.id) === Number(el.dataset.photo)));
+          openFullscreenViewer(list, idx, 0);
+        });
+        c.querySelectorAll("[data-info]").forEach(el => el.onclick = () => openDetail(el.dataset.info, { expandMore: true }));
         c.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => { e.stopPropagation(); const id = Number(b.dataset.fav); favs.has(id)?favs.delete(id):favs.add(id); saveState(); renderFeed(); });
         c.querySelectorAll("[data-sheet]").forEach(b => b.onclick = e => { e.stopPropagation(); openSheet(b.dataset.sheet); });
         c.querySelectorAll("[data-chat]").forEach(b => b.onclick = e => { e.stopPropagation(); openChat(b.dataset.chat); });
@@ -1074,16 +1084,15 @@
     function openFullscreenViewer(cars, carIdx, photoIdx = 0) {
       fsCars = cars; fsCarIndex = carIdx; fsPhotoIndex = photoIdx;
       renderFsViewer();
-      fsViewer.classList.add("open");
-      document.body.classList.add("fs-open");
-      try { history.pushState({ skaModal: "fs" }, ""); } catch (_) {}
+      if (!fsViewer.classList.contains("open")) {
+        fsViewer.classList.add("open");
+        syncBodyLocks();
+        pushStep({ type: "fs" });
+      }
     }
 
     fsResetBtn.onclick = () => resetFsZoom(true);
-    document.getElementById("btnBackFs").onclick = () => {
-      if (history.state?.skaModal === "fs") history.back();
-      else closeTopOverlayOnly();
-    };
+    document.getElementById("btnBackFs").onclick = backOneStep;
 
     const getTwoPoints = () => { const pts = [...fsPointers.values()]; return [pts[0], pts[1]]; };
     const getDist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -1099,7 +1108,6 @@
         else if (fsCars.length > 1) { fsCarIndex = (fsCarIndex - 1 + fsCars.length) % fsCars.length; fsPhotoIndex = 0; }
       }
       renderFsViewer();
-      renderDetailModal(normalizeAd(fsCars[fsCarIndex]), fsCars);
     }
 
     fsStage.addEventListener("pointerdown", e => {
@@ -1185,8 +1193,8 @@
     fsStage.addEventListener("pointerup", onFsPointerEnd);
     fsStage.addEventListener("pointercancel", onFsPointerEnd);
 
-    /* Detail Modal: single «← Назад», hidden «Ещё» with 29 specs */
-    function renderDetailModal(a, itemsList) {
+    /* Detail Modal: single «← Назад», «Ещё» with 29 specs */
+    function renderDetailModal(a, itemsList, expandMore = false) {
       const idx = Math.max(0, itemsList.findIndex(x => Number(x.id) === Number(a.id)));
       const phone = cleanPhone(a.sellerPhone);
       const usdText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада";
@@ -1208,11 +1216,11 @@
           <span class="detail-price-kgs">${escapeHtml(kgsText)}</span>
         </div>
 
-        <button class="btn" id="btnToggleMoreSpecs" type="button" aria-expanded="false">
-          Ещё (29 маалымат: кузов, мотор, опциялар) ▾
+        <button class="btn" id="btnToggleMoreSpecs" type="button" aria-expanded="${expandMore ? "true" : "false"}">
+          ${expandMore ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾"}
         </button>
 
-        <div class="more-specs-wrap" id="moreSpecsWrap">
+        <div class="more-specs-wrap ${expandMore ? "open" : ""}" id="moreSpecsWrap">
           <div class="specs-group-title">Негизги маалыматтар</div>
           <div class="detail-grid">
             <div class="detail-card"><span>1. Марка / Модель</span><b>${escapeHtml(a.title)}</b></div>
@@ -1263,12 +1271,11 @@
         </div>
       `;
 
-      document.getElementById("btnBackDetail").onclick = () => {
-        if (history.state?.skaModal === "detail") history.back();
-        else closeTopOverlayOnly();
-      };
+      document.getElementById("btnBackDetail").onclick = backOneStep;
       document.getElementById("dChatBtn").onclick = () => {
-        closeTopOverlayOnly();
+        document.getElementById("detailBackdrop").classList.remove("open");
+        syncBodyLocks();
+        if (navStack[navStack.length - 1]?.type === "detail") navStack.pop();
         openChat(a.id);
       };
       document.getElementById("galleryStage").onclick = () => openFullscreenViewer(itemsList, idx, 0);
@@ -1282,14 +1289,17 @@
       };
     }
 
-    function openDetail(id) {
+    function openDetail(id, opts = {}) {
       const list = allItems();
       const a = findItem(id);
       if (!a || !list.length) return;
-      renderDetailModal(a, list);
-      document.getElementById("detailBackdrop").classList.add("open");
-      document.body.classList.add("modal-open");
-      try { history.pushState({ skaModal: "detail" }, ""); } catch (_) {}
+      renderDetailModal(a, list, Boolean(opts.expandMore));
+      const bd = document.getElementById("detailBackdrop");
+      if (!bd.classList.contains("open")) {
+        bd.classList.add("open");
+        syncBodyLocks();
+        pushStep({ type: "detail" });
+      }
     }
 
     function openSheet(id) {
@@ -1297,9 +1307,12 @@
       const phone = cleanPhone(a.sellerPhone);
       document.getElementById("sheetTitle").textContent = a.title;
       document.getElementById("sheetBody").innerHTML = `<a class="btn primary" href="tel:+${phone}">📞 +${phone}</a><a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
-      document.getElementById("sheetBackdrop").classList.add("open");
-      document.body.classList.add("modal-open");
-      try { history.pushState({ skaModal: "sheet" }, ""); } catch (_) {}
+      const bd = document.getElementById("sheetBackdrop");
+      if (!bd.classList.contains("open")) {
+        bd.classList.add("open");
+        syncBodyLocks();
+        pushStep({ type: "sheet" });
+      }
     }
 
     function openChat(id) { const a = findItem(id); if (a) chatCar = a; navigateTo("tabChat"); }
@@ -1325,7 +1338,6 @@
     document.querySelectorAll(".role-btn").forEach(b => b.onclick = () => { chatRole = b.dataset.role; document.querySelectorAll(".role-btn").forEach(x => x.classList.toggle("active", x===b)); });
     document.getElementById("btnClearChat").onclick = () => { chatHistory = []; saveState(); renderChatLog(); };
     document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const i = document.getElementById("chatInput"); sendChat(i.value); i.value = ""; };
-    document.querySelectorAll("[data-feed]").forEach(p => p.onclick = () => { feedMode = p.dataset.feed; document.querySelectorAll("[data-feed]").forEach(x => x.classList.toggle("active", x===p)); renderFeed(); });
     ["searchInput","priceMinInput","priceMaxInput"].forEach(id => document.getElementById(id).addEventListener("input", () => { searchQuery = document.getElementById("searchInput").value; renderFeed(); }));
     document.getElementById("btnClearPrice").onclick = () => { document.getElementById("priceMinInput").value = document.getElementById("priceMaxInput").value = ""; renderFeed(); };
     document.getElementById("btnLoadMore").onclick = () => { shownLimit += 18; renderFeed(); };
@@ -1357,10 +1369,7 @@
       document.getElementById("postPhotoPreview").innerHTML = "";
       saveState(); e.target.reset(); navStack.length = 0; applyTabView("tabHome"); renderFeed();
     };
-    document.getElementById("btnBackSheet").onclick = () => {
-      if (history.state?.skaModal === "sheet") history.back();
-      else closeTopOverlayOnly();
-    };
+    document.getElementById("btnBackSheet").onclick = backOneStep;
 
     syncAuthUI(); applyAuthState(); renderFilters(); renderFeed(); renderChat();
   </script>

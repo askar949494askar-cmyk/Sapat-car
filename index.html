@@ -37,7 +37,7 @@
       color: var(--text);
     }
     body { padding-bottom: 84px; }
-    body.auth-locked, body.modal-open { overflow: hidden; }
+    body.auth-locked, body.modal-open, body.fs-open { overflow: hidden; }
     body.chat-only { padding-bottom: 64px; }
 
     .app {
@@ -301,25 +301,53 @@
     .detail-top { display: flex; align-items: center; gap: 10px; }
     .detail-top h3 { margin: 0; font-size: 17px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Pinch-to-zoom + swipe gallery */
     .gallery-stage {
       position: relative; border-radius: 14px; overflow: hidden;
-      background: #0b0f19; aspect-ratio: 16/10;
-      touch-action: none; user-select: none;
+      background: #0b0f19; aspect-ratio: 16/10; cursor: zoom-in;
     }
-    .gallery-track { width: 100%; height: 100%; transform-origin: center center; will-change: transform; }
-    .gallery-main { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .gallery-main { width: 100%; height: 100%; object-fit: cover; display: block; }
     .gallery-badge {
       position: absolute; left: 10px; bottom: 10px;
-      background: rgba(17, 24, 39, 0.78); color: #fff;
-      font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; pointer-events: none;
+      background: rgba(17, 24, 39, 0.82); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
     }
-    .gallery-reset {
-      position: absolute; right: 10px; bottom: 10px;
-      background: rgba(17, 24, 39, 0.78); color: #fff; border: 0;
-      font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; display: none;
+
+    /* Fullscreen Viewer (pinch-to-zoom + swipe between cars/photos) */
+    .fs-viewer {
+      display: none; position: fixed; inset: 0; z-index: 150;
+      background: #05070c; color: #fff;
+      grid-template-rows: auto 1fr auto;
     }
-    .gallery-reset.show { display: inline-flex; }
+    .fs-viewer.open { display: grid; }
+    .fs-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: rgba(17, 24, 39, 0.9); border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .fs-title { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .fs-stage {
+      position: relative; overflow: hidden; touch-action: none; user-select: none;
+      display: grid; place-items: center;
+    }
+    .fs-track {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      transform-origin: center center; will-change: transform;
+    }
+    .fs-img {
+      max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none;
+    }
+    .fs-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: rgba(17, 24, 39, 0.9); border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px;
+    }
+    .fs-thumbs { display: flex; gap: 6px; overflow-x: auto; max-width: 65%; scrollbar-width: none; }
+    .fs-thumbs::-webkit-scrollbar { display: none; }
+    .fs-thumb {
+      width: 46px; height: 34px; border-radius: 6px; overflow: hidden;
+      border: 2px solid transparent; opacity: 0.6; cursor: pointer; flex: 0 0 auto; padding: 0; background: #000;
+    }
+    .fs-thumb.active { border-color: var(--red); opacity: 1; }
+    .fs-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .detail-price-banner {
       display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -329,13 +357,13 @@
     .detail-price-kgs { font-size: 13px; font-weight: 700; color: var(--muted); }
 
     /* Hidden specs under «Ещё» */
-    .more-specs-wrap { display: none; gap: 8px; }
+    .more-specs-wrap { display: none; gap: 10px; }
     .more-specs-wrap.open { display: grid; }
-
+    .specs-group-title { font-size: 12.5px; font-weight: 800; color: var(--red-dark); margin-top: 2px; }
     .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .detail-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
     .detail-card span { display: block; font-size: 11px; color: var(--muted); }
-    .detail-card b { font-size: 13.5px; color: var(--text); word-break: break-word; }
+    .detail-card b { font-size: 13px; color: var(--text); word-break: break-word; }
     .desc-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13.5px; line-height: 1.5; }
     .action-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 600px) { .action-3 { grid-template-columns: 1fr; } }
@@ -488,8 +516,8 @@
             </div>
           </div>
           <div class="field"><label>Год</label><select name="year" id="postYearSelect"></select></div>
-          <div class="field"><label>Цвет (Түсү)</label><input name="color" required value="Серебристый" placeholder="Мисалы: Ак, Кара, Боз" /></div>
-          <div class="field"><label>Объём двигателя</label><input name="engine" required value="2.5 л" placeholder="Мисалы: 2.0 л, 2.5 л" /></div>
+          <div class="field"><label>Цвет (Түсү)</label><input name="color" required value="Серебристый" /></div>
+          <div class="field"><label>Объём двигателя</label><input name="engine" required value="2.5 л" /></div>
           <div class="field">
             <label>Коробка</label>
             <select name="gearbox">
@@ -516,11 +544,11 @@
               <option value="Электро">Электро</option>
             </select>
           </div>
-          <div class="field"><label>Пробег (км)</label><input name="mileage" type="number" min="0" value="45000" placeholder="45000" /></div>
+          <div class="field"><label>Пробег (км)</label><input name="mileage" type="number" min="0" value="45000" /></div>
           <div class="field"><label>Город</label><input name="city" required value="Бишкек" /></div>
           <div class="field"><label>Телефон</label><input name="sellerPhone" value="996555000111" /></div>
         </div>
-        <div class="field"><label>Описание (Кененирээк маалымат)</label><textarea name="desc" rows="3" placeholder="Абалы, документтери, кошумча жабдуулары..."></textarea></div>
+        <div class="field"><label>Описание</label><textarea name="desc" rows="3"></textarea></div>
         <button class="btn primary" type="submit">Опубликовать</button>
       </form>
     </section>
@@ -579,19 +607,10 @@
       <form id="profileForm" class="panel">
         <strong>Личный маалыматтар</strong>
         <div class="form-grid-2">
-          <div class="field">
-            <label>Логин / Аты</label>
-            <input id="profLogin" type="text" required />
-          </div>
-          <div class="field">
-            <label>Өздүк электрондук почта (Email)</label>
-            <input id="profEmail" type="email" required />
-          </div>
+          <div class="field"><label>Логин / Аты</label><input id="profLogin" type="text" required /></div>
+          <div class="field"><label>Өздүк электрондук почта (Email)</label><input id="profEmail" type="email" required /></div>
         </div>
-        <div class="field">
-          <label>Телефонго туташкан номер</label>
-          <input id="profPhone" type="tel" required placeholder="+996555000111" />
-        </div>
+        <div class="field"><label>Телефонго туташкан номер</label><input id="profPhone" type="tel" required placeholder="+996555000111" /></div>
         <button class="btn primary" type="submit">Личныйларды сактоо</button>
         <div id="profileStatus" class="status-msg"></div>
       </form>
@@ -627,6 +646,24 @@
     </div>
   </div>
 
+  <!-- Fullscreen Photo/Car Viewer with pinch-to-zoom & swipe -->
+  <div id="fsViewer" class="fs-viewer" role="dialog" aria-modal="true">
+    <div class="fs-bar">
+      <button class="btn sm" id="btnBackFs" type="button">← Назад</button>
+      <div class="fs-title" id="fsTitle">Авто</div>
+      <button class="btn sm" id="btnResetFsZoom" type="button">1x</button>
+    </div>
+    <div class="fs-stage" id="fsStage">
+      <div class="fs-track" id="fsTrack">
+        <img class="fs-img" id="fsImg" src="" alt="" />
+      </div>
+    </div>
+    <div class="fs-footer">
+      <span id="fsCounter">1 / 1</span>
+      <div class="fs-thumbs" id="fsThumbs"></div>
+    </div>
+  </div>
+
   <script>
     const MAX_POST_PHOTOS = 8, USD_TO_KGS = 87.5;
     const CHAT_STORAGE_KEY = "ska_chat_history", CHAT_CAR_KEY = "ska_chat_car";
@@ -641,7 +678,6 @@
       if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
     });
 
-    /* Safe Number Helpers */
     function toSafeNum(val, fallback = 0) {
       if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
       const cleaned = String(val ?? "").replace(/[^\d.-]/g, "");
@@ -660,14 +696,33 @@
         priceUsd,
         priceKgs,
         color: String(a?.color || "Көрсөтүлгөн эмес"),
-        engine: String(a?.engine || "2.0 л"),
+        engine: String(a?.engine || "2.5 л"),
         gearbox: String(a?.gearbox || "Автомат"),
         steering: String(a?.steering || "Сол"),
         fuel: String(a?.fuel || "Бензин"),
         mileage: Math.max(0, toSafeNum(a?.mileage, 0)),
         city: String(a?.city || "Бишкек"),
+        bodyType: String(a?.bodyType || "Седан"),
+        drive: String(a?.drive || "Передний"),
+        powerHp: String(a?.powerHp || "181 л.с."),
+        cylinders: String(a?.cylinders || "4"),
+        interior: String(a?.interior || "Кожа / Тёмный"),
+        vin: String(a?.vin || "4T1*******U"),
+        customs: String(a?.customs || "Растаможен"),
+        owners: String(a?.owners || "1-2"),
+        condition: String(a?.condition || "Отличное"),
+        doors: String(a?.doors || "4"),
+        seats: String(a?.seats || "5"),
+        ac: String(a?.ac || "2-зонный климат"),
+        cameras: String(a?.cameras || "360° + парктроник"),
+        optics: String(a?.optics || "Full LED"),
+        wheels: String(a?.wheels || "R18 литые"),
+        security: String(a?.security || "ABS, ESP, 8 подушек"),
+        comfort: String(a?.comfort || "Круиз, подогрев, CarPlay"),
+        regPlate: String(a?.regPlate || "КР / Кыргызстан"),
+        exchange: String(a?.exchange || "Каралат"),
         title: String(a?.title || `${a?.brand || "Авто"} ${a?.model || ""}`.trim()),
-        desc: String(a?.desc || "Абалы жакшы, документтери таза. Текшерип көрүп алса болот."),
+        desc: String(a?.desc || "Кузов таза, кыймылдаткыч жана коробка эң жакшы абалда. Бардык документтери түгөл."),
         photos: Array.isArray(a?.photos) && a.photos.length ? a.photos : [PLACEHOLDER_IMG]
       };
     }
@@ -694,18 +749,21 @@
       applyTabView(tabId);
     }
 
-    function closeModalsOnly() {
-      const detail = document.getElementById("detailBackdrop");
+    function closeTopOverlayOnly() {
+      const fs = document.getElementById("fsViewer");
       const sheet = document.getElementById("sheetBackdrop");
+      const detail = document.getElementById("detailBackdrop");
       let closed = false;
-      if (sheet.classList.contains("open")) { sheet.classList.remove("open"); closed = true; }
+      if (fs.classList.contains("open")) { fs.classList.remove("open"); closed = true; }
+      else if (sheet.classList.contains("open")) { sheet.classList.remove("open"); closed = true; }
       else if (detail.classList.contains("open")) { detail.classList.remove("open"); closed = true; }
+      document.body.classList.toggle("fs-open", fs.classList.contains("open"));
       document.body.classList.toggle("modal-open", detail.classList.contains("open") || sheet.classList.contains("open"));
       return closed;
     }
 
     function goBackOneStep() {
-      if (closeModalsOnly()) return;
+      if (closeTopOverlayOnly()) return;
       const prev = navStack.length ? navStack.pop() : "tabHome";
       applyTabView(prev);
     }
@@ -837,8 +895,8 @@
     const FUELS = ["Бензин", "Бензин/Газ", "Гибрид", "Дизель", "Электро"];
     const YEARS_LIST = Array.from({ length: 2026 - 1985 + 1 }, (_, i) => 2026 - i);
     const PHOTO_POOL = [
-      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=900&q=80",
-      "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=900&q=80"
+      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=1200&q=85",
+      "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=1200&q=85"
     ];
     const seedAds = Array.from({ length: 24 }, (_, i) => {
       const b = POPULAR_BRANDS[i % POPULAR_BRANDS.length];
@@ -863,8 +921,7 @@
         city: i % 2 ? "Ош" : "Бишкек",
         sellerPhone: "996555123456",
         mine: false,
-        desc: "Кузов таза, кыймылдаткыч жана коробка эң жакшы абалда. Бардык документтери түгөл, каалаган текшерүүдөн өткөрсө болот.",
-        photos: [PHOTO_POOL[i % PHOTO_POOL.length]]
+        photos: [PHOTO_POOL[i % PHOTO_POOL.length], PHOTO_POOL[(i + 1) % PHOTO_POOL.length]]
       });
     });
     document.getElementById("postYearSelect").innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
@@ -967,26 +1024,111 @@
       });
     }
 
-    /* Detail Modal: single «← Назад», hidden «Ещё» specs, pinch-zoom + swipe */
+    /* Fullscreen Viewer state (pinch-to-zoom + swipe between cars/photos) */
+    let fsCars = [], fsCarIndex = 0, fsPhotoIndex = 0;
+    const fsViewer = document.getElementById("fsViewer");
+    const fsStage = document.getElementById("fsStage");
+    const fsTrack = document.getElementById("fsTrack");
+    const fsImg = document.getElementById("fsImg");
+    const fsTitle = document.getElementById("fsTitle");
+    const fsCounter = document.getElementById("fsCounter");
+    const fsThumbs = document.getElementById("fsThumbs");
+    const fsPointers = new Map();
+    let fsScale = 1, fsPanX = 0, fsPanY = 0;
+    let fsPinchDist = 0, fsPinchScale = 1, fsSwipeStartX = 0, fsSwipeStartY = 0, fsPanStartX = 0, fsPanStartY = 0;
+
+    function applyFsTransform() {
+      fsTrack.style.transform = `translate3d(${fsPanX}px, ${fsPanY}px, 0) scale(${fsScale})`;
+    }
+    function resetFsZoom() { fsScale = 1; fsPanX = 0; fsPanY = 0; applyFsTransform(); }
+    document.getElementById("btnResetFsZoom").onclick = resetFsZoom;
+
+    function renderFsViewer() {
+      const car = normalizeAd(fsCars[fsCarIndex] || {});
+      const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG];
+      fsPhotoIndex = Math.max(0, Math.min(fsPhotoIndex, photos.length - 1));
+      resetFsZoom();
+      fsTitle.textContent = car.title;
+      fsImg.src = photos[fsPhotoIndex];
+      fsCounter.textContent = `Унаа ${fsCarIndex + 1}/${fsCars.length} • Сүрөт ${fsPhotoIndex + 1}/${photos.length}`;
+      fsThumbs.innerHTML = photos.map((src, i) =>
+        `<button type="button" class="fs-thumb ${i === fsPhotoIndex ? "active" : ""}" data-p="${i}"><img src="${escapeHtml(src)}" alt="" /></button>`
+      ).join("");
+      fsThumbs.querySelectorAll("[data-p]").forEach(btn => btn.onclick = () => { fsPhotoIndex = Number(btn.dataset.p); renderFsViewer(); });
+    }
+
+    function openFullscreenViewer(cars, carIdx, photoIdx = 0) {
+      fsCars = cars; fsCarIndex = carIdx; fsPhotoIndex = photoIdx;
+      renderFsViewer();
+      fsViewer.classList.add("open");
+      document.body.classList.add("fs-open");
+      try { history.pushState({ skaModal: "fs" }, ""); } catch (_) {}
+    }
+
+    document.getElementById("btnBackFs").onclick = () => {
+      if (history.state?.skaModal === "fs") history.back();
+      else closeTopOverlayOnly();
+    };
+
+    const pDist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+    fsStage.addEventListener("pointerdown", e => {
+      fsStage.setPointerCapture(e.pointerId);
+      fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fsPointers.size === 2) {
+        const [a, b] = [...fsPointers.values()];
+        fsPinchDist = Math.max(1, pDist(a, b));
+        fsPinchScale = fsScale;
+      } else if (fsPointers.size === 1) {
+        fsSwipeStartX = e.clientX; fsSwipeStartY = e.clientY;
+        fsPanStartX = fsPanX; fsPanStartY = fsPanY;
+      }
+    });
+    fsStage.addEventListener("pointermove", e => {
+      if (!fsPointers.has(e.pointerId)) return;
+      fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fsPointers.size === 2) {
+        const [a, b] = [...fsPointers.values()];
+        fsScale = Math.min(4, Math.max(1, fsPinchScale * (pDist(a, b) / fsPinchDist)));
+        applyFsTransform();
+      } else if (fsPointers.size === 1 && fsScale > 1.02) {
+        const maxPan = (fsScale - 1) * 180;
+        fsPanX = Math.max(-maxPan, Math.min(maxPan, fsPanStartX + (e.clientX - fsSwipeStartX)));
+        fsPanY = Math.max(-maxPan, Math.min(maxPan, fsPanStartY + (e.clientY - fsSwipeStartY)));
+        applyFsTransform();
+      }
+    });
+    const onFsEnd = e => {
+      const prev = fsPointers.get(e.pointerId);
+      fsPointers.delete(e.pointerId);
+      if (fsPointers.size === 0 && fsScale <= 1.05 && prev) {
+        const dx = e.clientX - fsSwipeStartX, dy = e.clientY - fsSwipeStartY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.3 && fsCars.length > 1) {
+          fsCarIndex = dx < 0 ? (fsCarIndex + 1) % fsCars.length : (fsCarIndex - 1 + fsCars.length) % fsCars.length;
+          fsPhotoIndex = 0;
+          renderFsViewer();
+          renderDetailModal(normalizeAd(fsCars[fsCarIndex]), fsCars);
+        }
+      }
+    };
+    fsStage.addEventListener("pointerup", onFsEnd);
+    fsStage.addEventListener("pointercancel", onFsEnd);
+
+    /* Detail Modal: single «← Назад», hidden «Ещё» with 25+ specs */
     function renderDetailModal(a, itemsList) {
       const idx = Math.max(0, itemsList.findIndex(x => Number(x.id) === Number(a.id)));
       const phone = cleanPhone(a.sellerPhone);
       const usdText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада";
       const kgsText = a.priceUsd > 0 ? `≈ ${a.priceKgs.toLocaleString("ru-RU")} сом` : "";
 
-      const modal = document.getElementById("detailModal");
-      modal.innerHTML = `
+      document.getElementById("detailModal").innerHTML = `
         <div class="detail-top">
           <button class="btn sm" id="btnBackDetail" type="button">← Назад</button>
           <h3>${escapeHtml(a.title)}</h3>
         </div>
 
         <div class="gallery-stage" id="galleryStage">
-          <div class="gallery-track" id="galleryTrack">
-            <img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" />
-          </div>
-          <div class="gallery-badge" id="galleryBadge">${idx + 1} / ${itemsList.length} • ← → свайп</div>
-          <button class="gallery-reset" id="btnResetZoom" type="button">1x</button>
+          <img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" />
+          <div class="gallery-badge">🔍 Толук экран / Zoom • ${idx + 1}/${itemsList.length}</div>
         </div>
 
         <div class="detail-price-banner">
@@ -995,21 +1137,51 @@
         </div>
 
         <button class="btn" id="btnToggleMoreSpecs" type="button" aria-expanded="false">
-          Ещё (унаанын толук маалыматтары) ▾
+          Ещё (25+ маалымат: кузов, мотор, опциялар) ▾
         </button>
 
         <div class="more-specs-wrap" id="moreSpecsWrap">
+          <div class="specs-group-title">Негизги маалыматтар</div>
           <div class="detail-grid">
-            <div class="detail-card"><span>Жылы (Год)</span><b>${a.year} г.</b></div>
-            <div class="detail-card"><span>Түсү (Цвет)</span><b>${escapeHtml(a.color)}</b></div>
-            <div class="detail-card"><span>Көлөмү (Объём)</span><b>${escapeHtml(a.engine)}</b></div>
-            <div class="detail-card"><span>Коробка</span><b>${escapeHtml(a.gearbox)}</b></div>
-            <div class="detail-card"><span>Руль</span><b>${escapeHtml(a.steering)}</b></div>
-            <div class="detail-card"><span>Күйүүчү май</span><b>${escapeHtml(a.fuel)}</b></div>
-            <div class="detail-card"><span>Пробег</span><b>${a.mileage > 0 ? `${a.mileage.toLocaleString("ru-RU")} км` : "Көрсөтүлгөн эмес"}</b></div>
-            <div class="detail-card"><span>Шаары</span><b>${escapeHtml(a.city)}</b></div>
+            <div class="detail-card"><span>1. Марка / Модель</span><b>${escapeHtml(a.title)}</b></div>
+            <div class="detail-card"><span>2. Жылы (Год)</span><b>${a.year} г.</b></div>
+            <div class="detail-card"><span>3. Түсү (Цвет)</span><b>${escapeHtml(a.color)}</b></div>
+            <div class="detail-card"><span>4. Көлөмү (Объём)</span><b>${escapeHtml(a.engine)}</b></div>
+            <div class="detail-card"><span>5. Коробка</span><b>${escapeHtml(a.gearbox)}</b></div>
+            <div class="detail-card"><span>6. Руль</span><b>${escapeHtml(a.steering)}</b></div>
+            <div class="detail-card"><span>7. Күйүүчү май</span><b>${escapeHtml(a.fuel)}</b></div>
+            <div class="detail-card"><span>8. Пробег</span><b>${a.mileage > 0 ? `${a.mileage.toLocaleString("ru-RU")} км` : "Көрсөтүлгөн эмес"}</b></div>
+            <div class="detail-card"><span>9. Шаары</span><b>${escapeHtml(a.city)}</b></div>
+            <div class="detail-card"><span>10. Номери / Регион</span><b>${escapeHtml(a.regPlate)}</b></div>
           </div>
-          <div class="desc-card"><strong>Толук маалымат:</strong><br/>${escapeHtml(a.desc)}</div>
+
+          <div class="specs-group-title">Техникалык бөлүк</div>
+          <div class="detail-grid">
+            <div class="detail-card"><span>11. Кузов</span><b>${escapeHtml(a.bodyType)}</b></div>
+            <div class="detail-card"><span>12. Привод</span><b>${escapeHtml(a.drive)}</b></div>
+            <div class="detail-card"><span>13. Кубаттуулук</span><b>${escapeHtml(a.powerHp)}</b></div>
+            <div class="detail-card"><span>14. Цилиндрлер</span><b>${escapeHtml(a.cylinders)}</b></div>
+            <div class="detail-card"><span>15. Эшиктер</span><b>${escapeHtml(a.doors)}</b></div>
+            <div class="detail-card"><span>16. Орундуктар</span><b>${escapeHtml(a.seats)}</b></div>
+            <div class="detail-card"><span>17. Салон</span><b>${escapeHtml(a.interior)}</b></div>
+            <div class="detail-card"><span>18. Дөңгөлөктөр</span><b>${escapeHtml(a.wheels)}</b></div>
+          </div>
+
+          <div class="specs-group-title">Документтер жана опциялар</div>
+          <div class="detail-grid">
+            <div class="detail-card"><span>19. VIN код</span><b>${escapeHtml(a.vin)}</b></div>
+            <div class="detail-card"><span>20. Бажы (Таможня)</span><b>${escapeHtml(a.customs)}</b></div>
+            <div class="detail-card"><span>21. Ээлери</span><b>${escapeHtml(a.owners)}</b></div>
+            <div class="detail-card"><span>22. Абалы</span><b>${escapeHtml(a.condition)}</b></div>
+            <div class="detail-card"><span>23. Климат</span><b>${escapeHtml(a.ac)}</b></div>
+            <div class="detail-card"><span>24. Камералар</span><b>${escapeHtml(a.cameras)}</b></div>
+            <div class="detail-card"><span>25. Оптика</span><b>${escapeHtml(a.optics)}</b></div>
+            <div class="detail-card"><span>26. Коопсуздук</span><b>${escapeHtml(a.security)}</b></div>
+            <div class="detail-card"><span>27. Комфорт</span><b>${escapeHtml(a.comfort)}</b></div>
+            <div class="detail-card"><span>28. Алмашуу</span><b>${escapeHtml(a.exchange)}</b></div>
+          </div>
+
+          <div class="desc-card"><strong>29. Толук сыпаттама:</strong><br/>${escapeHtml(a.desc)}</div>
         </div>
 
         <div class="action-3">
@@ -1021,82 +1193,21 @@
 
       document.getElementById("btnBackDetail").onclick = () => {
         if (history.state?.skaModal === "detail") history.back();
-        else closeModalsOnly();
+        else closeTopOverlayOnly();
       };
       document.getElementById("dChatBtn").onclick = () => {
-        closeModalsOnly();
+        closeTopOverlayOnly();
         openChat(a.id);
       };
+      document.getElementById("galleryStage").onclick = () => openFullscreenViewer(itemsList, idx, 0);
 
       const moreBtn = document.getElementById("btnToggleMoreSpecs");
       const moreWrap = document.getElementById("moreSpecsWrap");
       moreBtn.onclick = () => {
         const opened = moreWrap.classList.toggle("open");
         moreBtn.setAttribute("aria-expanded", String(opened));
-        moreBtn.textContent = opened ? "Жашыруу ▴" : "Ещё (унаанын толук маалыматтары) ▾";
+        moreBtn.textContent = opened ? "Жашыруу ▴" : "Ещё (25+ маалымат: кузов, мотор, опциялар) ▾";
       };
-
-      const stage = document.getElementById("galleryStage");
-      const track = document.getElementById("galleryTrack");
-      const resetBtn = document.getElementById("btnResetZoom");
-
-      const pointers = new Map();
-      let scale = 1, panX = 0, panY = 0;
-      let pinchStartDist = 0, pinchStartScale = 1;
-      let swipeStartX = 0, swipeStartY = 0, panStartX = 0, panStartY = 0;
-
-      const applyTransform = () => {
-        track.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
-        resetBtn.classList.toggle("show", scale > 1.02);
-      };
-      const resetZoom = () => { scale = 1; panX = 0; panY = 0; applyTransform(); };
-      resetBtn.onclick = resetZoom;
-      const dist = (p1, p2) => Math.hypot(p2.x - p1.x, p2.y - p1.y);
-
-      stage.addEventListener("pointerdown", e => {
-        stage.setPointerCapture(e.pointerId);
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pointers.size === 2) {
-          const [p1, p2] = [...pointers.values()];
-          pinchStartDist = Math.max(1, dist(p1, p2));
-          pinchStartScale = scale;
-        } else if (pointers.size === 1) {
-          swipeStartX = e.clientX; swipeStartY = e.clientY;
-          panStartX = panX; panStartY = panY;
-        }
-      });
-
-      stage.addEventListener("pointermove", e => {
-        if (!pointers.has(e.pointerId)) return;
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pointers.size === 2) {
-          const [p1, p2] = [...pointers.values()];
-          scale = Math.min(4, Math.max(1, pinchStartScale * (dist(p1, p2) / pinchStartDist)));
-          applyTransform();
-        } else if (pointers.size === 1 && scale > 1.02) {
-          const maxPan = (scale - 1) * 140;
-          panX = Math.max(-maxPan, Math.min(maxPan, panStartX + (e.clientX - swipeStartX)));
-          panY = Math.max(-maxPan, Math.min(maxPan, panStartY + (e.clientY - swipeStartY)));
-          applyTransform();
-        }
-      });
-
-      const onEnd = e => {
-        const prev = pointers.get(e.pointerId);
-        pointers.delete(e.pointerId);
-        if (pointers.size === 0 && scale <= 1.05 && prev) {
-          const dx = e.clientX - swipeStartX, dy = e.clientY - swipeStartY;
-          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.3 && itemsList.length > 1) {
-            const nextIdx = dx < 0 ? (idx + 1) % itemsList.length : (idx - 1 + itemsList.length) % itemsList.length;
-            resetZoom();
-            renderDetailModal(normalizeAd(itemsList[nextIdx]), itemsList);
-          } else {
-            resetZoom();
-          }
-        }
-      };
-      stage.addEventListener("pointerup", onEnd);
-      stage.addEventListener("pointercancel", onEnd);
     }
 
     function openDetail(id) {
@@ -1160,35 +1271,23 @@
       const isKgs = fd.get("priceCurrency") === "KGS";
       userAds.unshift(normalizeAd({
         id: Date.now(),
-        brand: fd.get("brand"),
-        model: fd.get("model"),
+        brand: fd.get("brand"), model: fd.get("model"),
         title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`,
         priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price,
         priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS),
         year: toSafeNum(fd.get("year"), 2022),
-        color: fd.get("color"),
-        engine: fd.get("engine"),
-        gearbox: fd.get("gearbox"),
-        steering: fd.get("steering"),
-        fuel: fd.get("fuel"),
-        mileage: toSafeNum(fd.get("mileage"), 0),
-        city: fd.get("city"),
-        sellerPhone: fd.get("sellerPhone"),
-        desc: fd.get("desc"),
-        mine: true,
-        photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]]
+        color: fd.get("color"), engine: fd.get("engine"), gearbox: fd.get("gearbox"),
+        steering: fd.get("steering"), fuel: fd.get("fuel"), mileage: toSafeNum(fd.get("mileage"), 0),
+        city: fd.get("city"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"),
+        mine: true, photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]]
       }));
       draftPhotos = [];
       document.getElementById("postPhotoPreview").innerHTML = "";
-      saveState();
-      e.target.reset();
-      navStack.length = 0;
-      applyTabView("tabHome");
-      renderFeed();
+      saveState(); e.target.reset(); navStack.length = 0; applyTabView("tabHome"); renderFeed();
     };
     document.getElementById("btnBackSheet").onclick = () => {
       if (history.state?.skaModal === "sheet") history.back();
-      else closeModalsOnly();
+      else closeTopOverlayOnly();
     };
 
     syncAuthUI(); applyAuthState(); renderFilters(); renderFeed(); renderChat();

@@ -99,15 +99,20 @@
     body.subpage-mode .topbar { display: none; }
 
     .search-row { display: flex; gap: 8px; align-items: center; width: 100%; }
-    .search-wrap { position: relative; flex: 1; min-width: 0; }
+    .search-form { flex: 1; min-width: 0; }
     .search-box {
       display: flex; align-items: center; gap: 8px;
       background: var(--surface); border: 1.5px solid #d1d5db;
-      border-radius: 14px; padding: 0 12px; height: 44px; box-shadow: var(--shadow);
+      border-radius: 14px; padding: 0 8px 0 12px; height: 44px; box-shadow: var(--shadow);
     }
     .search-box input {
       border: 0; outline: none; background: transparent; width: 100%; min-width: 0;
       font-size: 15px; color: var(--text); padding: 0;
+    }
+    .search-go-btn {
+      border: 0; border-radius: 10px; height: 32px; padding: 0 10px;
+      background: linear-gradient(135deg, var(--red) 0%, var(--black) 100%);
+      color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; flex: 0 0 auto;
     }
 
     .profile-gear-btn {
@@ -137,7 +142,7 @@
     .filter-drawer {
       display: grid; gap: 8px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 14px; padding: 10px;
-      box-shadow: var(--shadow); max-height: 290px; overflow-y: auto;
+      box-shadow: var(--shadow); max-height: 300px; overflow-y: auto;
     }
     .filter-drawer.collapsed { display: none; }
     .drawer-search-row {
@@ -151,6 +156,7 @@
       font-size: 13.5px; color: var(--text);
     }
     .drawer-count { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .drawer-hint { font-size: 11.5px; color: var(--red-dark); font-weight: 700; }
     .drawer-pills { display: flex; flex-wrap: wrap; gap: 7px; }
 
     /* Pills */
@@ -313,7 +319,7 @@
       font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
     }
 
-    /* Fullscreen Viewer: focal-point pinch-zoom + live swipe */
+    /* Fullscreen Viewer */
     .fs-viewer {
       display: none; position: fixed; inset: 0; z-index: 150;
       background: #05070c; color: #fff;
@@ -325,33 +331,14 @@
       padding: 10px 12px; background: rgba(17, 24, 39, 0.92);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .fs-title {
-      font-size: 14px; font-weight: 800;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
-    }
-    .fs-stage {
-      position: relative; overflow: hidden;
-      touch-action: none; user-select: none; -webkit-user-select: none;
-      display: grid; place-items: center; background: #000;
-    }
-    .fs-track {
-      width: 100%; height: 100%; display: grid; place-items: center;
-      transform-origin: 0 0; will-change: transform;
-    }
+    .fs-title { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .fs-stage { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; display: grid; place-items: center; background: #000; }
+    .fs-track { width: 100%; height: 100%; display: grid; place-items: center; transform-origin: 0 0; will-change: transform; }
     .fs-track.anim { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    .fs-img {
-      width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;
-    }
-    .fs-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; background: rgba(17, 24, 39, 0.92);
-      border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 12.5px; color: #e5e7eb;
-    }
+    .fs-img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .fs-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: rgba(17, 24, 39, 0.92); border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 12.5px; color: #e5e7eb; }
     .fs-dots { display: flex; align-items: center; gap: 6px; }
-    .fs-dot {
-      width: 7px; height: 7px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.32); transition: all 0.2s ease;
-    }
+    .fs-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.32); transition: all 0.2s ease; }
     .fs-dot.active { width: 20px; background: #dc2626; }
 
     .detail-price-banner {
@@ -361,7 +348,6 @@
     .detail-price-usd { font-size: 20px; font-weight: 900; color: var(--red-dark); }
     .detail-price-kgs { font-size: 13px; font-weight: 700; color: var(--muted); }
 
-    /* Hidden specs under «Ещё» */
     .more-specs-wrap { display: none; gap: 10px; }
     .more-specs-wrap.open { display: grid; }
     .specs-group-title { font-size: 12.5px; font-weight: 800; color: var(--red-dark); margin-top: 2px; }
@@ -420,12 +406,13 @@
   <div class="app">
     <header class="topbar">
       <div class="search-row">
-        <div class="search-wrap">
+        <form id="mainSearchForm" class="search-form" role="search">
           <div class="search-box">
             <span>🔎</span>
-            <input id="searchInput" type="search" placeholder="Марка (ауди, мерс, toyota, byd)..." autocomplete="off" />
+            <input id="searchInput" type="search" enterkeyhint="search" placeholder="Марка (ауди, мерс, toyota, byd, ниссан)..." autocomplete="off" />
+            <button id="btnSearchSubmit" class="search-go-btn" type="submit">Поиск</button>
           </div>
-        </div>
+        </form>
         <button id="btnOpenProfile" class="profile-gear-btn" type="button" title="Профиль баракчасы" aria-label="Профиль баракчасы">⚙️</button>
       </div>
 
@@ -445,7 +432,7 @@
         <div id="brandDrawer" class="filter-drawer collapsed">
           <div class="drawer-search-row">
             <span>🔍</span>
-            <input id="brandSearchInput" type="search" placeholder="Марканы издөө (А-Я, BYD, Rivian, ZAZ...)" autocomplete="off" />
+            <input id="brandSearchInput" type="search" enterkeyhint="search" placeholder="Марканы издөө (ниссан, мерс, BYD, Rivian...)" autocomplete="off" />
             <span id="brandCountBadge" class="drawer-count">0</span>
           </div>
           <div id="brandPills" class="drawer-pills"></div>
@@ -454,16 +441,17 @@
         <div id="modelDrawer" class="filter-drawer collapsed">
           <div class="drawer-search-row">
             <span>🔍</span>
-            <input id="modelSearchInput" type="search" placeholder="Моделди издөө..." autocomplete="off" />
+            <input id="modelSearchInput" type="search" enterkeyhint="search" placeholder="Марка же модель жазыңыз (мис. Ниссан, Patrol)..." autocomplete="off" />
             <span id="modelCountBadge" class="drawer-count">0</span>
           </div>
+          <div id="modelHint" class="drawer-hint" style="display:none;"></div>
           <div id="modelPills" class="drawer-pills"></div>
         </div>
 
         <div id="yearDrawer" class="filter-drawer collapsed">
           <div class="drawer-search-row">
             <span>🔍</span>
-            <input id="yearSearchInput" type="search" inputmode="numeric" placeholder="Жылын издөө (мис. 2022, 1989)..." autocomplete="off" />
+            <input id="yearSearchInput" type="search" enterkeyhint="search" inputmode="numeric" placeholder="Жылын издөө (мис. 2022, 1989)..." autocomplete="off" />
             <span id="yearCountBadge" class="drawer-count">0</span>
           </div>
           <div id="yearPills" class="drawer-pills"></div>
@@ -664,7 +652,6 @@
     </div>
   </div>
 
-  <!-- Fullscreen Photo/Car Viewer: focal-point pinch-zoom & live swipe -->
   <div id="fsViewer" class="fs-viewer" role="dialog" aria-modal="true">
     <div class="fs-bar">
       <button class="btn sm" id="btnBackFs" type="button">← Назад</button>
@@ -696,7 +683,7 @@
       if (el) el.addEventListener("error", () => { el.src = LOGO_FALLBACK_IMG; }, { once: true });
     });
 
-    /* Global Car Brands & Models Database (115+ makes, 500+ models) */
+    /* Full Global Car Brands & Models Database (115+ makes, 500+ models) */
     const CAR_CATALOG = {
       "Abarth": ["500", "595", "695", "124 Spider", "Punto Evo"],
       "Acura": ["ILX", "Integra", "MDX", "NSX", "RDX", "RLX", "TLX", "TSX", "ZDX"],
@@ -739,7 +726,7 @@
       "Ford": ["Bronco", "Bronco Sport", "C-MAX", "EcoSport", "Edge", "Escape", "Expedition", "Explorer", "F-150", "F-250", "Fiesta", "Flex", "Focus", "Fusion", "Galaxy", "GT", "Kuga", "Maverick", "Mondeo", "Mustang", "Mustang Mach-E", "Ranger", "S-MAX", "Taurus", "Transit"],
       "Foton": ["Sauvana", "Tunland", "View"],
       "GAC": ["Aion S", "Aion V", "Aion Y", "Empow", "GS3", "GS4", "GS5", "GS8", "M8"],
-      "Geely": ["Atlas", "Atlas Pro", "Azkarra", "Boyue L", "Coolray", "Emgrand", "EX5", "Galaxy E5", "Galaxy E8", "Geometry C", "Monjaro", "Okavango", "Preface", " Tugella"],
+      "Geely": ["Atlas", "Atlas Pro", "Azkarra", "Boyue L", "Coolray", "Emgrand", "EX5", "Galaxy E5", "Galaxy E8", "Geometry C", "Monjaro", "Okavango", "Preface", "Tugella"],
       "Genesis": ["G70", "G80", "G90", "GV60", "GV70", "GV80"],
       "GMC": ["Acadia", "Canyon", "Hummer EV", "Jimmy", "Safari", "Savana", "Sierra", "Terrain", "Yukon"],
       "Great Wall": ["Deer", "Hover H3", "Hover H5", "Hover H6", "Poer", "Safe", "Sailor", "Wingle"],
@@ -749,7 +736,7 @@
       "Hongqi": ["E-HS9", "H5", "H7", "H9", "HS3", "HS5", "HS7", "HQ9"],
       "Hummer": ["H1", "H2", "H3", "EV"],
       "Hyundai": ["Accent", "Avante", "Azera", "Bayon", "Creta", "Elantra", "Entourage", "Equus", "Genesis Coupe", "Getz", "Grandeur", "H-1", "i20", "i30", "i40", "Ioniq", "Ioniq 5", "Ioniq 6", "ix35", "Kona", "Matrix", "Palisade", "Santa Fe", "Solaris", "Sonata", "Starex", "Staria", "Terracan", "Tucson", "Veloster", "Venue", "Veracruz"],
-      "Ibeds / Isuzu": ["D-Max", "MU-X", "Trooper", "VehiCROSS"],
+      "Isuzu": ["D-Max", "MU-X", "Trooper", "VehiCROSS"],
       "IM Motors": ["L6", "L7", "LS6", "LS7"],
       "Infiniti": ["EX35", "FX35", "FX37", "FX50", "G25", "G35", "G37", "JX35", "M35", "M37", "Q30", "Q50", "Q60", "Q70", "QX30", "QX50", "QX55", "QX56", "QX60", "QX70", "QX80"],
       "JAC": ["J7", "JS3", "JS4", "JS6", "JS8", "RF8", "T6", "T8", "T9"],
@@ -832,6 +819,37 @@
       "Москвич": ["3", "3e", "6", "408", "412", "2140", "2141"]
     };
 
+    const BRAND_ALIASES = {
+      "ниссан": "Nissan", "nissan": "Nissan",
+      "мерс": "Mercedes-Benz", "мерседес": "Mercedes-Benz", "mercedes": "Mercedes-Benz",
+      "ауди": "Audi", "audi": "Audi",
+      "тойота": "Toyota", "toyota": "Toyota",
+      "бмв": "BMW", "bmw": "BMW",
+      "лексус": "Lexus", "lexus": "Lexus",
+      "хундай": "Hyundai", "хендай": "Hyundai", "hyundai": "Hyundai",
+      "киа": "Kia", "kia": "Kia",
+      "фольксваген": "Volkswagen", "вв": "Volkswagen", "vw": "Volkswagen", "volkswagen": "Volkswagen",
+      "шевроле": "Chevrolet", "chevrolet": "Chevrolet",
+      "лада": "Lada (ВАЗ)", "ваз": "Lada (ВАЗ)", "lada": "Lada (ВАЗ)",
+      "субару": "Subaru", "subaru": "Subaru",
+      "мицубиси": "Mitsubishi", "mitsubishi": "Mitsubishi",
+      "мазда": "Mazda", "mazda": "Mazda",
+      "хонда": "Honda", "honda": "Honda",
+      "тесла": "Tesla", "tesla": "Tesla",
+      "порше": "Porsche", "porsche": "Porsche"
+    };
+
+    function resolveBrandFromText(raw) {
+      const q = String(raw || "").trim().toLowerCase();
+      if (!q) return null;
+      if (BRAND_ALIASES[q]) return BRAND_ALIASES[q];
+      for (const [alias, brand] of Object.entries(BRAND_ALIASES)) {
+        if (q.includes(alias)) return brand;
+      }
+      const allBrands = Object.keys(CAR_CATALOG);
+      return allBrands.find(b => b.toLowerCase() === q || b.toLowerCase().includes(q)) || null;
+    }
+
     const ALL_BRAND_NAMES = Object.keys(CAR_CATALOG).sort((a, b) => a.localeCompare(b));
     document.getElementById("allBrandsDatalist").innerHTML = ALL_BRAND_NAMES.map(b => `<option value="${b}"></option>`).join("");
 
@@ -852,6 +870,8 @@
         year: toSafeNum(a?.year, 2022),
         priceUsd,
         priceKgs,
+        brand: String(a?.brand || "Toyota"),
+        model: String(a?.model || "Camry"),
         color: String(a?.color || "Көрсөтүлгөн эмес"),
         engine: String(a?.engine || "2.5 л"),
         gearbox: String(a?.gearbox || "Автомат"),
@@ -908,46 +928,29 @@
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
-    function pushStep(entry) {
-      navStack.push(entry);
-      try { history.pushState({ skaStep: navStack.length }, ""); } catch (_) {}
-    }
-
-    function navigateTo(tabId) {
-      if (tabId === currentTab) return;
-      const prevTab = currentTab;
-      pushStep({ type: "tab", tab: prevTab });
-      applyTabView(tabId);
-    }
-
+    function pushStep(entry) { navStack.push(entry); try { history.pushState({ skaStep: navStack.length }, ""); } catch (_) {} }
+    function navigateTo(tabId) { if (tabId === currentTab) return; const prevTab = currentTab; pushStep({ type: "tab", tab: prevTab }); applyTabView(tabId); }
     function closeOverlayEntry(entry) {
       if (entry.type === "fs") document.getElementById("fsViewer").classList.remove("open");
       if (entry.type === "detail") document.getElementById("detailBackdrop").classList.remove("open");
       if (entry.type === "sheet") document.getElementById("sheetBackdrop").classList.remove("open");
       syncBodyLocks();
     }
-
     function popOneStepLocal() {
       const entry = navStack.pop();
       if (!entry) {
         document.getElementById("fsViewer").classList.remove("open");
         document.getElementById("sheetBackdrop").classList.remove("open");
         document.getElementById("detailBackdrop").classList.remove("open");
-        syncBodyLocks();
-        applyTabView("tabHome");
-        return;
+        syncBodyLocks(); applyTabView("tabHome"); return;
       }
-      if (entry.type === "tab") applyTabView(entry.tab);
-      else closeOverlayEntry(entry);
+      if (entry.type === "tab") applyTabView(entry.tab); else closeOverlayEntry(entry);
     }
-
     function backOneStep() {
       if (!navStack.length) { popOneStepLocal(); return; }
-      ignorePopState = true;
-      try { history.back(); } catch (_) { ignorePopState = false; }
+      ignorePopState = true; try { history.back(); } catch (_) { ignorePopState = false; }
       setTimeout(() => { if (ignorePopState) { ignorePopState = false; popOneStepLocal(); } }, 60);
     }
-
     try { history.replaceState({ skaStep: 0 }, ""); } catch (_) {}
     window.addEventListener("popstate", () => { ignorePopState = false; popOneStepLocal(); });
     document.querySelectorAll(".btnBackOne").forEach(btn => btn.onclick = backOneStep);
@@ -1009,10 +1012,8 @@
     document.querySelectorAll(".auth-tab").forEach(btn => btn.onclick = () => { authMode = btn.dataset.authMode; syncAuthUI(); });
     authForm.onsubmit = async e => {
       e.preventDefault(); clearAuthError();
-      const identifier = authIdInput.value.trim().toLowerCase();
-      const password = document.getElementById("authPassInput").value;
-      const loginCustom = document.getElementById("authLoginInput").value.trim();
-      const phoneCustom = document.getElementById("authPhoneInput").value.trim();
+      const identifier = authIdInput.value.trim().toLowerCase(), password = document.getElementById("authPassInput").value;
+      const loginCustom = document.getElementById("authLoginInput").value.trim(), phoneCustom = document.getElementById("authPhoneInput").value.trim();
       if (!identifier || password.length < 6) return showAuthError("Email/логин жана кеминде 6 символдук сырсөз жазыңыз.");
       const passHash = await sha256Hex(password), users = loadUsers();
       if (authMode === "register") {
@@ -1032,8 +1033,7 @@
       e.preventDefault(); const s = getSession(); if (!s) return;
       const users = loadUsers(), idx = users.findIndex(u => u.email === s.email);
       const next = { login: document.getElementById("profLogin").value.trim().toLowerCase(), email: document.getElementById("profEmail").value.trim().toLowerCase(), phone: document.getElementById("profPhone").value.trim() };
-      if (idx >= 0) Object.assign(users[idx], next);
-      saveUsers(users); setSession({ ...s, ...next }); syncProfileModal();
+      if (idx >= 0) Object.assign(users[idx], next); saveUsers(users); setSession({ ...s, ...next }); syncProfileModal();
       document.getElementById("profileStatus").textContent = "Личный маалыматтар сакталды.";
     };
     document.getElementById("topupAmountInput").addEventListener("input", syncTopupLink);
@@ -1042,13 +1042,12 @@
       const amt = Math.max(100, toSafeNum(document.getElementById("topupAmountInput").value, 0));
       const users = loadUsers(), idx = users.findIndex(u => u.email === s.email);
       const nextBal = (idx >= 0 ? toSafeNum(users[idx].balanceKgs, 0) : toSafeNum(s.balanceKgs, 0)) + amt;
-      if (idx >= 0) users[idx].balanceKgs = nextBal;
-      saveUsers(users); setSession({ ...s, balanceKgs: nextBal }); syncProfileModal();
+      if (idx >= 0) users[idx].balanceKgs = nextBal; saveUsers(users); setSession({ ...s, balanceKgs: nextBal }); syncProfileModal();
       document.getElementById("profileStatus").textContent = `+${amt.toLocaleString("ru-RU")} сом кошулду.`;
     };
     document.getElementById("btnProfileLogout").onclick = () => { navStack.length = 0; applyTabView("tabHome"); setSession(null); authMode = "login"; syncAuthUI(); applyAuthState(); };
 
-    /* Catalog & Filters with per-drawer search */
+    /* Catalog, Filters & Search */
     const COLORS = ["Серебристый", "Чёрный", "Белый", "Серый металлик", "Тёмно-синий", "Красный"];
     const ENGINES = ["1.5 л", "2.0 л", "2.5 л", "3.0 л", "Электро"];
     const GEARBOXES = ["Автомат", "Вариатор", "Механика", "Робот"];
@@ -1059,17 +1058,16 @@
       "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=1200&q=85"
     ];
 
-    const POPULAR_SEED = ["Toyota", "Honda", "Lexus", "Mercedes-Benz", "BMW", "Audi", "BYD", "Hyundai", "Kia", "Volkswagen", "Chevrolet", "Tesla"];
+    const POPULAR_SEED = ["Toyota", "Honda", "Lexus", "Mercedes-Benz", "BMW", "Audi", "BYD", "Hyundai", "Kia", "Volkswagen", "Chevrolet", "Nissan"];
     const seedAds = Array.from({ length: 24 }, (_, i) => {
       const b = POPULAR_SEED[i % POPULAR_SEED.length];
       const models = CAR_CATALOG[b] || ["Model"];
       const m = models[i % models.length];
       const y = 1995 + (i * 3) % 31;
       const usd = 4500 + i * 700;
-      const isEv = b === "BYD" || b === "Tesla";
+      const isEv = b === "BYD";
       return normalizeAd({
-        id: 1001 + i,
-        brand: b, model: m, title: `${b} ${m} ${y}`,
+        id: 1001 + i, brand: b, model: m, title: `${b} ${m} ${y}`,
         priceUsd: usd, priceKgs: Math.round(usd * USD_TO_KGS),
         year: y, color: COLORS[i % COLORS.length],
         engine: isEv ? "Электро" : ENGINES[i % 4],
@@ -1077,17 +1075,13 @@
         steering: i % 5 === 0 ? "Оң" : "Сол",
         fuel: isEv ? "Электро" : FUELS[i % 4],
         mileage: 30000 + (i * 12500) % 180000,
-        city: i % 2 ? "Ош" : "Бишкек",
-        sellerPhone: "996555123456", mine: false,
+        city: i % 2 ? "Ош" : "Бишкек", sellerPhone: "996555123456", mine: false,
         photos: [PHOTO_POOL[i % PHOTO_POOL.length], PHOTO_POOL[(i + 1) % PHOTO_POOL.length]]
       });
     });
     document.getElementById("postYearSelect").innerHTML = YEARS_LIST.map(y => `<option value="${y}" ${y === 2022 ? "selected" : ""}>${y} г.</option>`).join("");
 
-    let userAds = (() => {
-      try { return (JSON.parse(localStorage.getItem("ska_user_ads") || "[]") || []).map(normalizeAd); }
-      catch (_) { return []; }
-    })();
+    let userAds = (() => { try { return (JSON.parse(localStorage.getItem("ska_user_ads") || "[]") || []).map(normalizeAd); } catch (_) { return []; } })();
     let favs = new Set((() => { try { return JSON.parse(localStorage.getItem("ska_favs") || "[]"); } catch (_) { return []; } })().map(Number));
     let chatHistory = (() => { try { return JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]"); } catch (_) { return []; } })();
     let chatCar = (() => { try { const c = JSON.parse(localStorage.getItem(CHAT_CAR_KEY) || "null"); return c ? normalizeAd(c) : null; } catch (_) { return null; } })();
@@ -1097,7 +1091,7 @@
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const cleanPhone = p => String(p || "996555000000").replace(/\D/g, "");
     const allItems = () => [...userAds, ...seedAds];
-    const findItem = id => { const found = allItems().find(x => Number(x.id) === Number(id)); return found ? normalizeAd(found) : null; };
+    const findItem = id => { const f = allItems().find(x => Number(x.id) === Number(id)); return f ? normalizeAd(f) : null; };
     function saveState() {
       localStorage.setItem("ska_user_ads", JSON.stringify(userAds));
       localStorage.setItem("ska_favs", JSON.stringify([...favs]));
@@ -1117,36 +1111,44 @@
 
     function renderBrandDrawer() {
       const q = brandFilterQ.trim().toLowerCase();
-      const filtered = ALL_BRAND_NAMES.filter(b => !q || b.toLowerCase().includes(q));
+      const aliasBrand = resolveBrandFromText(q);
+      const filtered = ALL_BRAND_NAMES.filter(b => !q || b.toLowerCase().includes(q) || b === aliasBrand);
       document.getElementById("brandCountBadge").textContent = `${filtered.length}/${ALL_BRAND_NAMES.length}`;
       const head = !q ? `<button class="pill ${selectedBrand==="all"?"active":""}" data-b="all">Все марки</button>` : "";
       document.getElementById("brandPills").innerHTML = head + filtered.map(b => `<button class="pill ${selectedBrand===b?"active":""}" data-b="${escapeHtml(b)}">${escapeHtml(b)}</button>`).join("");
       document.querySelectorAll("[data-b]").forEach(btn => btn.onclick = () => {
-        selectedBrand = btn.dataset.b;
-        selectedModel = "all";
-        modelFilterQ = "";
-        document.getElementById("modelSearchInput").value = "";
-        openDrawer = null;
-        renderModelDrawer();
-        updateFilterTrioUI();
-        renderFeed();
+        selectedBrand = btn.dataset.b; selectedModel = "all"; modelFilterQ = ""; document.getElementById("modelSearchInput").value = "";
+        openDrawer = null; renderModelDrawer(); updateFilterTrioUI(); renderFeed();
       });
     }
 
     function renderModelDrawer() {
       const q = modelFilterQ.trim().toLowerCase();
-      const pool = selectedBrand !== "all"
-        ? (CAR_CATALOG[selectedBrand] || [])
-        : [...new Set(ALL_BRAND_NAMES.flatMap(b => CAR_CATALOG[b] || []))].sort((a, b) => a.localeCompare(b));
-      const filtered = pool.filter(m => !q || m.toLowerCase().includes(q));
-      document.getElementById("modelCountBadge").textContent = `${filtered.length}/${pool.length}`;
-      const head = !q ? `<button class="pill ${selectedModel==="all"?"active":""}" data-m="all">Все модели</button>` : "";
-      document.getElementById("modelPills").innerHTML = head + filtered.map(m => `<button class="pill ${selectedModel===m?"active":""}" data-m="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("");
+      const resolvedBrand = resolveBrandFromText(q) || (selectedBrand !== "all" ? selectedBrand : null);
+      const hintEl = document.getElementById("modelHint");
+
+      let pool = [];
+      if (resolvedBrand && CAR_CATALOG[resolvedBrand]) {
+        pool = CAR_CATALOG[resolvedBrand].map(m => ({ brand: resolvedBrand, model: m }));
+        hintEl.style.display = "block";
+        hintEl.textContent = `Марка: ${resolvedBrand} — моделдер (${pool.length})`;
+      } else {
+        pool = ALL_BRAND_NAMES.flatMap(b => (CAR_CATALOG[b] || []).map(m => ({ brand: b, model: m })));
+        hintEl.style.display = "none";
+      }
+
+      const filtered = pool.filter(item => !q || item.model.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q) || item.brand === resolvedBrand);
+      document.getElementById("modelCountBadge").textContent = `${filtered.length}`;
+      const head = !q ? `<button class="pill ${selectedModel==="all"?"active":""}" data-m="all" data-mb="all">Все модели</button>` : "";
+      document.getElementById("modelPills").innerHTML = head + filtered.slice(0, 140).map(item =>
+        `<button class="pill ${selectedModel===item.model?"active":""}" data-m="${escapeHtml(item.model)}" data-mb="${escapeHtml(item.brand)}">${escapeHtml(item.model)}${!resolvedBrand ? ` <small style="opacity:.65;margin-left:4px;">${escapeHtml(item.brand)}</small>` : ""}</button>`
+      ).join("");
+
       document.querySelectorAll("[data-m]").forEach(btn => btn.onclick = () => {
-        selectedModel = btn.dataset.m;
-        openDrawer = null;
-        updateFilterTrioUI();
-        renderFeed();
+        const m = btn.dataset.m, mb = btn.dataset.mb;
+        if (m === "all") selectedModel = "all";
+        else { selectedBrand = mb; selectedModel = m; }
+        openDrawer = null; updateFilterTrioUI(); renderFeed();
       });
     }
 
@@ -1156,20 +1158,10 @@
       document.getElementById("yearCountBadge").textContent = `${filtered.length}`;
       const head = !q ? `<button class="pill ${selectedYear==="all"?"active":""}" data-y="all">Все годы</button>` : "";
       document.getElementById("yearPills").innerHTML = head + filtered.map(y => `<button class="pill ${String(selectedYear)===String(y)?"active":""}" data-y="${y}">${y}</button>`).join("");
-      document.querySelectorAll("[data-y]").forEach(btn => btn.onclick = () => {
-        selectedYear = btn.dataset.y === "all" ? "all" : Number(btn.dataset.y);
-        openDrawer = null;
-        updateFilterTrioUI();
-        renderFeed();
-      });
+      document.querySelectorAll("[data-y]").forEach(btn => btn.onclick = () => { selectedYear = btn.dataset.y === "all" ? "all" : Number(btn.dataset.y); openDrawer = null; updateFilterTrioUI(); renderFeed(); });
     }
 
-    function renderFilters() {
-      renderBrandDrawer();
-      renderModelDrawer();
-      renderYearDrawer();
-      updateFilterTrioUI();
-    }
+    function renderFilters() { renderBrandDrawer(); renderModelDrawer(); renderYearDrawer(); updateFilterTrioUI(); }
 
     document.getElementById("btnToggleBrands").onclick = () => { openDrawer = openDrawer==="brands"?null:"brands"; updateFilterTrioUI(); if (openDrawer==="brands") document.getElementById("brandSearchInput").focus(); };
     document.getElementById("btnToggleModels").onclick = () => { openDrawer = openDrawer==="models"?null:"models"; updateFilterTrioUI(); if (openDrawer==="models") document.getElementById("modelSearchInput").focus(); };
@@ -1179,9 +1171,35 @@
     document.getElementById("modelSearchInput").addEventListener("input", e => { modelFilterQ = e.target.value; renderModelDrawer(); });
     document.getElementById("yearSearchInput").addEventListener("input", e => { yearFilterQ = e.target.value; renderYearDrawer(); });
 
+    const searchInputEl = document.getElementById("searchInput");
+    searchInputEl.addEventListener("input", () => {
+      searchQuery = searchInputEl.value;
+      const resolved = resolveBrandFromText(searchQuery);
+      if (resolved) {
+        selectedBrand = resolved;
+        modelFilterQ = resolved;
+        document.getElementById("modelSearchInput").value = resolved;
+        openDrawer = "models";
+        renderModelDrawer();
+        updateFilterTrioUI();
+      }
+      renderFeed();
+    });
+
+    document.getElementById("mainSearchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      searchQuery = searchInputEl.value.trim();
+      const resolved = resolveBrandFromText(searchQuery);
+      if (resolved) { selectedBrand = resolved; selectedModel = "all"; }
+      openDrawer = null;
+      updateFilterTrioUI();
+      searchInputEl.blur();
+      renderFeed();
+      document.getElementById("listings").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
     function cardHTML(raw) {
       const a = normalizeAd(raw);
-      const usd = a.priceUsd, kgs = a.priceKgs;
       return `
         <article class="card">
           <div class="thumb-wrap" data-photo="${a.id}">
@@ -1191,8 +1209,8 @@
           <div class="card-body">
             <div class="info-hit" data-info="${a.id}">
               <div class="title">${escapeHtml(a.title)}</div>
-              <div class="price">${usd > 0 ? `${usd.toLocaleString("ru-RU")} $` : "Келишим баада"}</div>
-              <div class="price-kgs">${usd > 0 ? `≈ ${kgs.toLocaleString("ru-RU")} сом` : ""}</div>
+              <div class="price">${a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада"}</div>
+              <div class="price-kgs">${a.priceUsd > 0 ? `≈ ${a.priceKgs.toLocaleString("ru-RU")} сом` : ""}</div>
               <div class="specs-line">${a.year} г. • ${escapeHtml(a.engine)} • ${escapeHtml(a.gearbox)} • ${escapeHtml(a.steering)} руль • ${escapeHtml(a.color)}</div>
               <div class="meta">📍 ${escapeHtml(a.city)}</div>
             </div>
@@ -1206,6 +1224,7 @@
 
     function renderFeed() {
       const q = searchQuery.trim().toLowerCase();
+      const resolvedBrand = resolveBrandFromText(q);
       const minV = toSafeNum(document.getElementById("priceMinInput").value, 0), maxV = toSafeNum(document.getElementById("priceMaxInput").value, 0);
       const pool = allItems().filter(raw => {
         const a = normalizeAd(raw);
@@ -1214,7 +1233,8 @@
         if (selectedYear !== "all" && Number(a.year) !== Number(selectedYear)) return false;
         if (minV && a.priceUsd < minV) return false;
         if (maxV && a.priceUsd > maxV) return false;
-        return !q || `${a.title} ${a.city} ${a.color} ${a.gearbox}`.toLowerCase().includes(q);
+        if (!q) return true;
+        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.color} ${a.gearbox}`.toLowerCase().includes(q) || (resolvedBrand && a.brand === resolvedBrand);
       });
       const box = document.getElementById("listings");
       box.innerHTML = pool.slice(0, shownLimit).map(cardHTML).join("") || `<div class="panel">Ничего не найдено.</div>`;
@@ -1222,11 +1242,7 @@
       const favList = allItems().filter(a => favs.has(Number(a.id)));
       document.getElementById("favListings").innerHTML = favList.length ? favList.map(cardHTML).join("") : `<div class="fav-empty">Тандалгандар бош.</div>`;
       [box, document.getElementById("favListings")].forEach(c => {
-        c.querySelectorAll("[data-photo]").forEach(el => el.onclick = () => {
-          const list = allItems();
-          const idx = Math.max(0, list.findIndex(x => Number(x.id) === Number(el.dataset.photo)));
-          openFullscreenViewer(list, idx, 0);
-        });
+        c.querySelectorAll("[data-photo]").forEach(el => el.onclick = () => { const list = allItems(); openFullscreenViewer(list, Math.max(0, list.findIndex(x => Number(x.id) === Number(el.dataset.photo))), 0); });
         c.querySelectorAll("[data-info]").forEach(el => el.onclick = () => openDetail(el.dataset.info, { expandMore: true }));
         c.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => { e.stopPropagation(); const id = Number(b.dataset.fav); favs.has(id)?favs.delete(id):favs.add(id); saveState(); renderFeed(); });
         c.querySelectorAll("[data-sheet]").forEach(b => b.onclick = e => { e.stopPropagation(); openSheet(b.dataset.sheet); });
@@ -1235,183 +1251,34 @@
       });
     }
 
-    /* Fullscreen Viewer: focal-point pinch-zoom, double-tap & live swipe */
+    /* Fullscreen Viewer */
     let fsCars = [], fsCarIndex = 0, fsPhotoIndex = 0;
-    const fsViewer = document.getElementById("fsViewer");
-    const fsStage = document.getElementById("fsStage");
-    const fsTrack = document.getElementById("fsTrack");
-    const fsImg = document.getElementById("fsImg");
-    const fsTitle = document.getElementById("fsTitle");
-    const fsCounter = document.getElementById("fsCounter");
-    const fsDots = document.getElementById("fsDots");
-    const fsResetBtn = document.getElementById("btnResetFsZoom");
-
-    const fsPointers = new Map();
-    let fsScale = 1, fsTx = 0, fsTy = 0;
-    let isPinching = false, pinchStartDist = 1, pinchStartScale = 1;
-    let pinchStartMidX = 0, pinchStartMidY = 0, pinchStartTx = 0, pinchStartTy = 0;
-    let dragStartX = 0, dragStartY = 0, dragStartTx = 0, dragStartTy = 0;
-    let lastTapTime = 0;
-
-    function getStageRect() { return fsStage.getBoundingClientRect(); }
-    function clampPan() {
-      const r = getStageRect();
-      if (fsScale <= 1.01) { fsTx = 0; fsTy = 0; return; }
-      fsTx = Math.min(0, Math.max(r.width - r.width * fsScale, fsTx));
-      fsTy = Math.min(0, Math.max(r.height - r.height * fsScale, fsTy));
-    }
-    function applyFsTransform(withAnim = false) {
-      fsTrack.classList.toggle("anim", withAnim);
-      fsTrack.style.transform = `translate3d(${fsTx}px, ${fsTy}px, 0) scale(${fsScale})`;
-      fsResetBtn.textContent = fsScale > 1.05 ? `${fsScale.toFixed(1)}x` : "1x";
-    }
+    const fsViewer = document.getElementById("fsViewer"), fsStage = document.getElementById("fsStage"), fsTrack = document.getElementById("fsTrack"), fsImg = document.getElementById("fsImg"), fsTitle = document.getElementById("fsTitle"), fsCounter = document.getElementById("fsCounter"), fsDots = document.getElementById("fsDots"), fsResetBtn = document.getElementById("btnResetFsZoom");
+    const fsPointers = new Map(); let fsScale = 1, fsTx = 0, fsTy = 0, isPinching = false, pinchStartDist = 1, pinchStartScale = 1, pinchStartMidX = 0, pinchStartMidY = 0, pinchStartTx = 0, pinchStartTy = 0, dragStartX = 0, dragStartY = 0, dragStartTx = 0, dragStartTy = 0, lastTapTime = 0;
+    function clampPan() { const r = fsStage.getBoundingClientRect(); if (fsScale <= 1.01) { fsTx = 0; fsTy = 0; return; } fsTx = Math.min(0, Math.max(r.width - r.width * fsScale, fsTx)); fsTy = Math.min(0, Math.max(r.height - r.height * fsScale, fsTy)); }
+    function applyFsTransform(withAnim = false) { fsTrack.classList.toggle("anim", withAnim); fsTrack.style.transform = `translate3d(${fsTx}px, ${fsTy}px, 0) scale(${fsScale})`; fsResetBtn.textContent = fsScale > 1.05 ? `${fsScale.toFixed(1)}x` : "1x"; }
     function resetFsZoom(withAnim = true) { fsScale = 1; fsTx = 0; fsTy = 0; applyFsTransform(withAnim); }
+    function renderFsViewer() { const car = normalizeAd(fsCars[fsCarIndex] || {}); const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG]; fsPhotoIndex = Math.max(0, Math.min(fsPhotoIndex, photos.length - 1)); resetFsZoom(false); fsTitle.textContent = car.title; fsImg.src = photos[fsPhotoIndex]; fsCounter.textContent = `Унаа ${fsCarIndex + 1}/${fsCars.length} • Сүрөт ${fsPhotoIndex + 1}/${photos.length}`; fsDots.innerHTML = photos.map((_, i) => `<span class="fs-dot ${i === fsPhotoIndex ? "active" : ""}"></span>`).join(""); }
+    function openFullscreenViewer(cars, carIdx, photoIdx = 0) { fsCars = cars; fsCarIndex = carIdx; fsPhotoIndex = photoIdx; renderFsViewer(); if (!fsViewer.classList.contains("open")) { fsViewer.classList.add("open"); syncBodyLocks(); pushStep({ type: "fs" }); } }
+    fsResetBtn.onclick = () => resetFsZoom(true); document.getElementById("btnBackFs").onclick = backOneStep;
+    const getTwoPoints = () => { const pts = [...fsPointers.values()]; return [pts[0], pts[1]]; }; const getDist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+    function stepNextOrPrev(dir) { const car = normalizeAd(fsCars[fsCarIndex] || {}); const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG]; if (dir > 0) { if (fsPhotoIndex < photos.length - 1) fsPhotoIndex++; else if (fsCars.length > 1) { fsCarIndex = (fsCarIndex + 1) % fsCars.length; fsPhotoIndex = 0; } } else { if (fsPhotoIndex > 0) fsPhotoIndex--; else if (fsCars.length > 1) { fsCarIndex = (fsCarIndex - 1 + fsCars.length) % fsCars.length; fsPhotoIndex = 0; } } renderFsViewer(); }
+    fsStage.addEventListener("pointerdown", e => { fsStage.setPointerCapture(e.pointerId); fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); fsTrack.classList.remove("anim"); if (fsPointers.size === 2) { isPinching = true; const [a, b] = getTwoPoints(); const r = fsStage.getBoundingClientRect(); pinchStartDist = Math.max(1, getDist(a, b)); pinchStartScale = fsScale; pinchStartMidX = (a.x + b.x) / 2 - r.left; pinchStartMidY = (a.y + b.y) / 2 - r.top; pinchStartTx = fsTx; pinchStartTy = fsTy; } else if (fsPointers.size === 1) { isPinching = false; dragStartX = e.clientX; dragStartY = e.clientY; dragStartTx = fsTx; dragStartTy = fsTy; const now = Date.now(); if (now - lastTapTime < 260) { const r = fsStage.getBoundingClientRect(); if (fsScale > 1.05) resetFsZoom(true); else { const targetScale = 2.5, px = e.clientX - r.left, py = e.clientY - r.top; fsTx = px - px * targetScale; fsTy = py - py * targetScale; fsScale = targetScale; clampPan(); applyFsTransform(true); } lastTapTime = 0; } else lastTapTime = now; } });
+    fsStage.addEventListener("pointermove", e => { if (!fsPointers.has(e.pointerId)) return; fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fsPointers.size === 2 && isPinching) { const [a, b] = getTwoPoints(); const r = fsStage.getBoundingClientRect(); const newDist = Math.max(1, getDist(a, b)); const newScale = Math.min(4.5, Math.max(1, pinchStartScale * (newDist / pinchStartDist))); const curMidX = (a.x + b.x) / 2 - r.left, curMidY = (a.y + b.y) / 2 - r.top, ratio = newScale / pinchStartScale; fsScale = newScale; fsTx = curMidX - (pinchStartMidX - pinchStartTx) * ratio; fsTy = curMidY - (pinchStartMidY - pinchStartTy) * ratio; clampPan(); applyFsTransform(false); } else if (fsPointers.size === 1 && !isPinching) { const dx = e.clientX - dragStartX; if (fsScale > 1.05) { fsTx = dragStartTx + dx; fsTy = dragStartTy + (e.clientY - dragStartY); clampPan(); applyFsTransform(false); } else { fsTx = dx * 0.85; fsTy = 0; applyFsTransform(false); } } });
+    const onFsPointerEnd = e => { if (!fsPointers.has(e.pointerId)) return; fsPointers.delete(e.pointerId); if (fsPointers.size === 1) { const [rem] = [...fsPointers.values()]; isPinching = false; dragStartX = rem.x; dragStartY = rem.y; dragStartTx = fsTx; dragStartTy = fsTy; return; } if (fsPointers.size === 0) { isPinching = false; if (fsScale <= 1.05) { const dx = e.clientX - dragStartX; if (Math.abs(dx) > 55) stepNextOrPrev(dx < 0 ? 1 : -1); else resetFsZoom(true); } else { clampPan(); applyFsTransform(true); } } };
+    fsStage.addEventListener("pointerup", onFsPointerEnd); fsStage.addEventListener("pointercancel", onFsPointerEnd);
 
-    function renderFsViewer() {
-      const car = normalizeAd(fsCars[fsCarIndex] || {});
-      const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG];
-      fsPhotoIndex = Math.max(0, Math.min(fsPhotoIndex, photos.length - 1));
-      resetFsZoom(false);
-      fsTitle.textContent = car.title;
-      fsImg.src = photos[fsPhotoIndex];
-      fsCounter.textContent = `Унаа ${fsCarIndex + 1}/${fsCars.length} • Сүрөт ${fsPhotoIndex + 1}/${photos.length}`;
-      fsDots.innerHTML = photos.map((_, i) => `<span class="fs-dot ${i === fsPhotoIndex ? "active" : ""}"></span>`).join("");
-    }
-
-    function openFullscreenViewer(cars, carIdx, photoIdx = 0) {
-      fsCars = cars; fsCarIndex = carIdx; fsPhotoIndex = photoIdx;
-      renderFsViewer();
-      if (!fsViewer.classList.contains("open")) {
-        fsViewer.classList.add("open");
-        syncBodyLocks();
-        pushStep({ type: "fs" });
-      }
-    }
-
-    fsResetBtn.onclick = () => resetFsZoom(true);
-    document.getElementById("btnBackFs").onclick = backOneStep;
-
-    const getTwoPoints = () => { const pts = [...fsPointers.values()]; return [pts[0], pts[1]]; };
-    const getDist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-
-    function stepNextOrPrev(dir) {
-      const car = normalizeAd(fsCars[fsCarIndex] || {});
-      const photos = car.photos?.length ? car.photos : [PLACEHOLDER_IMG];
-      if (dir > 0) {
-        if (fsPhotoIndex < photos.length - 1) fsPhotoIndex++;
-        else if (fsCars.length > 1) { fsCarIndex = (fsCarIndex + 1) % fsCars.length; fsPhotoIndex = 0; }
-      } else {
-        if (fsPhotoIndex > 0) fsPhotoIndex--;
-        else if (fsCars.length > 1) { fsCarIndex = (fsCarIndex - 1 + fsCars.length) % fsCars.length; fsPhotoIndex = 0; }
-      }
-      renderFsViewer();
-    }
-
-    fsStage.addEventListener("pointerdown", e => {
-      fsStage.setPointerCapture(e.pointerId);
-      fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      fsTrack.classList.remove("anim");
-      if (fsPointers.size === 2) {
-        isPinching = true;
-        const [a, b] = getTwoPoints();
-        const r = getStageRect();
-        pinchStartDist = Math.max(1, getDist(a, b));
-        pinchStartScale = fsScale;
-        pinchStartMidX = (a.x + b.x) / 2 - r.left;
-        pinchStartMidY = (a.y + b.y) / 2 - r.top;
-        pinchStartTx = fsTx; pinchStartTy = fsTy;
-      } else if (fsPointers.size === 1) {
-        isPinching = false;
-        dragStartX = e.clientX; dragStartY = e.clientY;
-        dragStartTx = fsTx; dragStartTy = fsTy;
-        const now = Date.now();
-        if (now - lastTapTime < 260) {
-          const r = getStageRect();
-          if (fsScale > 1.05) resetFsZoom(true);
-          else {
-            const targetScale = 2.5;
-            const px = e.clientX - r.left, py = e.clientY - r.top;
-            fsTx = px - px * targetScale; fsTy = py - py * targetScale;
-            fsScale = targetScale; clampPan(); applyFsTransform(true);
-          }
-          lastTapTime = 0;
-        } else {
-          lastTapTime = now;
-        }
-      }
-    });
-
-    fsStage.addEventListener("pointermove", e => {
-      if (!fsPointers.has(e.pointerId)) return;
-      fsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (fsPointers.size === 2 && isPinching) {
-        const [a, b] = getTwoPoints();
-        const r = getStageRect();
-        const newDist = Math.max(1, getDist(a, b));
-        const newScale = Math.min(4.5, Math.max(1, pinchStartScale * (newDist / pinchStartDist)));
-        const curMidX = (a.x + b.x) / 2 - r.left, curMidY = (a.y + b.y) / 2 - r.top;
-        const ratio = newScale / pinchStartScale;
-        fsScale = newScale;
-        fsTx = curMidX - (pinchStartMidX - pinchStartTx) * ratio;
-        fsTy = curMidY - (pinchStartMidY - pinchStartTy) * ratio;
-        clampPan(); applyFsTransform(false);
-      } else if (fsPointers.size === 1 && !isPinching) {
-        const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-        if (fsScale > 1.05) {
-          fsTx = dragStartTx + dx; fsTy = dragStartTy + dy;
-          clampPan(); applyFsTransform(false);
-        } else {
-          fsTx = dx * 0.85; fsTy = 0; applyFsTransform(false);
-        }
-      }
-    });
-
-    const onFsPointerEnd = e => {
-      if (!fsPointers.has(e.pointerId)) return;
-      fsPointers.delete(e.pointerId);
-      if (fsPointers.size === 1) {
-        const [rem] = [...fsPointers.values()];
-        isPinching = false;
-        dragStartX = rem.x; dragStartY = rem.y; dragStartTx = fsTx; dragStartTy = fsTy;
-        return;
-      }
-      if (fsPointers.size === 0) {
-        isPinching = false;
-        if (fsScale <= 1.05) {
-          const dx = e.clientX - dragStartX;
-          if (Math.abs(dx) > 55) stepNextOrPrev(dx < 0 ? 1 : -1);
-          else resetFsZoom(true);
-        } else {
-          clampPan(); applyFsTransform(true);
-        }
-      }
-    };
-    fsStage.addEventListener("pointerup", onFsPointerEnd);
-    fsStage.addEventListener("pointercancel", onFsPointerEnd);
-
-    /* Detail Modal */
+    /* Detail Modal (29 specs) */
     function renderDetailModal(a, itemsList, expandMore = false) {
       const idx = Math.max(0, itemsList.findIndex(x => Number(x.id) === Number(a.id)));
       const phone = cleanPhone(a.sellerPhone);
       const usdText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада";
       const kgsText = a.priceUsd > 0 ? `≈ ${a.priceKgs.toLocaleString("ru-RU")} сом` : "";
-
       document.getElementById("detailModal").innerHTML = `
-        <div class="detail-top">
-          <button class="btn sm" id="btnBackDetail" type="button">← Назад</button>
-          <h3>${escapeHtml(a.title)}</h3>
-        </div>
-        <div class="gallery-stage" id="galleryStage">
-          <img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" />
-          <div class="gallery-badge">🔍 Толук экран / Zoom • ${idx + 1}/${itemsList.length}</div>
-        </div>
-        <div class="detail-price-banner">
-          <span class="detail-price-usd">${escapeHtml(usdText)}</span>
-          <span class="detail-price-kgs">${escapeHtml(kgsText)}</span>
-        </div>
-        <button class="btn" id="btnToggleMoreSpecs" type="button" aria-expanded="${expandMore ? "true" : "false"}">
-          ${expandMore ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾"}
-        </button>
+        <div class="detail-top"><button class="btn sm" id="btnBackDetail" type="button">← Назад</button><h3>${escapeHtml(a.title)}</h3></div>
+        <div class="gallery-stage" id="galleryStage"><img class="gallery-main" src="${escapeHtml(a.photos?.[0]||PLACEHOLDER_IMG)}" alt="${escapeHtml(a.title)}" /><div class="gallery-badge">🔍 Толук экран / Zoom • ${idx + 1}/${itemsList.length}</div></div>
+        <div class="detail-price-banner"><span class="detail-price-usd">${escapeHtml(usdText)}</span><span class="detail-price-kgs">${escapeHtml(kgsText)}</span></div>
+        <button class="btn" id="btnToggleMoreSpecs" type="button" aria-expanded="${expandMore ? "true" : "false"}">${expandMore ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾"}</button>
         <div class="more-specs-wrap ${expandMore ? "open" : ""}" id="moreSpecsWrap">
           <div class="specs-group-title">Негизги маалыматтар</div>
           <div class="detail-grid">
@@ -1452,100 +1319,31 @@
           </div>
           <div class="desc-card"><strong>29. Толук сыпаттама:</strong><br/>${escapeHtml(a.desc)}</div>
         </div>
-        <div class="action-3">
-          <button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button>
-          <a class="btn" href="tel:+${phone}">📞 Чалуу</a>
-          <a class="btn blue" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
-        </div>
-      `;
-
+        <div class="action-3"><button class="btn primary" id="dChatBtn" type="button">✉️ Написать</button><a class="btn" href="tel:+${phone}">📞 Чалуу</a><a class="btn blue" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a></div>`;
       document.getElementById("btnBackDetail").onclick = backOneStep;
-      document.getElementById("dChatBtn").onclick = () => {
-        document.getElementById("detailBackdrop").classList.remove("open");
-        syncBodyLocks();
-        if (navStack[navStack.length - 1]?.type === "detail") navStack.pop();
-        openChat(a.id);
-      };
+      document.getElementById("dChatBtn").onclick = () => { document.getElementById("detailBackdrop").classList.remove("open"); syncBodyLocks(); if (navStack[navStack.length - 1]?.type === "detail") navStack.pop(); openChat(a.id); };
       document.getElementById("galleryStage").onclick = () => openFullscreenViewer(itemsList, idx, 0);
-      const moreBtn = document.getElementById("btnToggleMoreSpecs");
-      const moreWrap = document.getElementById("moreSpecsWrap");
-      moreBtn.onclick = () => {
-        const opened = moreWrap.classList.toggle("open");
-        moreBtn.setAttribute("aria-expanded", String(opened));
-        moreBtn.textContent = opened ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾";
-      };
+      const moreBtn = document.getElementById("btnToggleMoreSpecs"), moreWrap = document.getElementById("moreSpecsWrap");
+      moreBtn.onclick = () => { const opened = moreWrap.classList.toggle("open"); moreBtn.setAttribute("aria-expanded", String(opened)); moreBtn.textContent = opened ? "Жашыруу ▴" : "Ещё (29 маалымат: кузов, мотор, опциялар) ▾"; };
     }
 
-    function openDetail(id, opts = {}) {
-      const list = allItems(), a = findItem(id);
-      if (!a || !list.length) return;
-      renderDetailModal(a, list, Boolean(opts.expandMore));
-      const bd = document.getElementById("detailBackdrop");
-      if (!bd.classList.contains("open")) { bd.classList.add("open"); syncBodyLocks(); pushStep({ type: "detail" }); }
-    }
-
-    function openSheet(id) {
-      const a = findItem(id); if (!a) return;
-      const phone = cleanPhone(a.sellerPhone);
-      document.getElementById("sheetTitle").textContent = a.title;
-      document.getElementById("sheetBody").innerHTML = `<a class="btn primary" href="tel:+${phone}">📞 +${phone}</a><a class="btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
-      const bd = document.getElementById("sheetBackdrop");
-      if (!bd.classList.contains("open")) { bd.classList.add("open"); syncBodyLocks(); pushStep({ type: "sheet" }); }
-    }
-
+    function openDetail(id, opts = {}) { const list = allItems(), a = findItem(id); if (!a || !list.length) return; renderDetailModal(a, list, Boolean(opts.expandMore)); const bd = document.getElementById("detailBackdrop"); if (!bd.classList.contains("open")) { bd.classList.add("open"); syncBodyLocks(); pushStep({ type: "detail" }); } }
+    function openSheet(id) { const a = findItem(id); if (!a) return; const p = cleanPhone(a.sellerPhone); document.getElementById("sheetTitle").textContent = a.title; document.getElementById("sheetBody").innerHTML = `<a class="btn primary" href="tel:+${p}">📞 +${p}</a><a class="btn" href="https://wa.me/${p}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`; const bd = document.getElementById("sheetBackdrop"); if (!bd.classList.contains("open")) { bd.classList.add("open"); syncBodyLocks(); pushStep({ type: "sheet" }); } }
     function openChat(id) { const a = findItem(id); if (a) chatCar = a; navigateTo("tabChat"); }
-    function renderChat() {
-      const c = normalizeAd(chatCar || allItems()[0] || {});
-      if (c.title) document.getElementById("chatCarBanner").innerHTML = `<img src="${escapeHtml(c.photos?.[0]||PLACEHOLDER_IMG)}" alt="" /><div class="chat-car-info"><div class="chat-car-title">${escapeHtml(c.title)}</div><div class="chat-car-prices"><span class="chat-car-usd">${c.priceUsd > 0 ? `${c.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада"}</span></div></div>`;
-      document.getElementById("quickTexts").innerHTML = QUICK_TEXTS.map(t => `<button type="button" class="quick-btn">${escapeHtml(t)}</button>`).join("");
-      document.querySelectorAll(".quick-btn").forEach((b, i) => b.onclick = () => sendChat(QUICK_TEXTS[i]));
-      renderChatLog();
-    }
-    function sendChat(text) {
-      const clean = String(text||"").trim(); if (!clean) return;
-      chatHistory.push({ role: chatRole, text: clean, time: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) });
-      saveState(); renderChatLog();
-    }
-    function renderChatLog() {
-      const log = document.getElementById("chatLog");
-      log.innerHTML = chatHistory.length ? chatHistory.map(m => `<div class="msg-row ${m.role}"><div class="msg-bubble"><div class="msg-role">${m.role==="buyer"?"Алуучу":"Сатуучу"} • ${escapeHtml(m.time)}</div><div>${escapeHtml(m.text)}</div></div></div>`).join("") : `<div class="meta" style="text-align:center;padding:18px;">SMS тарыхы бош.</div>`;
-      log.scrollTop = log.scrollHeight;
-    }
+    function renderChat() { const c = normalizeAd(chatCar || allItems()[0] || {}); if (c.title) document.getElementById("chatCarBanner").innerHTML = `<img src="${escapeHtml(c.photos?.[0]||PLACEHOLDER_IMG)}" alt="" /><div class="chat-car-info"><div class="chat-car-title">${escapeHtml(c.title)}</div><div class="chat-car-prices"><span class="chat-car-usd">${c.priceUsd > 0 ? `${c.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада"}</span></div></div>`; document.getElementById("quickTexts").innerHTML = QUICK_TEXTS.map(t => `<button type="button" class="quick-btn">${escapeHtml(t)}</button>`).join(""); document.querySelectorAll(".quick-btn").forEach((b, i) => b.onclick = () => sendChat(QUICK_TEXTS[i])); renderChatLog(); }
+    function sendChat(text) { const clean = String(text||"").trim(); if (!clean) return; chatHistory.push({ role: chatRole, text: clean, time: new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) }); saveState(); renderChatLog(); }
+    function renderChatLog() { const log = document.getElementById("chatLog"); log.innerHTML = chatHistory.length ? chatHistory.map(m => `<div class="msg-row ${m.role}"><div class="msg-bubble"><div class="msg-role">${m.role==="buyer"?"Алуучу":"Сатуучу"} • ${escapeHtml(m.time)}</div><div>${escapeHtml(m.text)}</div></div></div>`).join("") : `<div class="meta" style="text-align:center;padding:18px;">SMS тарыхы бош.</div>`; log.scrollTop = log.scrollHeight; }
 
     document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => navigateTo(b.dataset.tab));
     document.querySelectorAll(".role-btn").forEach(b => b.onclick = () => { chatRole = b.dataset.role; document.querySelectorAll(".role-btn").forEach(x => x.classList.toggle("active", x===b)); });
     document.getElementById("btnClearChat").onclick = () => { chatHistory = []; saveState(); renderChatLog(); };
     document.getElementById("chatForm").onsubmit = e => { e.preventDefault(); const i = document.getElementById("chatInput"); sendChat(i.value); i.value = ""; };
-    ["searchInput","priceMinInput","priceMaxInput"].forEach(id => document.getElementById(id).addEventListener("input", () => { searchQuery = document.getElementById("searchInput").value; renderFeed(); }));
+    ["priceMinInput","priceMaxInput"].forEach(id => document.getElementById(id).addEventListener("input", renderFeed));
     document.getElementById("btnClearPrice").onclick = () => { document.getElementById("priceMinInput").value = document.getElementById("priceMaxInput").value = ""; renderFeed(); };
     document.getElementById("btnLoadMore").onclick = () => { shownLimit += 18; renderFeed(); };
     document.getElementById("btnPickPhotos").onclick = () => document.getElementById("postPhotosInput").click();
-    document.getElementById("postPhotosInput").onchange = async e => {
-      for (const f of Array.from(e.target.files||[]).slice(0, MAX_POST_PHOTOS - draftPhotos.length)) {
-        const r = new FileReader(); await new Promise(res => { r.onload = () => { draftPhotos.push(r.result); res(); }; r.readAsDataURL(f); });
-      }
-      document.getElementById("postPhotoPreview").innerHTML = draftPhotos.map(src => `<div class="photo-item"><img src="${src}" alt="" /></div>`).join("");
-    };
-    document.getElementById("postForm").onsubmit = e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const price = Math.max(0, toSafeNum(fd.get("price"), 0));
-      const isKgs = fd.get("priceCurrency") === "KGS";
-      userAds.unshift(normalizeAd({
-        id: Date.now(), brand: fd.get("brand"), model: fd.get("model"),
-        title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`,
-        priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price,
-        priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS),
-        year: toSafeNum(fd.get("year"), 2022), color: fd.get("color"), engine: fd.get("engine"),
-        gearbox: fd.get("gearbox"), steering: fd.get("steering"), fuel: fd.get("fuel"),
-        mileage: toSafeNum(fd.get("mileage"), 0), city: fd.get("city"),
-        sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"),
-        mine: true, photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]]
-      }));
-      draftPhotos = [];
-      document.getElementById("postPhotoPreview").innerHTML = "";
-      saveState(); e.target.reset(); navStack.length = 0; applyTabView("tabHome"); renderFeed();
-    };
+    document.getElementById("postPhotosInput").onchange = async e => { for (const f of Array.from(e.target.files||[]).slice(0, MAX_POST_PHOTOS - draftPhotos.length)) { const r = new FileReader(); await new Promise(res => { r.onload = () => { draftPhotos.push(r.result); res(); }; r.readAsDataURL(f); }); } document.getElementById("postPhotoPreview").innerHTML = draftPhotos.map(src => `<div class="photo-item"><img src="${src}" alt="" /></div>`).join(""); };
+    document.getElementById("postForm").onsubmit = e => { e.preventDefault(); const fd = new FormData(e.target), price = Math.max(0, toSafeNum(fd.get("price"), 0)), isKgs = fd.get("priceCurrency") === "KGS"; userAds.unshift(normalizeAd({ id: Date.now(), brand: fd.get("brand"), model: fd.get("model"), title: `${fd.get("brand")} ${fd.get("model")} ${fd.get("year")}`, priceUsd: isKgs ? Math.round(price / USD_TO_KGS) : price, priceKgs: isKgs ? price : Math.round(price * USD_TO_KGS), year: toSafeNum(fd.get("year"), 2022), color: fd.get("color"), engine: fd.get("engine"), gearbox: fd.get("gearbox"), steering: fd.get("steering"), fuel: fd.get("fuel"), mileage: toSafeNum(fd.get("mileage"), 0), city: fd.get("city"), sellerPhone: fd.get("sellerPhone"), desc: fd.get("desc"), mine: true, photos: draftPhotos.length ? [...draftPhotos] : [PHOTO_POOL[0]] })); draftPhotos = []; document.getElementById("postPhotoPreview").innerHTML = ""; saveState(); e.target.reset(); navStack.length = 0; applyTabView("tabHome"); renderFeed(); };
     document.getElementById("btnBackSheet").onclick = backOneStep;
 
     syncAuthUI(); applyAuthState(); renderFilters(); renderFeed(); renderChat();

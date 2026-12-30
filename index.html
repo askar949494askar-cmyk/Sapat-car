@@ -468,7 +468,7 @@
         <form id="mainSearchForm" class="search-form" role="search">
           <div class="search-box">
             <span>🔎</span>
-            <input id="searchInput" type="search" enterkeyhint="search" placeholder="Марка (ауди, мерс, toyota, byd, zeekr)..." autocomplete="off" />
+            <input id="searchInput" type="search" enterkeyhint="search" placeholder="Марка (тайота, аудит, мерс, byd, zeekr)..." autocomplete="off" />
             <button id="btnSearchSubmit" class="search-go-btn" type="submit">Поиск</button>
           </div>
         </form>
@@ -617,7 +617,6 @@
           <div class="field"><label>Телефон</label><input name="sellerPhone" value="996555000111" /></div>
         </div>
 
-        <!-- Электромобилге атайын талаалар -->
         <div id="evFieldsBox" class="ev-fields-box">
           <div class="ev-box-title">⚡ Электромобилдин өзгөчө маалыматтары</div>
           <div class="form-grid-2">
@@ -636,7 +635,6 @@
 
     <section id="tabChat" class="section">
       <div class="panel chat-panel">
-        <!-- 1) Чаттардын тизмеси -->
         <div id="chatListView" class="chat-list-view">
           <div class="chat-top-bar">
             <div class="chat-top-left">
@@ -653,7 +651,6 @@
           <div id="chatThreadList" class="thread-list"></div>
         </div>
 
-        <!-- 2) Тандалган унаанын түз чаты -->
         <div id="chatRoomView" class="chat-room-view hidden">
           <div class="chat-header">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -923,8 +920,8 @@
     const BRAND_ALIASES = {
       "ниссан": "Nissan", "nissan": "Nissan",
       "мерс": "Mercedes-Benz", "мерседес": "Mercedes-Benz", "mercedes": "Mercedes-Benz",
-      "ауди": "Audi", "audi": "Audi",
-      "тойота": "Toyota", "toyota": "Toyota",
+      "ауди": "Audi", "аудит": "Audi", "audi": "Audi",
+      "тайота": "Toyota", "тойота": "Toyota", "тоёта": "Toyota", "toyota": "Toyota",
       "бмв": "BMW", "bmw": "BMW",
       "лексус": "Lexus", "lexus": "Lexus",
       "хундай": "Hyundai", "хендай": "Hyundai", "hyundai": "Hyundai",
@@ -943,15 +940,66 @@
       "сяоми": "Xiaomi", "xiaomi": "Xiaomi"
     };
 
+    const MODEL_RU_ALIASES = {
+      "камри": "Camry",
+      "королла": "Corolla",
+      "рав4": "RAV4",
+      "рав 4": "RAV4",
+      "приус": "Prius",
+      "прадо": "Prado",
+      "крузак": "Land Cruiser",
+      "аква": "Aqua",
+      "виц": "Vitz",
+      "модел 3": "Model 3",
+      "модел y": "Model Y",
+      "сил": "Seal",
+      "хань": "Han"
+    };
+
+    function cyrillicToLatinApprox(s) {
+      const map = {
+        "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"j","з":"z","и":"i","й":"y",
+        "к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f",
+        "х":"h","ц":"ts","ч":"ch","ш":"sh","щ":"sh","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"
+      };
+      return String(s || "").toLowerCase().split("").map(ch => map[ch] ?? ch).join("");
+    }
+
     function resolveBrandFromText(raw) {
       const q = String(raw || "").trim().toLowerCase();
       if (!q) return null;
       if (BRAND_ALIASES[q]) return BRAND_ALIASES[q];
       for (const [alias, brand] of Object.entries(BRAND_ALIASES)) {
-        if (q.includes(alias)) return brand;
+        if (q.includes(alias) || (q.length >= 2 && alias.startsWith(q))) return brand;
       }
+      const approx = cyrillicToLatinApprox(q);
       const allBrands = Object.keys(CAR_CATALOG);
-      return allBrands.find(b => b.toLowerCase() === q || b.toLowerCase().includes(q)) || null;
+      return allBrands.find(b => {
+        const bl = b.toLowerCase();
+        return bl === q || bl.includes(q) || (approx.length >= 3 && (bl.includes(approx) || approx.includes(bl)));
+      }) || null;
+    }
+
+    function normalizeSearchTokens(raw) {
+      const q = String(raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!q) return [];
+      const tokens = new Set([q, cyrillicToLatinApprox(q)]);
+      for (const [alias, brand] of Object.entries(BRAND_ALIASES)) {
+        if (q.includes(alias) || alias.includes(q)) {
+          tokens.add(brand.toLowerCase());
+          tokens.add(cyrillicToLatinApprox(brand));
+        }
+      }
+      for (const [alias, model] of Object.entries(MODEL_RU_ALIASES)) {
+        if (q.includes(alias) || alias.includes(q)) {
+          tokens.add(model.toLowerCase());
+        }
+      }
+      if (q.includes("электр") || q.includes("электрокар") || q.includes("квт") || q.includes("ев")) {
+        tokens.add("электро");
+        tokens.add("ev");
+      }
+      return [...tokens].filter(Boolean);
     }
 
     const ALL_BRAND_NAMES = Object.keys(CAR_CATALOG).sort((a, b) => a.localeCompare(b));
@@ -1529,7 +1577,6 @@
     }
     document.getElementById("postFuelSelect").addEventListener("change", syncPostFuelMode);
 
-    /* Карточкада «Удалить» баскычы жок: «Написать» жана «Связь» гана */
     function cardHTML(raw) {
       const a = normalizeAd(raw);
       const ev = isEvAd(a);
@@ -1561,16 +1608,20 @@
     function renderFeed() {
       const q = searchQuery.trim().toLowerCase();
       const resolvedBrand = resolveBrandFromText(q);
+      const tokens = normalizeSearchTokens(q);
       const minV = toSafeNum(document.getElementById("priceMinInput").value, 0), maxV = toSafeNum(document.getElementById("priceMaxInput").value, 0);
       const pool = allItems().filter(raw => {
         const a = normalizeAd(raw);
-        if (selectedBrand !== "all" && a.brand !== selectedBrand) return false;
+        if (selectedBrand !== "all" && a.brand !== selectedBrand && !resolvedBrand) return false;
         if (selectedModel !== "all" && !String(a.model).toLowerCase().includes(selectedModel.toLowerCase())) return false;
         if (selectedYear !== "all" && Number(a.year) !== Number(selectedYear)) return false;
         if (minV && a.priceUsd < minV) return false;
         if (maxV && a.priceUsd > maxV) return false;
         if (!q) return true;
-        return `${a.title} ${a.brand} ${a.model} ${a.city} ${a.color} ${a.gearbox} ${a.fuel} ${a.batteryKwh} ${a.rangeKm}`.toLowerCase().includes(q) || (resolvedBrand && a.brand === resolvedBrand);
+        const hay = `${a.title} ${a.brand} ${a.model} ${a.city} ${a.color} ${a.gearbox} ${a.fuel} ${a.batteryKwh} ${a.rangeKm}`.toLowerCase();
+        return hay.includes(q)
+          || tokens.some(tok => hay.includes(tok))
+          || (resolvedBrand && a.brand === resolvedBrand);
       });
       const box = document.getElementById("listings");
       box.innerHTML = pool.slice(0, shownLimit).map(cardHTML).join("") || `<div class="panel">Ничего не найдено.</div>`;
@@ -1586,7 +1637,7 @@
       });
     }
 
-    /* Fullscreen Viewer: ошол эле жарыянын сүрөттөрү гана жылдырылат */
+    /* Fullscreen Viewer */
     let fsCar = null, fsPhotoIndex = 0;
     const fsViewer = document.getElementById("fsViewer"), fsStage = document.getElementById("fsStage"), fsTrack = document.getElementById("fsTrack"), fsImg = document.getElementById("fsImg"), fsTitle = document.getElementById("fsTitle"), fsCounter = document.getElementById("fsCounter"), fsDots = document.getElementById("fsDots"), fsResetBtn = document.getElementById("btnResetFsZoom");
     const fsPointers = new Map(); let fsScale = 1, fsTx = 0, fsTy = 0, isPinching = false, pinchStartDist = 1, pinchStartScale = 1, pinchStartMidX = 0, pinchStartMidY = 0, pinchStartTx = 0, pinchStartTy = 0, dragStartX = 0, dragStartY = 0, dragStartTx = 0, dragStartTy = 0, lastTapTime = 0;
@@ -1623,7 +1674,7 @@
     const onFsPointerEnd = e => { if (!fsPointers.has(e.pointerId)) return; fsPointers.delete(e.pointerId); if (fsPointers.size === 1) { const [rem] = [...fsPointers.values()]; isPinching = false; dragStartX = rem.x; dragStartY = rem.y; dragStartTx = fsTx; dragStartTy = fsTy; return; } if (fsPointers.size === 0) { isPinching = false; if (fsScale <= 1.05) { const dx = e.clientX - dragStartX; if (Math.abs(dx) > 55) stepPhotoOnly(dx < 0 ? 1 : -1); else resetFsZoom(true); } else { clampPan(); applyFsTransform(true); } } };
     fsStage.addEventListener("pointerup", onFsPointerEnd); fsStage.addEventListener("pointercancel", onFsPointerEnd);
 
-    /* Detail Modal (29+ specs, EV-aware) */
+    /* Detail Modal */
     function renderDetailModal(a, itemsList, expandMore = false) {
       const phone = cleanPhone(a.sellerPhone);
       const usdText = a.priceUsd > 0 ? `${a.priceUsd.toLocaleString("ru-RU")} $` : "Келишим баада";
